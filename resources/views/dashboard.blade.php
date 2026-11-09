@@ -1,17 +1,6 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
-            </div>
-        </div>
+<x-app-layout title="Dasbor">
+    <div class="bg-white border border-stone-200 rounded-xl p-6">
+        <p class="text-lg font-semibold">Halo, {{ auth()->user()->name }}.</p>
+        <p class="text-stone-600 mt-1">Ringkasan penjualan hari ini akan tampil di sini setelah kasir mulai dipakai.</p>
     </div>
 </x-app-layout>

@@ -11,10 +11,25 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::create('outlets', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100);
+            $table->string('address')->nullable();
+            $table->string('phone', 30)->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
+            // Cashiers sign in with a short username; email is optional (only for password reset).
+            $table->string('username', 50)->unique();
+            $table->string('email')->nullable()->unique();
+            $table->string('phone', 30)->nullable();
+            // Staff tied to one outlet only see and sell for that outlet; null = all outlets.
+            $table->foreignId('outlet_id')->nullable()->constrained()->nullOnDelete();
+            $table->boolean('is_active')->default(true);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
@@ -43,6 +58,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('users');
+        Schema::dropIfExists('outlets');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }

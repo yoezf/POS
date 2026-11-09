@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+/** Business-wide settings. Read with Setting::get('business_name'), written with Setting::put([...]). */
+class Setting extends Model
+{
+    protected $primaryKey = 'key';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    protected $fillable = ['key', 'value'];
+
+    /** Defaults for a new business; anything saved in the table wins. */
+    public const DEFAULTS = [
+        'business_name' => 'POS UMKM',
+        'logo' => null,
+        'payment_methods' => '["cash","qris","transfer"]',
+        'receipt_paper' => '58',
+        'receipt_footer' => 'Terima kasih, sampai jumpa lagi!',
+        'setup_completed_at' => null,
+    ];
+
+    /** Payment methods a business can offer at the POS. */
+    public const PAYMENT_METHODS = [
+        'cash' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer Bank', 'gopay' => 'GoPay', 'dana' => 'Dana',
+        'shopeepay' => 'ShopeePay', 'ovo' => 'OVO', 'gofood' => 'GoFood', 'grabfood' => 'GrabFood', 'shopeefood' => 'ShopeeFood',
+    ];
+
+    public static function allValues(): array
+    {
+        return Cache::rememberForever('settings', fn () => array_merge(
+            self::DEFAULTS,
+            static::query()->pluck('value', 'key')->all()
+        ));
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        return self::allValues()[$key] ?? $default;
+    }
+
+    public static function put(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            static::updateOrCreate(['key' => $key], ['value' => is_array($value) ? json_encode($value) : $value]);
+        }
+        Cache::forget('settings');
+    }
+
+    public static function paymentMethods(): array
+    {
+        $chosen = json_decode((string) self::get('payment_methods'), true) ?: ['cash'];
+        return array_values(array_intersect(array_keys(self::PAYMENT_METHODS), $chosen));
+    }
+}

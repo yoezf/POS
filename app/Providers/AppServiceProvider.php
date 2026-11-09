@@ -2,23 +2,31 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        // The owner can always do everything, even a permission added after their role was made.
+        Gate::before(fn ($user) => $user->hasRole('Pemilik') ? true : null);
+
+        // Business name and logo for every page (app name until the settings table exists).
+        View::composer('*', function ($view) {
+            static $business;
+            $business ??= Schema::hasTable('settings')
+                ? ['name' => Setting::get('business_name'), 'logo' => Setting::get('logo')]
+                : ['name' => config('app.name'), 'logo' => null];
+            $view->with('business', $business);
+        });
     }
 }
