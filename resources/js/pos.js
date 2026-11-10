@@ -1,0 +1,261 @@
+// Kasir screen. The cart lives here; the server re-prices everything when paying, so the
+// numbers shown are only a preview. A payment that cannot reach the server is kept in an
+// offline queue on this device and sent again with the same client_uuid (saved once).
+
+const rupiah = new Intl.NumberFormat('id-ID');
+
+export default function pos(boot) {
+    const queueKey = 'pos_queue_' + boot.outlet.id;
+    const catalogKey = 'pos_catalog_' + boot.outlet.id;
+    const cartKey = 'pos_cart_' + boot.outlet.id;
+    let lineKey = 1;
+
+    return {
+        boot,
+        outletId: boot.outlet.id,
+        shift: boot.shift,
+        catalog: boot.catalog,
+        payMethods: boot.payments,
+        category: null,
+        search: '',
+        cart: [],
+        discount: 0,
+        bill: null,            // { id, label } when an open bill is loaded
+        cartOpen: false,       // phone: cart panel
+        draft: null,           // topping / note dialog: { line, product, isNew }
+        pay: null,             // pay dialog: { amounts: {method: amount}, error }
+        split: null,           // { key: qty paid now } while splitting the bill
+        done: null,            // last paid sale, for the receipt buttons
+        bills: null,           // open bill list dialog
+        shiftForm: { cash: '' },
+        busy: false,
+        error: '',
+        queue: [],
+        online: navigator.onLine,
+
+        init() {
+            // The cart survives a reload, a locked phone or a dropped connection.
+            const saved = this.read(cartKey, null);
+            if (saved) {
+                this.cart = saved.cart || []; this.discount = saved.discount || 0; this.bill = saved.bill || null;
+                lineKey = this.cart.reduce((m, l) => Math.max(m, l.key), 0) + 1;
+            }
+            this.$watch(() => JSON.stringify([this.cart, this.discount, this.bill]),
+                () => this.write(cartKey, { cart: this.cart, discount: this.discount, bill: this.bill }));
+            this.queue = this.read(queueKey, []);
+            try { localStorage.setItem(catalogKey, JSON.stringify(this.catalog)); } catch (e) {}
+            window.addEventListener('online', () => { this.online = true; this.flush(); });
+            window.addEventListener('offline', () => { this.online = false; });
+            setInterval(() => this.flush(), 20000);
+            this.flush();
+        },
+
+        // --- helpers --------------------------------------------------------------------------
+        money(v) { return 'Rp' + rupiah.format(Math.round(v || 0)); },
+        read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } },
+        write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+        async send(url, method, body) {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+                body: body ? JSON.stringify({ outlet: this.outletId, ...body }) : undefined,
+                credentials: 'same-origin',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data.message || 'Gagal (' + res.status + ')');
+                err.status = res.status;
+                err.details = data.errors ? Object.values(data.errors).flat().join(' ') : (data.message || '');
+                throw err;
+            }
+            return data;
+        },
+        get products() {
+            const q = this.search.trim().toLowerCase();
+            return this.catalog.products.filter(p =>
+                (this.category === null || p.category_id === this.category) &&
+                (!q || p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase() === q));
+        },
+
+        // --- cart -----------------------------------------------------------------------------
+        lineUnit(l) { return l.price + l.toppings.reduce((s, t) => s + t.price * t.qty, 0); },
+        lineTotal(l) { return l.qty * this.lineUnit(l); },
+        get count() { return this.cart.reduce((s, l) => s + l.qty, 0); },
+        get subtotal() { return this.cart.reduce((s, l) => s + this.lineTotal(l), 0); },
+        get total() { return Math.max(0, this.subtotal - (Number(this.discount) || 0)); },
+
+        add(p) {
+            if (p.toppings.length) {
+                this.draft = { isNew: true, product: p, line: { key: lineKey++, product_id: p.id, name: p.name, price: p.price, qty: 1, note: '', toppings: [] } };
+                return;
+            }
+            const same = this.cart.find(l => l.product_id === p.id && !l.note && !l.toppings.length);
+            if (same) { same.qty++; } else { this.cart.push({ key: lineKey++, product_id: p.id, name: p.name, price: p.price, qty: 1, note: '', toppings: [] }); }
+        },
+        edit(l) {
+            const p = this.catalog.products.find(x => x.id === l.product_id) || { toppings: [] };
+            this.draft = { isNew: false, product: p, line: JSON.parse(JSON.stringify(l)) };
+        },
+        toppingQty(t) { const x = this.draft.line.toppings.find(y => y.id === t.id); return x ? x.qty : 0; },
+        setTopping(t, d) {
+            const line = this.draft.line;
+            const x = line.toppings.find(y => y.id === t.id);
+            if (x) { x.qty = Math.max(0, x.qty + d); if (!x.qty) line.toppings.splice(line.toppings.indexOf(x), 1); }
+            else if (d > 0) line.toppings.push({ id: t.id, name: t.name, price: t.price, qty: 1 });
+        },
+        saveDraft() {
+            const l = this.draft.line;
+            l.qty = Math.max(1, Math.round(Number(l.qty) || 1));
+            if (this.draft.isNew) { this.cart.push(l); } else {
+                const i = this.cart.findIndex(x => x.key === l.key);
+                if (i >= 0) this.cart.splice(i, 1, l);
+            }
+            this.draft = null;
+        },
+        step(l, d) { l.qty += d; if (l.qty <= 0) this.cart.splice(this.cart.indexOf(l), 1); },
+        clear() {
+            if (this.cart.length && !confirm('Kosongkan keranjang?')) return;
+            this.cart = []; this.discount = 0; this.bill = null; this.split = null;
+        },
+        items(lines) {
+            return lines.map(l => ({ product_id: l.product_id, qty: l.qty, note: l.note || null, toppings: l.toppings.map(t => ({ product_id: t.id, qty: t.qty })) }));
+        },
+
+        // --- split bill -------------------------------------------------------------------------
+        startSplit() {
+            if (!this.cart.length) return;
+            this.split = Object.fromEntries(this.cart.map(l => [l.key, 0]));
+        },
+        splitLines() {
+            return this.cart.filter(l => this.split[l.key] > 0).map(l => ({ ...l, qty: Math.min(l.qty, this.split[l.key]) }));
+        },
+        get splitTotal() { return this.split ? this.splitLines().reduce((s, l) => s + this.lineTotal(l), 0) : 0; },
+
+        // --- paying -----------------------------------------------------------------------------
+        get due() { return this.split ? this.splitTotal : this.total; },
+        openPay() {
+            this.error = '';
+            if (!this.shift) { this.error = 'Buka shift dulu.'; return; }
+            if (this.split && !this.splitLines().length) { this.error = 'Pilih item yang dibayar sekarang.'; return; }
+            if (!this.split && !this.cart.length) return;
+            const first = this.payMethods.find(m => m.key === 'cash') || this.payMethods[0];
+            this.pay = { amounts: { [first.key]: this.due }, error: '' };
+        },
+        get paidSum() { return this.pay ? Object.values(this.pay.amounts).reduce((s, v) => s + (Number(v) || 0), 0) : 0; },
+        get change() { return Math.max(0, this.paidSum - this.due); },
+        toggleMethod(m) {
+            if (m in this.pay.amounts) { delete this.pay.amounts[m]; this.pay.amounts = { ...this.pay.amounts }; return; }
+            // Already covered: the tap means "pay with this instead". Otherwise it pays what is still missing.
+            this.pay.amounts = this.paidSum >= this.due ? { [m]: this.due } : { ...this.pay.amounts, [m]: this.due - this.paidSum };
+        },
+        quickCash(v) { this.pay.amounts = { ...this.pay.amounts, cash: v }; },
+        cashSuggestions() {
+            const d = this.due, out = new Set([d]);
+            for (const n of [10000, 20000, 50000, 100000]) out.add(Math.ceil(d / n) * n);
+            return [...out].filter(v => v >= d).sort((a, b) => a - b).slice(0, 5);
+        },
+        async confirmPay() {
+            if (this.busy) return;
+            const lines = this.split ? this.splitLines() : this.cart;
+            const body = {
+                client_uuid: crypto.randomUUID(),
+                items: this.items(lines),
+                discount: this.split ? 0 : (Number(this.discount) || 0),
+                payments: Object.entries(this.pay.amounts).map(([method, amount]) => ({ method, amount: Number(amount) || 0 })),
+                sale_id: this.bill ? this.bill.id : null,
+            };
+            this.busy = true; this.pay.error = '';
+            try {
+                const sale = await this.send(this.boot.urls.checkout, 'POST', body);
+                this.finish(sale, lines);
+            } catch (e) {
+                if (e.status) { this.pay.error = e.details || e.message; }
+                else {
+                    // No connection: keep it on this device and send it later with the same uuid.
+                    this.queue.push({ body: { outlet: this.outletId, ...body }, total: this.due, at: new Date().toISOString() });
+                    this.write(queueKey, this.queue);
+                    this.finish({ offline: true, number: 'Tersimpan offline', total: this.due, change: this.change }, lines);
+                }
+            } finally { this.busy = false; }
+        },
+        finish(sale, paidLines) {
+            if (this.split) {
+                for (const p of paidLines) {
+                    const l = this.cart.find(x => x.key === p.key);
+                    l.qty -= p.qty;
+                }
+                this.cart = this.cart.filter(l => l.qty > 0);
+            } else { this.cart = []; this.discount = 0; }
+            this.split = null; this.bill = null; this.pay = null; this.cartOpen = false;
+            this.done = { ...sale, phone: '' };
+        },
+        async flush() {
+            if (!this.queue.length || !navigator.onLine) return;
+            const rest = [];
+            for (const q of this.queue) {
+                if (q.failed) { rest.push(q); continue; } // refused by the server: shown, not resent
+                try { await this.send(this.boot.urls.checkout, 'POST', q.body); }
+                catch (e) { rest.push(e.status ? { ...q, failed: e.details || e.message } : q); }
+            }
+            this.queue = rest;
+            this.write(queueKey, this.queue);
+        },
+        get failed() { return this.queue.filter(q => q.failed); },
+        dropFailed() {
+            if (!confirm('Hapus penjualan offline yang ditolak server dari perangkat ini? Catat dulu bila perlu.')) return;
+            this.queue = this.queue.filter(q => !q.failed);
+            this.write(queueKey, this.queue);
+        },
+
+        // --- receipts -----------------------------------------------------------------------------
+        print() { window.open(this.done.receipt + '?print=1', '_blank', 'noopener'); },
+        async bluetooth() {
+            try { const r = await this.send(this.done.escpos, 'GET'); location.href = r.intent; }
+            catch (e) { this.error = 'Struk Bluetooth gagal: ' + e.message; }
+        },
+        async whatsapp() {
+            const digits = (this.done.phone || '').replace(/\D/g, '').replace(/^0/, '62');
+            if (digits.length < 9) { this.error = 'Isi nomor WhatsApp pelanggan.'; return; }
+            const w = window.open('', '_blank');
+            try { const r = await this.send(this.done.whatsapp, 'GET'); w.location = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(r.text); }
+            catch (e) { w.close(); this.error = 'Gagal menyiapkan pesan: ' + e.message; }
+        },
+
+        // --- open bills ---------------------------------------------------------------------------
+        async listBills() {
+            this.error = '';
+            try { this.bills = await this.send(this.boot.urls.bills + '?outlet=' + this.outletId, 'GET'); }
+            catch (e) { this.error = e.details || e.message; }
+        },
+        async saveBill() {
+            if (!this.cart.length) return;
+            const label = prompt('Nama open bill (mis. Meja 3, Pak Budi):', this.bill ? this.bill.label : '');
+            if (!label) return;
+            try {
+                await this.send(this.boot.urls.bill, 'POST', { items: this.items(this.cart), label, sale_id: this.bill ? this.bill.id : null });
+                this.cart = []; this.bill = null; this.discount = 0;
+            } catch (e) { this.error = e.details || e.message; }
+        },
+        async loadBill(b) {
+            if (this.cart.length && !confirm('Keranjang sekarang akan diganti dengan open bill ini. Lanjut?')) return;
+            try {
+                const data = await this.send(this.boot.urls.bill + '/' + b.id, 'GET');
+                this.cart = data.lines.map(l => ({ key: lineKey++, ...l, note: l.note || '', toppings: l.toppings }));
+                this.bill = { id: data.id, label: data.label }; this.bills = null; this.split = null;
+            } catch (e) { this.error = e.details || e.message; }
+        },
+        async deleteBill(b) {
+            if (!confirm('Hapus open bill ' + b.label + '?')) return;
+            try { await this.send(this.boot.urls.bill + '/' + b.id, 'DELETE', {}); this.bills = this.bills.filter(x => x.id !== b.id); }
+            catch (e) { this.error = e.details || e.message; }
+        },
+
+        // --- shift ------------------------------------------------------------------------------
+        async openShift() {
+            this.error = '';
+            try {
+                this.shift = await this.send(this.boot.urls.shiftOpen, 'POST', { opening_cash: Number(this.shiftForm.cash) || 0 });
+            } catch (e) { this.error = e.details || e.message; }
+        },
+    };
+}

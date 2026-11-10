@@ -7,9 +7,9 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 | Fase | Isi | Status |
 |---|---|---|
 | 1. Fondasi | login dengan nama pengguna, outlet, pengguna, peran & izin, pengaturan usaha, Panduan Awal, instalasi | selesai |
-| 2. Produk & stok | kategori, produk, satuan, topping, resep, stok per outlet | berikutnya |
-| 3. Kasir | keranjang, topping, catatan, bayar, split bill, shift, struk | |
-| 4. Dapur | Layar Dapur, tiket dapur | |
+| 2. Produk & stok | kategori, produk, satuan, topping, resep, stok per outlet, kartu stok | selesai |
+| 3. Kasir | keranjang, topping, catatan, diskon, multi-bayar, split bill, open bill, shift + selisih, struk cetak/Bluetooth/WhatsApp, offline | selesai |
+| 4. Dapur | Layar Dapur, tiket dapur | berikutnya |
 | 5. Operasional stok | pembelian, transfer, hitung stok, barang keluar | |
 | 6. Laporan | penjualan, terlaris, shift, laba rugi | |
 | 7. Rilis | impor produk, uji perangkat, panduan | |

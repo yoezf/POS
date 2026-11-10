@@ -13,6 +13,9 @@
 @php
     $menu = [
         ['Dasbor', 'dashboard', 'dashboard', null],
+        ['Kasir', 'pos.show', 'pos.*', 'pos.sell'],
+        ['Penjualan', 'sales.index', 'sales.*', 'sales.view'],
+        ['Shift', 'shift.show', 'shift.*', 'shift.manage'],
         ['Produk', 'products.index', 'products.*', 'products.manage'],
         ['Kategori', 'categories.index', 'categories.*', 'products.manage'],
         ['Satuan', 'units.index', 'units.*', 'products.manage'],

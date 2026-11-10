@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\SaleController;
+use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\OutletController;
@@ -28,6 +32,31 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
     });
+
+    Route::middleware('can:pos.sell')->group(function () {
+        Route::get('/kasir', [PosController::class, 'show'])->name('pos.show');
+        Route::get('/kasir/katalog', [PosController::class, 'catalog'])->name('pos.catalog');
+        Route::post('/kasir/bayar', [PosController::class, 'checkout'])->name('pos.checkout');
+        Route::post('/kasir/shift', [PosController::class, 'openShift'])->name('pos.shift.open');
+        Route::get('/kasir/bills', [PosController::class, 'bills'])->name('pos.bills');
+        Route::post('/kasir/bill', [PosController::class, 'saveBill'])->name('pos.bill.save');
+        Route::get('/kasir/bill/{sale}', [PosController::class, 'bill'])->name('pos.bill');
+        Route::delete('/kasir/bill/{sale}', [PosController::class, 'deleteBill'])->name('pos.bill.delete');
+        Route::get('/struk/{sale}', [ReceiptController::class, 'show'])->name('receipt.show');
+        Route::get('/struk/{sale}/escpos', [ReceiptController::class, 'escpos'])->name('receipt.escpos');
+        Route::get('/struk/{sale}/whatsapp', [ReceiptController::class, 'whatsapp'])->name('receipt.whatsapp');
+    });
+
+    Route::middleware('can:shift.manage')->group(function () {
+        Route::get('/shift', [ShiftController::class, 'show'])->name('shift.show');
+        Route::post('/shift/{shift}/tutup', [ShiftController::class, 'close'])->name('shift.close');
+    });
+
+    Route::middleware('can:sales.view')->group(function () {
+        Route::get('/penjualan', [SaleController::class, 'index'])->name('sales.index');
+        Route::get('/penjualan/{sale}', [SaleController::class, 'show'])->name('sales.show');
+    });
+    Route::post('/penjualan/{sale}/batal', [SaleController::class, 'void'])->name('sales.void')->middleware('can:pos.void');
 
     Route::middleware('can:products.manage')->group(function () {
         Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.index');

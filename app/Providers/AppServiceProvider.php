@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(fn ($user) => $user->hasRole('Pemilik') ? true : null);
         // Seeing stock: whoever manages products or counts stock.
         Gate::define('stock.view', fn ($user) => $user->can('products.manage') || $user->can('stock.count'));
+        // Sales list: cashiers see their own, reports.sales sees everyone's (filtered in SaleController).
+        Gate::define('sales.view', fn ($user) => $user->can('pos.sell') || $user->can('reports.sales'));
 
         // Business name and logo for every page (app name until the settings table exists).
         View::composer('*', function ($view) {
