@@ -9,6 +9,11 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StockCountController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\TransferController;
+use App\Http\Controllers\WasteController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\OutletController;
 use App\Http\Controllers\ProfileController;
@@ -83,6 +88,35 @@ Route::middleware('auth')->group(function () {
         Route::get('/stok/kartu/{product}', [StockController::class, 'card'])->name('stock.card');
     });
     Route::post('/stok/atur', [StockController::class, 'adjust'])->name('stock.adjust')->middleware('can:stock.count');
+
+    Route::middleware('can:purchases.manage')->group(function () {
+        Route::get('/supplier', [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::post('/supplier', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::get('/pembelian', [PurchaseController::class, 'index'])->name('purchases.index');
+        Route::get('/pembelian/baru', [PurchaseController::class, 'create'])->name('purchases.create');
+        Route::post('/pembelian', [PurchaseController::class, 'store'])->name('purchases.store');
+        Route::get('/pembelian/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+        Route::post('/pembelian/{purchase}/batal', [PurchaseController::class, 'void'])->name('purchases.void');
+    });
+
+    Route::middleware('can:stock.transfer')->group(function () {
+        Route::get('/transfer', [TransferController::class, 'index'])->name('transfers.index');
+        Route::get('/transfer/baru', [TransferController::class, 'create'])->name('transfers.create');
+        Route::post('/transfer', [TransferController::class, 'store'])->name('transfers.store');
+        Route::get('/transfer/{transfer}', [TransferController::class, 'show'])->name('transfers.show');
+        Route::post('/transfer/{transfer}/terima', [TransferController::class, 'receive'])->name('transfers.receive');
+        Route::post('/transfer/{transfer}/batal', [TransferController::class, 'cancel'])->name('transfers.cancel');
+    });
+
+    Route::middleware('can:stock.count')->group(function () {
+        Route::get('/hitung-stok', [StockCountController::class, 'index'])->name('counts.index');
+        Route::get('/hitung-stok/baru', [StockCountController::class, 'create'])->name('counts.create');
+        Route::post('/hitung-stok', [StockCountController::class, 'store'])->name('counts.store');
+        Route::get('/hitung-stok/{count}', [StockCountController::class, 'show'])->name('counts.show');
+        Route::get('/barang-keluar', [WasteController::class, 'index'])->name('wastes.index');
+        Route::post('/barang-keluar', [WasteController::class, 'store'])->name('wastes.store');
+    });
 
     Route::resource('outlet', OutletController::class)->except(['show', 'destroy'])
         ->names('outlets')->parameters(['outlet' => 'outlet'])->middleware('can:outlets.manage');

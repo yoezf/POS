@@ -11,22 +11,36 @@
 </head>
 <body class="font-sans antialiased bg-stone-100 text-stone-900">
 @php
-    $menu = [
-        // [label, route, active pattern, permission, Heroicon (outline)]
-        ['Dasbor', 'dashboard', 'dashboard', null, 'home'],
-        ['Kasir', 'pos.show', 'pos.*', 'pos.sell', 'shopping-cart'],
-        ['Penjualan', 'sales.index', 'sales.*', 'sales.view', 'receipt-percent'],
-        ['Layar Dapur', 'kitchen.show', 'kitchen.*', 'kitchen.view', 'fire'],
-        ['Shift', 'shift.show', 'shift.*', 'shift.manage', 'clock'],
-        ['Produk', 'products.index', 'products.*', 'products.manage', 'cube'],
-        ['Kategori', 'categories.index', 'categories.*', 'products.manage', 'tag'],
-        ['Satuan', 'units.index', 'units.*', 'products.manage', 'scale'],
-        ['Stok', 'stock.index', 'stock.*', 'stock.view', 'archive-box'],
-        ['Outlet', 'outlets.index', 'outlets.*', 'outlets.manage', 'building-storefront'],
-        ['Pengguna', 'users.index', 'users.*', 'users.manage', 'users'],
-        ['Peran & izin', 'roles.index', 'roles.*', 'roles.manage', 'shield-check'],
-        ['Pengaturan usaha', 'settings.edit', 'settings.*', 'settings.manage', 'cog-6-tooth'],
+    $groups = [
+        // heading => [[label, route, active pattern, permission, Heroicon (outline)]]
+        '' => [
+            ['Dasbor', 'dashboard', 'dashboard', null, 'home'],
+        ],
+        'Penjualan' => [
+            ['Kasir', 'pos.show', 'pos.*', 'pos.sell', 'shopping-cart'],
+            ['Penjualan', 'sales.index', 'sales.*', 'sales.view', 'receipt-percent'],
+            ['Layar Dapur', 'kitchen.show', 'kitchen.*', 'kitchen.view', 'fire'],
+            ['Shift', 'shift.show', 'shift.*', 'shift.manage', 'clock'],
+        ],
+        'Produk & stok' => [
+            ['Produk', 'products.index', 'products.*', 'products.manage', 'cube'],
+            ['Kategori', 'categories.index', 'categories.*', 'products.manage', 'tag'],
+            ['Satuan', 'units.index', 'units.*', 'products.manage', 'scale'],
+            ['Stok', 'stock.index', 'stock.*', 'stock.view', 'archive-box'],
+            ['Pembelian', 'purchases.index', 'purchases.*', 'purchases.manage', 'shopping-bag'],
+            ['Supplier', 'suppliers.index', 'suppliers.*', 'purchases.manage', 'truck'],
+            ['Transfer', 'transfers.index', 'transfers.*', 'stock.transfer', 'arrows-right-left'],
+            ['Hitung stok', 'counts.index', 'counts.*', 'stock.count', 'clipboard-document-check'],
+            ['Barang keluar', 'wastes.index', 'wastes.*', 'stock.count', 'trash'],
+        ],
+        'Pengaturan' => [
+            ['Outlet', 'outlets.index', 'outlets.*', 'outlets.manage', 'building-storefront'],
+            ['Pengguna', 'users.index', 'users.*', 'users.manage', 'users'],
+            ['Peran & izin', 'roles.index', 'roles.*', 'roles.manage', 'shield-check'],
+            ['Pengaturan usaha', 'settings.edit', 'settings.*', 'settings.manage', 'cog-6-tooth'],
+        ],
     ];
+    $menu = collect($groups)->flatten(1);
     // The page's own icon: the one of its menu entry, or one given by the page.
     $pageIcon = $icon ?? (collect($menu)->first(fn ($m) => request()->routeIs($m[2]))[4] ?? null);
 @endphp
@@ -42,17 +56,23 @@
             @endif
             <span class="font-semibold truncate">{{ $business['name'] }}</span>
         </div>
-        <nav class="p-3 space-y-1" aria-label="Menu utama">
-            @foreach($menu as [$label, $route, $pattern, $permission, $menuIcon])
-                @if(!$permission || auth()->user()->can($permission))
-                    <a href="{{ route($route) }}"
-                       @class(['flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium',
-                               'bg-brand-50 text-brand-800' => request()->routeIs($pattern),
-                               'text-stone-700 hover:bg-stone-100' => !request()->routeIs($pattern)])
-                       @if(request()->routeIs($pattern)) aria-current="page" @endif>
-                        <x-dynamic-component :component="'heroicon-o-' . $menuIcon" @class(['h-5 w-5 shrink-0', 'text-brand-700' => request()->routeIs($pattern), 'text-stone-400' => !request()->routeIs($pattern)]) aria-hidden="true" />
-                        <span>{{ $label }}</span>
-                    </a>
+        <nav class="p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-4rem)]" aria-label="Menu utama">
+            @foreach($groups as $heading => $entries)
+                @php $visible = array_filter($entries, fn ($m) => !$m[3] || auth()->user()->can($m[3])); @endphp
+                @if($visible)
+                    <div class="space-y-1">
+                        @if($heading)<p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-stone-400">{{ $heading }}</p>@endif
+                        @foreach($visible as [$label, $route, $pattern, $permission, $menuIcon])
+                            <a href="{{ route($route) }}"
+                               @class(['flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium',
+                                       'bg-brand-50 text-brand-800' => request()->routeIs($pattern),
+                                       'text-stone-700 hover:bg-stone-100' => !request()->routeIs($pattern)])
+                               @if(request()->routeIs($pattern)) aria-current="page" @endif>
+                                <x-dynamic-component :component="'heroicon-o-' . $menuIcon" @class(['h-5 w-5 shrink-0', 'text-brand-700' => request()->routeIs($pattern), 'text-stone-400' => !request()->routeIs($pattern)]) aria-hidden="true" />
+                                <span>{{ $label }}</span>
+                            </a>
+                        @endforeach
+                    </div>
                 @endif
             @endforeach
         </nav>

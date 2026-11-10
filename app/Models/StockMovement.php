@@ -14,6 +14,7 @@ class StockMovement extends Model
         'opening' => 'Stok awal', 'adjust' => 'Penyesuaian', 'sale' => 'Penjualan', 'void' => 'Batal jual',
         'purchase' => 'Pembelian', 'transfer_in' => 'Transfer masuk', 'transfer_out' => 'Transfer keluar',
         'count' => 'Hitung stok', 'waste' => 'Barang keluar',
+        'purchase_void' => 'Batal beli', 'transfer_cancel' => 'Transfer dibatalkan',
     ];
 
     protected $fillable = ['outlet_id', 'product_id', 'qty', 'balance', 'type', 'reference', 'note', 'user_id'];
