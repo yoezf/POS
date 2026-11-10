@@ -14,8 +14,12 @@
             <x-input-label for="phone" value="Telepon / WhatsApp (tercetak di struk)" />
             <x-text-input id="phone" name="phone" class="mt-1 block w-full" inputmode="tel" :value="old('phone', $outlet->phone)" maxlength="30" />
         </div>
-        <fieldset class="border-t border-stone-200 pt-4 space-y-4">
+        @php $taxOn = \App\Support\Plan::has('tax'); @endphp
+        <fieldset class="border-t border-stone-200 pt-4 space-y-4" @disabled(!$taxOn)>
             <legend class="font-semibold pe-2">Pajak &amp; service charge</legend>
+            @unless($taxOn)
+                <p class="text-sm rounded-lg bg-amber-50 text-amber-900 px-3 py-2">Pajak &amp; service charge ada di paket Usaha. <a href="{{ route('plan.show', ['fitur' => 'tax']) }}" class="font-semibold underline">Lihat paket</a></p>
+            @endunless
             <p class="text-sm text-stone-600">Isi 0 kalau tidak dipungut. Service dihitung dari total setelah diskon, pajak dari total + service.</p>
             <div class="grid sm:grid-cols-3 gap-3">
                 <div>

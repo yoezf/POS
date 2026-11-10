@@ -34,6 +34,9 @@
             <x-heroicon-o-arrow-down-tray class="h-4 w-4" aria-hidden="true" />Unduh Excel (CSV)
         </a>
     </form>
+    @if($limited ?? false)
+        <p class="text-sm rounded-lg bg-amber-50 text-amber-900 px-3 py-2">Paket Gratis menampilkan 30 hari terakhir. <a href="{{ route('plan.show', ['fitur' => 'reports']) }}" class="font-semibold underline">Laporan lengkap ada di paket Usaha</a></p>
+    @endif
     <nav class="flex flex-wrap gap-2" aria-label="Rentang cepat">
         @foreach($quick as $label => [$a, $b])
             @php $on = $a->isSameDay($from) && $b->isSameDay($to); @endphp

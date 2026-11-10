@@ -16,6 +16,9 @@ class Charges
     /** @return array{service_rate: float, service: float, tax_rate: float, tax: float, tax_included: bool, total: float} */
     public static function for(Outlet $outlet, float $base, bool $takeaway = false): array
     {
+        if (!Plan::has('tax')) {
+            return self::compute($base, 0, 0, false); // the package has no tax & service
+        }
         return self::compute($base, $takeaway ? 0.0 : (float) $outlet->service_rate, (float) $outlet->tax_rate, (bool) $outlet->prices_include_tax);
     }
 

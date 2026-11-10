@@ -60,6 +60,7 @@ class PosInstall extends Command
             $outlet = Outlet::firstOrCreate(['name' => 'Outlet Utama']);
             $owner = User::create(['name' => 'Pemilik', 'username' => $username, 'password' => $password, 'is_active' => true, 'outlet_id' => null]);
             $owner->assignRole('Pemilik');
+            \App\Models\Setting::put(['installed_at' => now()->toDateString()]); // the 14-day Pro trial starts today
         });
         if (!file_exists(public_path('storage'))) {
             Artisan::call('storage:link');

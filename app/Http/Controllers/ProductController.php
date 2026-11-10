@@ -71,6 +71,9 @@ class ProductController extends Controller
             'recipe.*.ingredient_id.exists' => 'Bahan resep harus produk berjenis Bahan.',
             'recipe.*.qty.gt' => 'Jumlah bahan resep harus lebih dari 0.',
         ]);
+        if (!empty($data['recipe']) && !\App\Support\Plan::has('recipes')) {
+            throw ValidationException::withMessages(['recipe' => 'Resep bahan & HPP otomatis ada di paket Usaha. Kosongkan resep, atau naikkan paket.']);
+        }
 
         $product->fill([
             'name' => $data['name'],

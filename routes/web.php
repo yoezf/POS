@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTestController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\TransferController;
 use App\Http\Controllers\WasteController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\OutletController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
@@ -36,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/tes-perangkat/struk', [DeviceTestController::class, 'receipt'])->name('device.receipt');
     Route::get('/tes-perangkat/escpos', [DeviceTestController::class, 'escpos'])->name('device.escpos');
     Route::get('/panduan', HelpController::class)->name('help');
+    Route::get('/paket', [PlanController::class, 'show'])->name('plan.show');
+    Route::post('/paket/lisensi', [PlanController::class, 'license'])->name('plan.license')->middleware('can:settings.manage');
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
@@ -46,6 +50,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/panduan-awal/lewati', [SetupController::class, 'skip'])->name('setup.skip');
         Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+        Route::get('/cadangan', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('/cadangan', [BackupController::class, 'store'])->name('backups.store');
+        Route::get('/cadangan/{name}', [BackupController::class, 'download'])->name('backups.download');
     });
 
     Route::middleware('can:pos.sell')->group(function () {
@@ -53,16 +60,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/kasir/katalog', [PosController::class, 'catalog'])->name('pos.catalog');
         Route::post('/kasir/bayar', [PosController::class, 'checkout'])->name('pos.checkout');
         Route::post('/kasir/shift', [PosController::class, 'openShift'])->name('pos.shift.open');
-        Route::get('/kasir/bills', [PosController::class, 'bills'])->name('pos.bills');
-        Route::post('/kasir/bill', [PosController::class, 'saveBill'])->name('pos.bill.save');
-        Route::get('/kasir/bill/{sale}', [PosController::class, 'bill'])->name('pos.bill');
-        Route::delete('/kasir/bill/{sale}', [PosController::class, 'deleteBill'])->name('pos.bill.delete');
+        Route::middleware('plan:open_bill')->group(function () {
+            Route::get('/kasir/bills', [PosController::class, 'bills'])->name('pos.bills');
+            Route::post('/kasir/bill', [PosController::class, 'saveBill'])->name('pos.bill.save');
+            Route::get('/kasir/bill/{sale}', [PosController::class, 'bill'])->name('pos.bill');
+            Route::delete('/kasir/bill/{sale}', [PosController::class, 'deleteBill'])->name('pos.bill.delete');
+        });
         Route::get('/struk/{sale}', [ReceiptController::class, 'show'])->name('receipt.show');
         Route::get('/struk/{sale}/escpos', [ReceiptController::class, 'escpos'])->name('receipt.escpos');
         Route::get('/struk/{sale}/whatsapp', [ReceiptController::class, 'whatsapp'])->name('receipt.whatsapp');
     });
 
-    Route::middleware('can:kitchen.view')->group(function () {
+    Route::middleware(['can:kitchen.view', 'plan:kitchen'])->group(function () {
         Route::get('/dapur', [KitchenController::class, 'show'])->name('kitchen.show');
         Route::get('/dapur/data', [KitchenController::class, 'data'])->name('kitchen.data');
         Route::post('/dapur/{ticket}/siap', [KitchenController::class, 'ready'])->name('kitchen.ready');
@@ -83,9 +92,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('can:reports.sales')->group(function () {
         Route::get('/laporan/penjualan', [ReportController::class, 'sales'])->name('reports.sales');
-        Route::get('/laporan/terlaris', [ReportController::class, 'items'])->name('reports.items');
+        Route::get('/laporan/terlaris', [ReportController::class, 'items'])->name('reports.items')->middleware('plan:reports');
     });
-    Route::get('/laporan/laba-rugi', [ReportController::class, 'profit'])->name('reports.profit')->middleware('can:reports.finance');
+    Route::get('/laporan/laba-rugi', [ReportController::class, 'profit'])->name('reports.profit')->middleware(['can:reports.finance', 'plan:reports']);
 
     Route::middleware('can:products.manage')->group(function () {
         Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.index');
@@ -107,7 +116,7 @@ Route::middleware('auth')->group(function () {
     });
     Route::post('/stok/atur', [StockController::class, 'adjust'])->name('stock.adjust')->middleware('can:stock.count');
 
-    Route::middleware('can:purchases.manage')->group(function () {
+    Route::middleware(['can:purchases.manage', 'plan:purchases'])->group(function () {
         Route::get('/supplier', [SupplierController::class, 'index'])->name('suppliers.index');
         Route::post('/supplier', [SupplierController::class, 'store'])->name('suppliers.store');
         Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
@@ -118,7 +127,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembelian/{purchase}/batal', [PurchaseController::class, 'void'])->name('purchases.void');
     });
 
-    Route::middleware('can:stock.transfer')->group(function () {
+    Route::middleware(['can:stock.transfer', 'plan:transfer'])->group(function () {
         Route::get('/transfer', [TransferController::class, 'index'])->name('transfers.index');
         Route::get('/transfer/baru', [TransferController::class, 'create'])->name('transfers.create');
         Route::post('/transfer', [TransferController::class, 'store'])->name('transfers.store');
@@ -127,7 +136,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/transfer/{transfer}/batal', [TransferController::class, 'cancel'])->name('transfers.cancel');
     });
 
-    Route::middleware('can:stock.count')->group(function () {
+    Route::middleware(['can:stock.count', 'plan:stock_ops'])->group(function () {
         Route::get('/hitung-stok', [StockCountController::class, 'index'])->name('counts.index');
         Route::get('/hitung-stok/baru', [StockCountController::class, 'create'])->name('counts.create');
         Route::post('/hitung-stok', [StockCountController::class, 'store'])->name('counts.store');
@@ -141,7 +150,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('pengguna', UserController::class)->except(['show', 'destroy'])
         ->names('users')->parameters(['pengguna' => 'user'])->middleware('can:users.manage');
     Route::resource('peran', RoleController::class)->except(['show', 'destroy'])
-        ->names('roles')->parameters(['peran' => 'role'])->middleware('can:roles.manage');
+        ->names('roles')->parameters(['peran' => 'role'])->middleware(['can:roles.manage', 'plan:roles']);
 });
 
 require __DIR__.'/auth.php';

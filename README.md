@@ -14,6 +14,15 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 | 6. Laporan | dasbor hari ini, laporan penjualan (per hari, per metode bayar), menu terlaris dengan margin, laba rugi sederhana, unduh CSV untuk Excel; riwayat shift ada di menu Shift | selesai |
 | 7. Rilis | impor produk dari Excel (CSV, diperiksa semua sebelum disimpan), halaman Tes perangkat (printer, Bluetooth, bunyi), Panduan di dalam aplikasi sesuai peran, uji instalasi bersih | selesai di kode; uji di HP/printer/tablet sungguhan oleh pemilik |
 
+## Paket, lisensi, cadangan
+
+- Instalasi baru berjalan **Pro 14 hari** (masa coba), lalu turun ke **Gratis** kalau belum ada lisensi. Isi paket: `config/pos.php` (`plans`, `features`).
+- Lisensi dibuat di laptop penjual dengan alat `Desktop\pos-lisensi` (kunci rahasia tidak pernah ikut ke server), lalu ditempel pemilik usaha di menu **Paket & lisensi**. Lisensi terikat ke domain di `APP_URL`.
+- Lisensi habis: masa tenggang 7 hari, lalu Gratis. Kasir tetap jalan, data tidak dihapus; outlet/pengguna di atas batas paket (yang terbaru) dijeda.
+- Cadangan otomatis tiap malam 02.00 (`php artisan pos:backup`) ke `storage/app/backups/<database>`, 14 terakhir disimpan; butuh cron `* * * * * cd /path/app && php artisan schedule:run`. Pemilik bisa mengunduh di menu **Cadangan data**. Pulihkan: `php artisan pos:restore <file>`.
+- Salinan di luar server: isi `BACKUP_DISK=s3` + kredensial R2/B2 di `.env`, lalu `composer require league/flysystem-aws-s3-v3`.
+- Nama produk: `POS_PRODUCT_NAME` di `.env`. WhatsApp penjual di halaman paket: `POS_VENDOR_WHATSAPP`.
+
 ## Demo untuk calon pengguna
 
 Data resto contoh (Dapur Nusantara: 2 outlet, 5 akun, 30 hari penjualan, pajak PB1 + service) di database terpisah:

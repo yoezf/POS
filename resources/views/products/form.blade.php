@@ -87,6 +87,9 @@
             <div>
                 <h2 id="sec-recipe" class="font-semibold">Resep</h2>
                 <p class="text-sm text-stone-600">Bahan yang terpakai untuk <b>1 satuan</b> produk ini (mis. 1 cup). Bila ada resep, stok dipotong dari bahannya, dan HPP dihitung dari harga beli bahan.</p>
+                @unless(\App\Support\Plan::has('recipes'))
+                    <p class="mt-2 text-sm rounded-lg bg-amber-50 text-amber-900 px-3 py-2"><x-heroicon-o-lock-closed class="inline h-4 w-4" aria-hidden="true" /> Resep ada di paket Usaha. <a href="{{ route('plan.show', ['fitur' => 'recipes']) }}" class="font-semibold underline">Lihat paket</a></p>
+                @endunless
             </div>
             <template x-for="(row, i) in rows" :key="row.key">
                 <div class="flex flex-wrap items-end gap-2">

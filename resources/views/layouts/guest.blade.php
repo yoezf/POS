@@ -22,6 +22,7 @@
         <div class="w-full max-w-sm px-6 py-6 bg-white shadow-sm border border-stone-200 rounded-xl">
             {{ $slot }}
         </div>
+        <p class="mt-6 text-xs text-stone-500">{{ config('pos.product.name') }}</p>
     </div>
 </body>
 </html>

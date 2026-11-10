@@ -30,6 +30,9 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request, null);
+        if ($data['is_active'] && ($limit = \App\Support\Plan::overLimit('users'))) {
+            return back()->withErrors(['username' => $limit])->withInput();
+        }
         $user = User::create($data);
         $user->syncRoles([$data['role']]);
         return redirect()->route('users.index')->with('ok', "Pengguna {$user->username} dibuat.");
@@ -48,6 +51,9 @@ class UserController extends Controller
 
         if ($user->is($request->user()) && !$data['is_active']) {
             return back()->withErrors(['is_active' => 'Anda tidak bisa menonaktifkan akun sendiri.'])->withInput();
+        }
+        if ($data['is_active'] && !$user->is_active && ($limit = \App\Support\Plan::overLimit('users'))) {
+            return back()->withErrors(['is_active' => $limit])->withInput();
         }
         $staysOwner = $data['role'] === 'Pemilik' && $data['is_active'];
         if ($user->hasRole('Pemilik') && !$staysOwner && $this->activeOwners() <= 1) {

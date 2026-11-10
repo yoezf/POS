@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias(['plan' => \App\Http\Middleware\RequirePlan::class]);
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureSeatInPlan::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // 419: the page was open too long (or the session was replaced). Instead of the bare "Page Expired",

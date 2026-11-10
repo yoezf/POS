@@ -35,8 +35,8 @@ class User extends Authenticatable
     /** Outlets this user may work in: their own, or every active one when not tied to an outlet. */
     public function outletIds(): array
     {
-        return $this->outlet_id
-            ? [$this->outlet_id]
-            : Outlet::where('is_active', true)->pluck('id')->all();
+        $ids = $this->outlet_id ? [$this->outlet_id] : Outlet::where('is_active', true)->pluck('id')->all();
+        // Outlets beyond the package's number are paused (newest first), their data kept.
+        return array_values(array_intersect($ids, \App\Support\Plan::allowedOutletIds()));
     }
 }

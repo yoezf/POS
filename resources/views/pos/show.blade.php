@@ -31,7 +31,7 @@
             <span x-show="!online" x-cloak class="rounded-full bg-amber-100 text-amber-900 px-2 py-1 font-semibold" role="status">Offline</span>
             <span x-show="queue.length" x-cloak class="rounded-full bg-amber-50 text-amber-900 px-2 py-1" role="status"
                   x-text="queue.length + ' transaksi menunggu dikirim'"></span>
-            <button type="button" @click="listBills()" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium hover:bg-stone-100"><x-heroicon-o-rectangle-stack class="h-5 w-5" aria-hidden="true" /><span class="hidden sm:inline">Open bill</span><span class="sr-only sm:hidden">Open bill</span></button>
+            <button type="button" x-show="boot.features.openBill" @click="listBills()" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium hover:bg-stone-100"><x-heroicon-o-rectangle-stack class="h-5 w-5" aria-hidden="true" /><span class="hidden sm:inline">Open bill</span><span class="sr-only sm:hidden">Open bill</span></button>
             <a href="{{ route('shift.show', ['outlet' => $boot['outlet']->id]) }}" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium hover:bg-stone-100"><x-heroicon-o-clock class="h-5 w-5" aria-hidden="true" /><span x-text="shift ? 'Shift ' + shift.opened_at : 'Shift'"></span></a>
         </div>
     </header>
@@ -137,7 +137,7 @@
                 </div>
                 <button type="button" @click="openPay()" :disabled="split ? !splitTotal : !cart.length"
                         class="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-700 text-white font-semibold py-4 text-lg disabled:opacity-40 hover:bg-brand-800"><x-heroicon-o-banknotes class="h-6 w-6" aria-hidden="true" />Bayar</button>
-                <div class="grid grid-cols-2 gap-2 text-sm">
+                <div class="grid grid-cols-2 gap-2 text-sm" x-show="boot.features.openBill">
                     <button type="button" @click="split ? split = null : startSplit()" :disabled="!cart.length"
                             class="flex items-center justify-center gap-2 rounded-lg border border-stone-300 py-2 font-medium disabled:opacity-40"><x-heroicon-o-scissors class="h-4 w-4" aria-hidden="true" /><span x-text="split ? 'Batal bagi' : 'Bagi tagihan'"></span></button>
                     <button type="button" @click="saveBill()" :disabled="!cart.length || split"
@@ -261,7 +261,7 @@
                     <button type="button" @click="print()" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium"><x-heroicon-o-printer class="h-5 w-5" aria-hidden="true" />Cetak struk</button>
                     <button type="button" @click="bluetooth()" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium"><x-heroicon-o-device-phone-mobile class="h-5 w-5" aria-hidden="true" />Printer Bluetooth</button>
                 </div>
-                <div x-show="done.kitchen" class="grid grid-cols-2 gap-2">
+                <div x-show="done.kitchen && boot.features.kitchen" class="grid grid-cols-2 gap-2">
                     <button type="button" @click="window.open(done.kitchen.print + '?print=1', '_blank', 'noopener')" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium">
                         <x-heroicon-o-fire class="h-5 w-5" aria-hidden="true" />Tiket dapur</button>
                     <button type="button" @click="kitchenBluetooth()" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium">

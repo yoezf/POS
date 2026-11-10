@@ -42,8 +42,11 @@ class PosController extends Controller
                 'can' => ['discount' => $request->user()->can('pos.discount')],
                 'charges' => (function () use ($outletId) {
                     $o = Outlet::find($outletId);
-                    return ['taxName' => $o->tax_name, 'taxRate' => $o->tax_rate, 'serviceRate' => $o->service_rate, 'included' => $o->prices_include_tax];
+                    return \App\Support\Plan::has('tax')
+                        ? ['taxName' => $o->tax_name, 'taxRate' => $o->tax_rate, 'serviceRate' => $o->service_rate, 'included' => $o->prices_include_tax]
+                        : ['taxName' => '', 'taxRate' => 0, 'serviceRate' => 0, 'included' => false];
                 })(),
+                'features' => ['openBill' => \App\Support\Plan::has('open_bill'), 'kitchen' => \App\Support\Plan::has('kitchen')],
                 'urls' => [
                     'checkout' => route('pos.checkout'), 'shiftOpen' => route('pos.shift.open'), 'bills' => route('pos.bills'),
                     'bill' => url('/kasir/bill'), 'receipt' => url('/struk'), 'catalog' => route('pos.catalog'),

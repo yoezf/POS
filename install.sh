@@ -31,3 +31,7 @@ for web_user in www www-data; do
     fi
 done
 chmod -R ug+rwX storage bootstrap/cache
+
+echo
+echo "Langkah terakhir: jadwalkan cadangan harian. Tambahkan baris ini ke cron (aaPanel: Cron > Shell Script, tiap menit):"
+echo "  * * * * * cd $(pwd) && php artisan schedule:run >> /dev/null 2>&1"

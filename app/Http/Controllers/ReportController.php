@@ -69,6 +69,11 @@ class ReportController extends Controller
         if ($from->diffInDays($to) > 366) {
             $from = $to->copy()->subDays(366); // keep one query from scanning years of sales
         }
+        $limited = false;
+        if (!\App\Support\Plan::has('reports') && $from->lt($oldest = today()->subDays(29))) {
+            [$from, $limited] = [$oldest, true]; // Gratis: the last 30 days
+            $to = $to->max($from);
+        }
 
         return [
             'outlets' => $outlets,
@@ -76,6 +81,7 @@ class ReportController extends Controller
             'outletIds' => $pick === 'semua' ? $allowed : [(int) $pick],
             'from' => $from,
             'to' => $to,
+            'limited' => $limited,
         ];
     }
 
