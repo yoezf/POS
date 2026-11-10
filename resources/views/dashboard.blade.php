@@ -11,7 +11,7 @@
                 <p class="text-xl font-bold mt-1 tabular-nums">{{ $rp($today['net']) }}</p>
                 @if($yesterday > 0)
                     @php $change = ($today['net'] - $yesterday) / $yesterday * 100; @endphp
-                    <p @class(['text-xs mt-1', 'text-emerald-700' => $change >= 0, 'text-red-700' => $change < 0])>{{ $change >= 0 ? '+' : '' }}{{ number_format($change, 0) }}% dari kemarin</p>
+                    <p @class(['text-xs mt-1', 'text-emerald-700' => $change >= 0, 'text-red-700' => $change < 0])>{{ $change >= 0 ? '+' : '' }}{{ number_format($change, 0) }}% dari kemarin di jam yang sama</p>
                 @endif
             </div>
             <div class="bg-white border border-stone-200 rounded-xl p-4">

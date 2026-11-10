@@ -107,7 +107,7 @@ class PosDemo extends Command
         $this->snapshot();
 
         $this->newLine();
-        $this->info(sprintf('Selesai dalam %d detik. Buka %s/login', microtime(true) - $started, rtrim((string) config('app.url'), '/')));
+        $this->info(sprintf('Selesai dalam %d detik. Jalankan demo-server.cmd lalu buka http://127.0.0.1:8041', microtime(true) - $started));
         $this->table(['Akun', 'Peran', 'Outlet'], [
             ['pemilik', 'Pemilik', 'semua'], ['sari', 'Kasir (shift sudah dibuka)', 'Resto Pusat'], ['budi', 'Kasir', 'Kios Stasiun'],
             ['dapur', 'Dapur', 'Resto Pusat'], ['gudang', 'Gudang', 'Resto Pusat'],
@@ -397,8 +397,11 @@ class PosDemo extends Command
     private function today(SaleService $sales, User $cashier, Outlet $pusat): void
     {
         $now = now()->copy();
-        $open = $now->copy()->subHours(3);
-        $this->trade($sales, $cashier, $pusat, $open, $now, 9, true, $now->copy()->subMinutes(10));
+        // Open at 10:00 like every other day (earlier in the morning: an hour ago), about 3 sales per hour so far.
+        $open = $now->hour >= 11 ? today()->setTime(10, 0) : $now->copy()->subHour();
+        $until = $now->copy()->subMinutes(10);
+        $hours = min(11.5, $open->diffInMinutes($until, true) / 60);
+        $this->trade($sales, $cashier, $pusat, $open, $now, max(3, (int) round($hours * 3)), true, $until);
         foreach (['Meja 3' => -6, 'Meja 7' => -2] as $label => $min) {
             Carbon::setTestNow($now->copy()->addMinutes($min));
             $sales->saveOpenBill($cashier, $pusat->id, ['label' => $label, 'items' => $this->cart(true)]);

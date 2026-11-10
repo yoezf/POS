@@ -14,6 +14,17 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 | 6. Laporan | dasbor hari ini, laporan penjualan (per hari, per metode bayar), menu terlaris dengan margin, laba rugi sederhana, unduh CSV untuk Excel; riwayat shift ada di menu Shift | selesai |
 | 7. Rilis | impor produk dari Excel (CSV, diperiksa semua sebelum disimpan), halaman Tes perangkat (printer, Bluetooth, bunyi), Panduan di dalam aplikasi sesuai peran, uji instalasi bersih | selesai di kode; uji di HP/printer/tablet sungguhan oleh pemilik |
 
+## Demo untuk calon pengguna
+
+Data resto contoh (Dapur Nusantara: 2 outlet, 5 akun, 30 hari penjualan, pajak PB1 + service) di database terpisah:
+
+1. Buat database kosong `db_pos_demo`.
+2. `set DB_DATABASE=db_pos_demo` lalu `php artisan pos:demo` (sekitar 2,5 menit). Lakukan pagi sebelum acara supaya "hari ini" berisi.
+3. Jalankan `demo-server.cmd` (hanya laptop ini) atau `demo-server.cmd 0.0.0.0` (HP di WiFi yang sama membuka `http://IP-laptop:8041`).
+4. Di antara sesi: `php artisan pos:demo --reset` (beberapa detik).
+
+Perintah ini menolak database yang berisi usaha sungguhan.
+
 ## Pasang di server
 
 1. Buat database MySQL kosong dan user-nya.

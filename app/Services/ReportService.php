@@ -67,6 +67,13 @@ class ReportService
         ];
     }
 
+    /** Net sales (without tax) paid between two exact moments, e.g. yesterday up to this hour. */
+    public function netBetween(array $outletIds, CarbonInterface $from, CarbonInterface $to): float
+    {
+        return (float) Sale::query()->where('status', 'paid')->whereIn('outlet_id', $outletIds)->whereBetween('paid_at', [$from, $to])
+            ->selectRaw('COALESCE(SUM(total - tax), 0) as n')->toBase()->value('n');
+    }
+
     /** Items sold, most first. Revenue is before the bill discount. */
     public function bestSellers(array $outletIds, CarbonInterface $from, CarbonInterface $to, ?int $limit = null): Collection
     {

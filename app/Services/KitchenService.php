@@ -49,7 +49,7 @@ class KitchenService
         }
         return KitchenTicket::create([
             'outlet_id' => $sale->outlet_id, 'sale_id' => $sale->id,
-            'label' => $sale->label ?: $sale->number, 'items' => $items,
+            'label' => ($sale->label ?: $sale->number) . ($sale->takeaway ? ' · BUNGKUS' : ''), 'items' => $items,
         ]);
     }
 }

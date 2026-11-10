@@ -22,7 +22,8 @@ class DashboardController extends Controller
         $today = today();
         return view('dashboard', [
             'today' => $reports->sales($ids, $today, $today),
-            'yesterday' => $reports->sales($ids, $today->copy()->subDay(), $today->copy()->subDay())['net'],
+            // Up to the same hour yesterday: this morning against all of yesterday would always look like a drop.
+            'yesterday' => $reports->netBetween($ids, $today->copy()->subDay(), now()->subDay()),
             'month' => $reports->sales($ids, $today->copy()->startOfMonth(), $today)['net'],
             'top' => $reports->bestSellers($ids, $today, $today, 5),
         ]);
