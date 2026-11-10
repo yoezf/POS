@@ -33,11 +33,13 @@ class ReportService
     public function sales(array $outletIds, CarbonInterface $from, CarbonInterface $to): array
     {
         $t = $this->paid($outletIds, $from, $to)
-            ->selectRaw('COUNT(*) as n, COALESCE(SUM(subtotal), 0) as gross, COALESCE(SUM(discount), 0) as discount, COALESCE(SUM(total), 0) as net')
+            // Tax is collected for the regency, so it is not part of the sales; service is the business's own income.
+            ->selectRaw('COUNT(*) as n, COALESCE(SUM(subtotal), 0) as gross, COALESCE(SUM(discount), 0) as discount,
+                COALESCE(SUM(total - tax), 0) as net, COALESCE(SUM(tax), 0) as tax, COALESCE(SUM(service), 0) as service')
             ->toBase()->first();
 
         $days = $this->paid($outletIds, $from, $to)
-            ->selectRaw('DATE(paid_at) as day, COUNT(*) as n, SUM(discount) as discount, SUM(total) as net')
+            ->selectRaw('DATE(paid_at) as day, COUNT(*) as n, SUM(discount) as discount, SUM(total - tax) as net')
             ->groupByRaw('DATE(paid_at)')->orderBy('day')->toBase()->get();
 
         $methods = Payment::query()->whereIn('sale_id', $this->paid($outletIds, $from, $to)->select('id'))
@@ -55,6 +57,8 @@ class ReportService
             'gross' => (float) $t->gross,
             'discount' => (float) $t->discount,
             'net' => (float) $t->net,
+            'tax' => (float) $t->tax,
+            'service' => (float) $t->service,
             'average' => $n ? (float) $t->net / $n : 0.0,
             'days' => $days->map(fn ($d) => (object) ['day' => $d->day, 'n' => (int) $d->n, 'discount' => (float) $d->discount, 'net' => (float) $d->net]),
             'methods' => $methods,
@@ -88,7 +92,8 @@ class ReportService
      */
     public function profit(array $outletIds, CarbonInterface $from, CarbonInterface $to): array
     {
-        $net = (float) $this->paid($outletIds, $from, $to)->sum('total');
+        $sums = $this->paid($outletIds, $from, $to)->selectRaw('COALESCE(SUM(total - tax), 0) as net, COALESCE(SUM(tax), 0) as tax')->toBase()->first();
+        $net = (float) $sums->net;
         $hpp = (float) SaleItem::query()->whereIn('sale_id', $this->paid($outletIds, $from, $to)->select('id'))
             ->selectRaw('COALESCE(SUM(qty * cost), 0) as c')->toBase()->value('c');
         $waste = (float) Waste::query()->whereIn('outlet_id', $outletIds)->whereBetween('created_at', $this->range($from, $to))->sum('value');
@@ -97,7 +102,7 @@ class ReportService
         $profit = $gross - $waste + $countDiff;
 
         return [
-            'net' => $net, 'hpp' => $hpp, 'gross' => $gross, 'waste' => $waste, 'countDiff' => $countDiff, 'profit' => $profit,
+            'net' => $net, 'tax' => (float) $sums->tax, 'hpp' => $hpp, 'gross' => $gross, 'waste' => $waste, 'countDiff' => $countDiff, 'profit' => $profit,
             'grossMargin' => $net > 0 ? $gross / $net * 100 : 0.0,
             'margin' => $net > 0 ? $profit / $net * 100 : 0.0,
         ];

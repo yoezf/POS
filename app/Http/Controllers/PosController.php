@@ -40,6 +40,10 @@ class PosController extends Controller
                 'catalog' => $this->catalogData(),
                 'payments' => collect(Setting::paymentMethods())->map(fn ($m) => ['key' => $m, 'label' => Setting::PAYMENT_METHODS[$m]])->values(),
                 'can' => ['discount' => $request->user()->can('pos.discount')],
+                'charges' => (function () use ($outletId) {
+                    $o = Outlet::find($outletId);
+                    return ['taxName' => $o->tax_name, 'taxRate' => $o->tax_rate, 'serviceRate' => $o->service_rate, 'included' => $o->prices_include_tax];
+                })(),
                 'urls' => [
                     'checkout' => route('pos.checkout'), 'shiftOpen' => route('pos.shift.open'), 'bills' => route('pos.bills'),
                     'bill' => url('/kasir/bill'), 'receipt' => url('/struk'), 'catalog' => route('pos.catalog'),
@@ -112,7 +116,7 @@ class PosController extends Controller
         abort_unless($sale->status === 'open' && in_array($sale->outlet_id, $request->user()->outletIds(), true), 404);
         $items = $sale->items()->whereNull('parent_id')->with('toppings')->get();
         return response()->json([
-            'id' => $sale->id, 'label' => $sale->label,
+            'id' => $sale->id, 'label' => $sale->label, 'takeaway' => $sale->takeaway,
             'lines' => $items->map(fn ($i) => [
                 'product_id' => $i->product_id, 'name' => $i->name, 'price' => $i->price, 'qty' => $i->qty, 'note' => $i->note,
                 'toppings' => $i->toppings->map(fn ($t) => ['id' => $t->product_id, 'name' => $t->name, 'price' => $t->price, 'qty' => $i->qty ? $t->qty / $i->qty : 1])->values(),
@@ -138,6 +142,7 @@ class PosController extends Controller
             'items.*.toppings.*.product_id' => ['required', 'integer'],
             'items.*.toppings.*.qty' => ['required', 'numeric', 'gt:0'],
             'note' => ['nullable', 'string', 'max:255'],
+            'takeaway' => ['nullable', 'boolean'],
         ]);
     }
 

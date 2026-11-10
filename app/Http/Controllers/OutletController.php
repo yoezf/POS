@@ -45,7 +45,14 @@ class OutletController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'tax_name' => ['nullable', 'string', 'max:20'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'service_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
+        $data['tax_name'] = trim((string) ($data['tax_name'] ?? '')) ?: 'PB1';
+        $data['tax_rate'] = (float) ($data['tax_rate'] ?? 0);
+        $data['service_rate'] = (float) ($data['service_rate'] ?? 0);
+        $data['prices_include_tax'] = $request->boolean('prices_include_tax');
         $data['is_active'] = $request->boolean('is_active');
         return $data;
     }

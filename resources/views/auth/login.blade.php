@@ -28,4 +28,11 @@
             <x-primary-button class="w-full justify-center py-3">Masuk</x-primary-button>
         </div>
     </form>
+    @if(\App\Models\Setting::get('demo') === '1')
+        <div class="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            <p class="font-semibold">Mode demo: Dapur Nusantara</p>
+            <p class="mt-1">Masuk sebagai <strong>pemilik</strong>, kasir <strong>sari</strong> atau <strong>budi</strong>, <strong>dapur</strong>, atau <strong>gudang</strong>.
+                Kata sandi: <strong>{{ \App\Models\Setting::get('demo_password') }}</strong></p>
+        </div>
+    @endif
 </x-guest-layout>

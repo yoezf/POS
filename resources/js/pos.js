@@ -4,6 +4,10 @@
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
+// crypto.randomUUID exists only on https or localhost; a laptop server reached over WiFi (http://192.168.x.x) has neither.
+const uuid = () => crypto.randomUUID ? crypto.randomUUID()
+    : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+
 export default function pos(boot) {
     const queueKey = 'pos_queue_' + boot.outlet.id;
     const catalogKey = 'pos_catalog_' + boot.outlet.id;
@@ -20,6 +24,7 @@ export default function pos(boot) {
         search: '',
         cart: [],
         discount: 0,
+        takeaway: false,       // bungkus: no service charge
         bill: null,            // { id, label } when an open bill is loaded
         cartOpen: false,       // phone: cart panel
         draft: null,           // topping / note dialog: { line, product, isNew }
@@ -37,11 +42,11 @@ export default function pos(boot) {
             // The cart survives a reload, a locked phone or a dropped connection.
             const saved = this.read(cartKey, null);
             if (saved) {
-                this.cart = saved.cart || []; this.discount = saved.discount || 0; this.bill = saved.bill || null;
+                this.cart = saved.cart || []; this.discount = saved.discount || 0; this.bill = saved.bill || null; this.takeaway = !!saved.takeaway;
                 lineKey = this.cart.reduce((m, l) => Math.max(m, l.key), 0) + 1;
             }
-            this.$watch(() => JSON.stringify([this.cart, this.discount, this.bill]),
-                () => this.write(cartKey, { cart: this.cart, discount: this.discount, bill: this.bill }));
+            this.$watch(() => JSON.stringify([this.cart, this.discount, this.bill, this.takeaway]),
+                () => this.write(cartKey, { cart: this.cart, discount: this.discount, bill: this.bill, takeaway: this.takeaway }));
             this.queue = this.read(queueKey, []);
             try { localStorage.setItem(catalogKey, JSON.stringify(this.catalog)); } catch (e) {}
             window.addEventListener('online', () => { this.online = true; this.flush(); });
@@ -82,7 +87,20 @@ export default function pos(boot) {
         lineTotal(l) { return l.qty * this.lineUnit(l); },
         get count() { return this.cart.reduce((s, l) => s + l.qty, 0); },
         get subtotal() { return this.cart.reduce((s, l) => s + this.lineTotal(l), 0); },
-        get total() { return Math.max(0, this.subtotal - (Number(this.discount) || 0)); },
+        get base() { return Math.max(0, this.subtotal - (Number(this.discount) || 0)); },
+        get total() { return this.charges(this.base).total; },
+        // Same math as App\Support\Charges (the server's figure is what gets saved).
+        charges(base) {
+            const c = this.boot.charges, sr = this.takeaway ? 0 : Number(c.serviceRate) || 0, tr = Number(c.taxRate) || 0;
+            if (c.included) {
+                const tax = Math.round(base * tr / (100 + tr));
+                return { service: Math.round((base - tax) * sr / (100 + sr)), tax, total: base, sr, tr };
+            }
+            const service = Math.round(base * sr / 100), tax = Math.round((base + service) * tr / 100);
+            return { service, tax, total: base + service + tax, sr, tr };
+        },
+        get dueCharges() { return this.charges(this.split ? this.splitBase : this.base); },
+        pct(v) { return String(Number(v)).replace('.', ',') + '%'; },
 
         add(p) {
             if (p.toppings.length) {
@@ -115,7 +133,7 @@ export default function pos(boot) {
         step(l, d) { l.qty += d; if (l.qty <= 0) this.cart.splice(this.cart.indexOf(l), 1); },
         clear() {
             if (this.cart.length && !confirm('Kosongkan keranjang?')) return;
-            this.cart = []; this.discount = 0; this.bill = null; this.split = null;
+            this.cart = []; this.discount = 0; this.bill = null; this.split = null; this.takeaway = false;
         },
         items(lines) {
             return lines.map(l => ({ product_id: l.product_id, qty: l.qty, note: l.note || null, toppings: l.toppings.map(t => ({ product_id: t.id, qty: t.qty })) }));
@@ -129,7 +147,8 @@ export default function pos(boot) {
         splitLines() {
             return this.cart.filter(l => this.split[l.key] > 0).map(l => ({ ...l, qty: Math.min(l.qty, this.split[l.key]) }));
         },
-        get splitTotal() { return this.split ? this.splitLines().reduce((s, l) => s + this.lineTotal(l), 0) : 0; },
+        get splitBase() { return this.split ? this.splitLines().reduce((s, l) => s + this.lineTotal(l), 0) : 0; },
+        get splitTotal() { return this.split ? this.charges(this.splitBase).total : 0; },
 
         // --- paying -----------------------------------------------------------------------------
         get due() { return this.split ? this.splitTotal : this.total; },
@@ -158,11 +177,12 @@ export default function pos(boot) {
             if (this.busy) return;
             const lines = this.split ? this.splitLines() : this.cart;
             const body = {
-                client_uuid: crypto.randomUUID(),
+                client_uuid: uuid(),
                 items: this.items(lines),
                 discount: this.split ? 0 : (Number(this.discount) || 0),
                 payments: Object.entries(this.pay.amounts).map(([method, amount]) => ({ method, amount: Number(amount) || 0 })),
                 sale_id: this.bill ? this.bill.id : null,
+                takeaway: this.takeaway,
             };
             this.busy = true; this.pay.error = '';
             try {
@@ -185,7 +205,7 @@ export default function pos(boot) {
                     l.qty -= p.qty;
                 }
                 this.cart = this.cart.filter(l => l.qty > 0);
-            } else { this.cart = []; this.discount = 0; }
+            } else { this.cart = []; this.discount = 0; this.takeaway = false; }
             this.split = null; this.bill = null; this.pay = null; this.cartOpen = false;
             this.done = { ...sale, phone: '' };
         },
@@ -236,8 +256,8 @@ export default function pos(boot) {
             const label = prompt('Nama open bill (mis. Meja 3, Pak Budi):', this.bill ? this.bill.label : '');
             if (!label) return;
             try {
-                await this.send(this.boot.urls.bill, 'POST', { items: this.items(this.cart), label, sale_id: this.bill ? this.bill.id : null });
-                this.cart = []; this.bill = null; this.discount = 0;
+                await this.send(this.boot.urls.bill, 'POST', { items: this.items(this.cart), label, sale_id: this.bill ? this.bill.id : null, takeaway: this.takeaway });
+                this.cart = []; this.bill = null; this.discount = 0; this.takeaway = false;
             } catch (e) { this.error = e.details || e.message; }
         },
         async loadBill(b) {
@@ -245,7 +265,7 @@ export default function pos(boot) {
             try {
                 const data = await this.send(this.boot.urls.bill + '/' + b.id, 'GET');
                 this.cart = data.lines.map(l => ({ key: lineKey++, ...l, note: l.note || '', toppings: l.toppings }));
-                this.bill = { id: data.id, label: data.label }; this.bills = null; this.split = null;
+                this.bill = { id: data.id, label: data.label }; this.bills = null; this.split = null; this.takeaway = !!data.takeaway;
             } catch (e) { this.error = e.details || e.message; }
         },
         async deleteBill(b) {

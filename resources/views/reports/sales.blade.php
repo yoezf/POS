@@ -10,6 +10,9 @@
             </div>
         @endforeach
     </div>
+    @if($r['tax'] > 0 || $r['service'] > 0)
+        <p class="text-sm text-stone-600 mb-2">Penjualan bersih sudah termasuk service {{ $rp($r['service']) }} dan tidak termasuk pajak. Pajak yang dipungut untuk disetor: <strong>{{ $rp($r['tax']) }}</strong>.</p>
+    @endif
     @if($r['voidCount'])
         <p class="text-sm text-stone-600 mb-4">{{ $r['voidCount'] }} penjualan dibatalkan ({{ $rp($r['voidTotal']) }}), tidak dihitung.</p>
     @endif

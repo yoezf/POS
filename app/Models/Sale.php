@@ -9,14 +9,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Sale extends Model
 {
     protected $fillable = [
-        'number', 'client_uuid', 'outlet_id', 'user_id', 'shift_id', 'status', 'label', 'subtotal', 'discount',
+        'number', 'client_uuid', 'outlet_id', 'user_id', 'shift_id', 'status', 'label', 'takeaway', 'subtotal', 'discount',
+        'service_rate', 'service', 'tax_name', 'tax_rate', 'tax', 'tax_included',
         'total', 'paid', 'change', 'note', 'paid_at', 'voided_at', 'voided_by', 'void_reason',
     ];
 
     protected function casts(): array
     {
         return [
-            'subtotal' => 'float', 'discount' => 'float', 'total' => 'float', 'paid' => 'float', 'change' => 'float',
+            'subtotal' => 'float', 'discount' => 'float', 'total' => 'float', 'takeaway' => 'boolean', 'service_rate' => 'float',
+            'service' => 'float', 'tax_rate' => 'float', 'tax' => 'float', 'tax_included' => 'boolean', 'paid' => 'float', 'change' => 'float',
             'paid_at' => 'datetime', 'voided_at' => 'datetime', 'kitchen_sent' => 'array',
         ];
     }

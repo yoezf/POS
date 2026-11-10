@@ -18,11 +18,10 @@
                 @endforeach
             </ul>
             <dl class="border-t border-stone-100 pt-3 space-y-1 text-sm">
-                @if($sale->discount > 0)
-                    <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ $rp($sale->subtotal) }}</dd></div>
-                    <div class="flex justify-between"><dt>Diskon</dt><dd class="tabular-nums">-{{ $rp($sale->discount) }}</dd></div>
-                @endif
-                <div class="flex justify-between text-base font-bold"><dt>Total</dt><dd class="tabular-nums">{{ $rp($sale->total) }}</dd></div>
+                @foreach(\App\Support\ReceiptText::totals($sale) as [$label, $amount])
+                    <div @class(['flex justify-between', 'text-base font-bold' => $label === 'TOTAL', 'text-stone-600' => str_starts_with($label, 'Termasuk')])><dt>{{ $label === 'TOTAL' ? 'Total' : $label }}</dt><dd class="tabular-nums">Rp{{ $amount }}</dd></div>
+                @endforeach
+                @if($sale->takeaway)<div class="text-stone-600">Bungkus / takeaway</div>@endif
                 @foreach($sale->payments as $p)
                     <div class="flex justify-between text-stone-600"><dt>{{ $p->label() }}</dt><dd class="tabular-nums">{{ $rp($p->amount) }}</dd></div>
                 @endforeach

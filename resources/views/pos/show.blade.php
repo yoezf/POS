@@ -124,6 +124,14 @@
                     <input id="discount" type="number" min="0" step="any" x-model.number="discount" inputmode="numeric"
                            class="w-32 rounded-md border-stone-300 py-1 text-right focus:border-brand-500 focus:ring-brand-500">
                 </div>
+                <label class="flex items-center gap-2 text-sm" x-show="Number(boot.charges.serviceRate) > 0">
+                    <input type="checkbox" x-model="takeaway" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600">
+                    Bungkus / takeaway <span class="text-stone-500">(tanpa service)</span>
+                </label>
+                <div class="space-y-1 text-sm text-stone-600" x-show="dueCharges.service || dueCharges.tax">
+                    <div class="flex justify-between" x-show="dueCharges.service"><span x-text="'Service ' + pct(dueCharges.sr) + (boot.charges.included ? ' (termasuk)' : '')"></span><span class="tabular-nums" x-text="money(dueCharges.service)"></span></div>
+                    <div class="flex justify-between" x-show="dueCharges.tax"><span x-text="boot.charges.taxName + ' ' + pct(dueCharges.tr) + (boot.charges.included ? ' (termasuk)' : '')"></span><span class="tabular-nums" x-text="money(dueCharges.tax)"></span></div>
+                </div>
                 <div class="flex justify-between text-lg font-bold">
                     <span x-text="split ? 'Dibayar sekarang' : 'Total'"></span><span class="tabular-nums" x-text="money(due)"></span>
                 </div>

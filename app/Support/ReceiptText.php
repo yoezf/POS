@@ -48,6 +48,9 @@ class ReceiptText
         if ($sale->label) {
             $out[] = 'Bill: ' . mb_substr($sale->label, 0, $w - 6);
         }
+        if ($sale->takeaway) {
+            $out[] = 'BUNGKUS';
+        }
         $out[] = $rule;
 
         foreach ($sale->items->whereNull('parent_id') as $item) {
@@ -62,11 +65,9 @@ class ReceiptText
             }
         }
         $out[] = $rule;
-        if ($sale->discount > 0) {
-            $out[] = $pair('Subtotal', self::money($sale->subtotal));
-            $out[] = $pair('Diskon', '-' . self::money($sale->discount));
+        foreach (self::totals($sale) as [$label, $amount]) {
+            $out[] = $pair($label, $amount);
         }
-        $out[] = $pair('TOTAL', self::money($sale->total));
         foreach ($sale->payments as $p) {
             $out[] = $pair($p->label(), self::money($p->method === 'cash' ? $p->amount + $sale->change : $p->amount));
         }
@@ -83,6 +84,40 @@ class ReceiptText
             }
         }
         return $out;
+    }
+
+    /**
+     * The total block as [label, amount] rows: subtotal, discount, service and tax added on top, TOTAL,
+     * then service and tax that were already inside the prices. Shared by the receipt and the sale page.
+     */
+    public static function totals(Sale $sale): array
+    {
+        $pct = fn (float $r) => rtrim(rtrim(number_format($r, 2, ',', ''), '0'), ',') . '%';
+        $added = !$sale->tax_included && ($sale->service > 0 || $sale->tax > 0);
+        $rows = [];
+        if ($sale->discount > 0 || $added) {
+            $rows[] = ['Subtotal', self::money($sale->subtotal)];
+        }
+        if ($sale->discount > 0) {
+            $rows[] = ['Diskon', '-' . self::money($sale->discount)];
+        }
+        $charges = [];
+        if ($sale->service > 0) {
+            $charges[] = ['Service ' . $pct($sale->service_rate), self::money($sale->service)];
+        }
+        if ($sale->tax > 0) {
+            $charges[] = [($sale->tax_name ?: 'Pajak') . ' ' . $pct($sale->tax_rate), self::money($sale->tax)];
+        }
+        if (!$sale->tax_included) {
+            array_push($rows, ...$charges);
+        }
+        $rows[] = ['TOTAL', self::money($sale->total)];
+        if ($sale->tax_included) {
+            foreach ($charges as [$label, $amount]) {
+                $rows[] = ['Termasuk ' . $label, $amount];
+            }
+        }
+        return $rows;
     }
 
     /** ESC/POS bytes of a sale: reset, the lines, feed, cut (printers without a cutter ignore it). */

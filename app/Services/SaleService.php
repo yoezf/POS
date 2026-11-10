@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Outlet;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Sale;
@@ -9,6 +10,7 @@ use App\Models\SaleItem;
 use App\Models\Setting;
 use App\Models\Shift;
 use App\Models\User;
+use App\Support\Charges;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -91,17 +93,18 @@ class SaleService
         $lines = $this->buildLines($data['items'] ?? []);
         $subtotal = round(array_sum(array_column($lines, 'total')), 2);
         $discount = $this->discount($user, (float) ($data['discount'] ?? 0), $subtotal);
-        $total = round($subtotal - $discount, 2);
+        $charged = $this->charged($outletId, $subtotal - $discount, !empty($data['takeaway']));
+        $total = $charged['total'];
         [$payments, $paid, $change] = $this->payments($data['payments'] ?? [], $total);
 
-        return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $subtotal, $discount, $total, $payments, $paid, $change) {
+        return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $subtotal, $discount, $total, $payments, $paid, $change, $charged) {
             $sale = $this->openBillToReplace($outletId, $data['sale_id'] ?? null) ?? new Sale();
             $sale->fill([
                 'client_uuid' => $data['client_uuid'] ?? $sale->client_uuid,
                 'outlet_id' => $outletId, 'user_id' => $user->id, 'shift_id' => $shift->id, 'status' => 'paid',
                 'subtotal' => $subtotal, 'discount' => $discount, 'total' => $total, 'paid' => $paid, 'change' => $change,
                 'note' => $data['note'] ?? $sale->note, 'paid_at' => now(),
-            ]);
+            ] + $charged);
             $this->saveWithNumber($sale);
             $this->writeLines($sale, $lines);
             $this->kitchen->sendNew($sale, $lines);
@@ -126,13 +129,14 @@ class SaleService
             throw ValidationException::withMessages(['label' => 'Beri nama open bill, misalnya "Meja 3".']);
         }
         $subtotal = round(array_sum(array_column($lines, 'total')), 2);
+        $charged = $this->charged($outletId, $subtotal, !empty($data['takeaway']));
 
-        return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $label, $subtotal) {
+        return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $label, $subtotal, $charged) {
             $sale = $this->openBillToReplace($outletId, $data['sale_id'] ?? null) ?? new Sale();
             $sale->fill([
                 'outlet_id' => $outletId, 'user_id' => $user->id, 'shift_id' => $shift->id, 'status' => 'open',
-                'label' => mb_substr($label, 0, 60), 'subtotal' => $subtotal, 'total' => $subtotal, 'note' => $data['note'] ?? null,
-            ]);
+                'label' => mb_substr($label, 0, 60), 'subtotal' => $subtotal, 'discount' => 0, 'note' => $data['note'] ?? null,
+            ] + $charged);
             $this->saveWithNumber($sale);
             $this->writeLines($sale, $lines);
             // An open bill is eaten before it is paid: the kitchen gets it now.
@@ -229,6 +233,18 @@ class SaleService
             ];
         }
         return $lines;
+    }
+
+    /** Sale fields for service and tax at this outlet: takeaway, rates, amounts and the total. */
+    private function charged(int $outletId, float $base, bool $takeaway): array
+    {
+        $outlet = Outlet::findOrFail($outletId);
+        $c = Charges::for($outlet, $base, $takeaway);
+        return [
+            'takeaway' => $takeaway, 'service_rate' => $c['service_rate'], 'service' => $c['service'],
+            'tax_name' => $c['tax_rate'] > 0 ? $outlet->tax_name : null, 'tax_rate' => $c['tax_rate'], 'tax' => $c['tax'],
+            'tax_included' => $c['tax_included'], 'total' => $c['total'],
+        ];
     }
 
     private function discount(User $user, float $discount, float $subtotal): float
