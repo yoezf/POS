@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StockController;
+use App\Http\Controllers\UnitController;
 use App\Http\Controllers\OutletController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -24,6 +28,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
     });
+
+    Route::middleware('can:products.manage')->group(function () {
+        Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.index');
+        Route::post('/kategori', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('/kategori/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::get('/satuan', [UnitController::class, 'index'])->name('units.index');
+        Route::post('/satuan', [UnitController::class, 'store'])->name('units.store');
+        Route::put('/satuan/{unit}', [UnitController::class, 'update'])->name('units.update');
+        Route::resource('produk', ProductController::class)->except(['show', 'destroy'])
+            ->names('products')->parameters(['produk' => 'product']);
+    });
+
+    Route::middleware('can:stock.view')->group(function () {
+        Route::get('/stok', [StockController::class, 'index'])->name('stock.index');
+        Route::get('/stok/kartu/{product}', [StockController::class, 'card'])->name('stock.card');
+    });
+    Route::post('/stok/atur', [StockController::class, 'adjust'])->name('stock.adjust')->middleware('can:stock.count');
 
     Route::resource('outlet', OutletController::class)->except(['show', 'destroy'])
         ->names('outlets')->parameters(['outlet' => 'outlet'])->middleware('can:outlets.manage');

@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // The owner can always do everything, even a permission added after their role was made.
         Gate::before(fn ($user) => $user->hasRole('Pemilik') ? true : null);
+        // Seeing stock: whoever manages products or counts stock.
+        Gate::define('stock.view', fn ($user) => $user->can('products.manage') || $user->can('stock.count'));
 
         // Business name and logo for every page (app name until the settings table exists).
         View::composer('*', function ($view) {
