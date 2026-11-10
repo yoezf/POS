@@ -38,6 +38,7 @@ Data resto contoh (Dapur Nusantara: 2 outlet, 5 akun, 30 hari penjualan, pajak P
 2. `set DB_DATABASE=db_pos_demo` lalu `php artisan pos:demo` (sekitar 2,5 menit). Lakukan pagi sebelum acara supaya "hari ini" berisi.
 3. Jalankan `demo-server.cmd` (hanya laptop ini) atau `demo-server.cmd 0.0.0.0` (HP di WiFi yang sama membuka `http://IP-laptop:8041`).
 4. Di antara sesi: `php artisan pos:demo --reset` (beberapa detik).
+5. Membangun pagi atau malam hari dan ingin "hari ini" terlihat ramai: `php artisan pos:demo --jam=15:30`.
 
 Perintah ini menolak database yang berisi usaha sungguhan.
 

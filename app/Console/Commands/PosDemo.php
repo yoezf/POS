@@ -35,6 +35,7 @@ class PosDemo extends Command
     protected $signature = 'pos:demo
         {--days=30 : Days of sales history}
         {--password=demo1234 : Password of every demo account}
+        {--jam= : Pretend it is this time (HH:MM) for today, e.g. 15:30, when building in the morning or at night}
         {--reset : Put the demo back as it was right after it was built (seconds, MySQL)}';
 
     protected $description = 'Isi atau reset database dengan data resto contoh untuk demo (menghapus semua data)';
@@ -404,7 +405,8 @@ class PosDemo extends Command
     /** Today: the cashier's shift is open with a few sales, two tables are eating (open bills in the kitchen). */
     private function today(SaleService $sales, User $cashier, Outlet $pusat): void
     {
-        $now = now()->copy();
+        $at = (string) $this->option('jam');
+        $now = preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', $at, $m) ? today()->setTime((int) $m[1], (int) $m[2]) : now()->copy();
         // Open at 10:00 like every other day (earlier in the morning: an hour ago), about 3 sales per hour so far.
         $open = $now->hour >= 11 ? today()->setTime(10, 0) : $now->copy()->subHour();
         $until = $now->copy()->subMinutes(10);
