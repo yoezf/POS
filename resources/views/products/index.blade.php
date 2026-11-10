@@ -26,6 +26,7 @@
             <a href="{{ route('products.create', ['type' => 'menu']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah menu</a>
             <a href="{{ route('products.create', ['type' => 'topping']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah topping</a>
             <a href="{{ route('products.create', ['type' => 'bahan']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah bahan</a>
+            <a href="{{ route('products.import') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"><x-heroicon-o-arrow-up-tray class="h-4 w-4" aria-hidden="true" />Impor dari Excel</a>
         </div>
     </div>
 

@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeviceTestController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImportController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
@@ -28,6 +31,11 @@ Route::redirect('/', '/dasbor');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dasbor', DashboardController::class)->name('dashboard');
+
+    Route::get('/tes-perangkat', [DeviceTestController::class, 'show'])->name('device.test');
+    Route::get('/tes-perangkat/struk', [DeviceTestController::class, 'receipt'])->name('device.receipt');
+    Route::get('/tes-perangkat/escpos', [DeviceTestController::class, 'escpos'])->name('device.escpos');
+    Route::get('/panduan', HelpController::class)->name('help');
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
@@ -86,6 +94,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/satuan', [UnitController::class, 'index'])->name('units.index');
         Route::post('/satuan', [UnitController::class, 'store'])->name('units.store');
         Route::put('/satuan/{unit}', [UnitController::class, 'update'])->name('units.update');
+        Route::get('/produk/impor', [ProductImportController::class, 'show'])->name('products.import');
+        Route::get('/produk/impor/contoh', [ProductImportController::class, 'template'])->name('products.import.template');
+        Route::post('/produk/impor', [ProductImportController::class, 'store'])->name('products.import.store');
         Route::resource('produk', ProductController::class)->except(['show', 'destroy'])
             ->names('products')->parameters(['produk' => 'product']);
     });

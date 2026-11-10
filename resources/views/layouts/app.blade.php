@@ -43,6 +43,8 @@
             ['Pengguna', 'users.index', 'users.*', 'users.manage', 'users'],
             ['Peran & izin', 'roles.index', 'roles.*', 'roles.manage', 'shield-check'],
             ['Pengaturan usaha', 'settings.edit', 'settings.*', 'settings.manage', 'cog-6-tooth'],
+            ['Tes perangkat', 'device.test', 'device.*', null, 'printer'],
+            ['Panduan', 'help', 'help', null, 'book-open'],
         ],
     ];
     $menu = collect($groups)->flatten(1);

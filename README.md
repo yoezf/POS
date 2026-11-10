@@ -12,7 +12,7 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 | 4. Dapur | Layar Dapur (otomatis, bunyi, siap/kembalikan), tiket dapur cetak/Bluetooth, open bill langsung ke dapur, tambahan saja yang dikirim | selesai |
 | 5. Operasional stok | supplier, pembelian (satuan bebas, HPP otomatis, batal), transfer antar-outlet (kirim, terima dengan selisih, batal), hitung stok buta, barang keluar dengan alasan dan nilai | selesai |
 | 6. Laporan | dasbor hari ini, laporan penjualan (per hari, per metode bayar), menu terlaris dengan margin, laba rugi sederhana, unduh CSV untuk Excel; riwayat shift ada di menu Shift | selesai |
-| 7. Rilis | impor produk, uji perangkat, panduan | berikutnya |
+| 7. Rilis | impor produk dari Excel (CSV, diperiksa semua sebelum disimpan), halaman Tes perangkat (printer, Bluetooth, bunyi), Panduan di dalam aplikasi sesuai peran, uji instalasi bersih | selesai di kode; uji di HP/printer/tablet sungguhan oleh pemilik |
 
 ## Pasang di server
 

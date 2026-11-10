@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Struk {{ $sale->number }}</title>
+<title>{{ $title ?? 'Struk ' . $sale->number }}</title>
 <style>
     @page { margin: 0; size: {{ $paper === '80' ? '80mm' : '58mm' }} auto; }
     body { margin: 0; background: #fff; color: #000; }

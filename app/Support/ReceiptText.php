@@ -85,13 +85,40 @@ class ReceiptText
         return $out;
     }
 
-    /** ESC/POS bytes: reset, the lines, feed, cut (printers without a cutter ignore it). */
+    /** ESC/POS bytes of a sale: reset, the lines, feed, cut (printers without a cutter ignore it). */
     public static function escpos(Sale $sale): string
     {
-        $text = implode("\n", self::lines($sale)) . "\n\n\n";
+        return self::bytes(self::lines($sale));
+    }
+
+    /** ESC/POS bytes for any lines of text. */
+    public static function bytes(array $lines): string
+    {
+        $text = implode("\n", $lines) . "\n\n\n";
         // Thermal printers expect a single-byte code page; drop what they cannot print.
         $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
         return "\x1B\x40" . $text . "\x1D\x56\x41\x03";
+    }
+
+    /** A test slip: the ruler shows whether the paper width setting matches the printer. */
+    public static function testLines(): array
+    {
+        $w = self::width();
+        $center = fn (string $t) => str_pad(mb_substr($t, 0, $w), $w, ' ', STR_PAD_BOTH);
+        $ruler = substr(str_repeat('1234567890', 5), 0, $w);
+        return [
+            $center(mb_strtoupper((string) Setting::get('business_name'))),
+            $center('TES PRINTER'),
+            str_repeat('=', $w),
+            $ruler,
+            'Kiri' . str_repeat(' ', $w - 9) . 'Kanan',
+            'Total' . str_pad(self::money(123456), $w - 5, ' ', STR_PAD_LEFT),
+            'Huruf: AaBbCc 0123456789 Rp-.,',
+            str_repeat('=', $w),
+            $center('Kertas ' . ($w === 48 ? '80' : '58') . ' mm (' . $w . ' huruf)'),
+            $center('Garis = harus pas satu baris'),
+            $center(now()->format('d/m/Y H:i')),
+        ];
     }
 
     private static function qty(float $q): string
