@@ -1,4 +1,4 @@
-<x-app-layout title="Profil saya">
+<x-app-layout title="Profil saya" icon="user-circle">
     <div class="grid gap-6 max-w-xl">
         <section class="bg-white border border-stone-200 rounded-xl p-5" aria-labelledby="profil-data">
             <h2 id="profil-data" class="font-semibold mb-1">Data diri</h2>

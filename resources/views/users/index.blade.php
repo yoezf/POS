@@ -1,6 +1,6 @@
 <x-app-layout title="Pengguna">
     <div class="flex justify-end mb-4">
-        <a href="{{ route('users.create') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Tambah pengguna</a>
+        <a href="{{ route('users.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah pengguna</a>
     </div>
     <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
         <table class="w-full text-sm">
@@ -19,7 +19,7 @@
                         </td>
                         <td class="px-4 py-3 text-right">
                             @if(!$user->hasRole('Pemilik') || auth()->user()->hasRole('Pemilik'))
-                                <a href="{{ route('users.edit', $user) }}" class="text-brand-700 font-medium hover:underline">Ubah<span class="sr-only"> {{ $user->name }}</span></a>
+                                <a href="{{ route('users.edit', $user) }}" class="inline-flex items-center gap-1 text-brand-700 font-medium hover:underline"><x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />Ubah<span class="sr-only"> {{ $user->name }}</span></a>
                             @endif
                         </td>
                     </tr>

@@ -38,11 +38,11 @@
                         </td>
                         <td class="px-4 py-3">{{ $p->unit->name }}</td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
-                            <a href="{{ route('stock.card', ['product' => $p, 'outlet' => $outlet->id]) }}" class="text-brand-700 font-medium hover:underline">Kartu stok<span class="sr-only"> {{ $p->name }}</span></a>
+                            <a href="{{ route('stock.card', ['product' => $p, 'outlet' => $outlet->id]) }}" class="inline-flex items-center gap-1 text-brand-700 font-medium hover:underline"><x-heroicon-o-clipboard-document-list class="h-4 w-4" aria-hidden="true" />Kartu stok<span class="sr-only"> {{ $p->name }}</span></a>
                             @can('stock.count')
                                 <button type="button" aria-expanded="false" aria-controls="adjust-{{ $p->id }}"
                                         onclick="const row = document.getElementById('adjust-{{ $p->id }}'); row.hidden = !row.hidden; this.setAttribute('aria-expanded', String(!row.hidden)); if (!row.hidden) row.querySelector('input[name=qty]').focus();"
-                                        class="ml-3 text-stone-700 font-medium hover:underline">Atur stok<span class="sr-only"> {{ $p->name }}</span></button>
+                                        class="ml-3 inline-flex items-center gap-1 text-stone-700 font-medium hover:underline"><x-heroicon-o-adjustments-horizontal class="h-4 w-4" aria-hidden="true" />Atur stok<span class="sr-only"> {{ $p->name }}</span></button>
                             @endcan
                         </td>
                     </tr>

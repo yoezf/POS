@@ -31,7 +31,7 @@
             @if($sale->status === 'void')
                 <p class="text-sm bg-red-50 text-red-900 rounded-lg px-3 py-2">Dibatalkan {{ $sale->voided_at->format('d/m H:i') }}: {{ $sale->void_reason }}</p>
             @endif
-            <a href="{{ route('receipt.show', $sale) }}?print=1" target="_blank" rel="noopener" class="inline-block text-brand-700 font-semibold hover:underline">Cetak ulang struk</a>
+            <a href="{{ route('receipt.show', $sale) }}?print=1" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-brand-700 font-semibold hover:underline"><x-heroicon-o-printer class="h-4 w-4" aria-hidden="true" />Cetak ulang struk</a>
         </section>
 
         @if($sale->status === 'paid')
@@ -44,7 +44,7 @@
                         <x-input-label for="reason" value="Alasan *" />
                         <x-text-input id="reason" name="reason" class="mt-1 block w-full" required maxlength="255" placeholder="mis. pelanggan batal, salah input" />
                     </div>
-                    <x-danger-button onclick="return confirm('Batalkan penjualan ini?')">Batalkan penjualan</x-danger-button>
+                    <x-danger-button onclick="return confirm('Batalkan penjualan ini?')"><x-heroicon-o-x-circle class="h-4 w-4" aria-hidden="true" /><span class="ms-2">Batalkan penjualan</span></x-danger-button>
                 </form>
             @endcan
         @endif

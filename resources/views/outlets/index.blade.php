@@ -1,6 +1,6 @@
 <x-app-layout title="Outlet">
     <div class="flex justify-end mb-4">
-        <a href="{{ route('outlets.create') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Tambah outlet</a>
+        <a href="{{ route('outlets.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah outlet</a>
     </div>
     <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
         <table class="w-full text-sm">
@@ -17,7 +17,7 @@
                         <td class="px-4 py-3">
                             <span @class(['rounded-full px-2 py-0.5 text-xs font-semibold', 'bg-emerald-50 text-emerald-800' => $outlet->is_active, 'bg-stone-100 text-stone-600' => !$outlet->is_active])>{{ $outlet->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                         </td>
-                        <td class="px-4 py-3 text-right"><a href="{{ route('outlets.edit', $outlet) }}" class="text-brand-700 font-medium hover:underline">Ubah<span class="sr-only"> {{ $outlet->name }}</span></a></td>
+                        <td class="px-4 py-3 text-right"><a href="{{ route('outlets.edit', $outlet) }}" class="inline-flex items-center gap-1 text-brand-700 font-medium hover:underline"><x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />Ubah<span class="sr-only"> {{ $outlet->name }}</span></a></td>
                     </tr>
                 @endforeach
             </tbody>

@@ -7,8 +7,11 @@ use Illuminate\View\View;
 
 class AppLayout extends Component
 {
-    /** $title: the page name shown in the top bar and the browser tab. */
-    public function __construct(public ?string $title = null)
+    /**
+     * $title: page name in the top bar and the browser tab.
+     * $icon: Heroicon (outline) name for pages that are not in the menu; menu pages use their menu icon.
+     */
+    public function __construct(public ?string $title = null, public ?string $icon = null)
     {
     }
 

@@ -23,9 +23,9 @@
             <x-secondary-button type="submit">Cari</x-secondary-button>
         </form>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('products.create', ['type' => 'menu']) }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Tambah menu</a>
-            <a href="{{ route('products.create', ['type' => 'topping']) }}" class="inline-flex items-center px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50">Tambah topping</a>
-            <a href="{{ route('products.create', ['type' => 'bahan']) }}" class="inline-flex items-center px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50">Tambah bahan</a>
+            <a href="{{ route('products.create', ['type' => 'menu']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah menu</a>
+            <a href="{{ route('products.create', ['type' => 'topping']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah topping</a>
+            <a href="{{ route('products.create', ['type' => 'bahan']) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah bahan</a>
         </div>
     </div>
 
@@ -44,7 +44,7 @@
                         <td class="px-4 py-3 text-right tabular-nums">{{ $p->type === 'bahan' ? '-' : $rp($p->price) }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $rp($p->unitCost()) }}</td>
                         <td class="px-4 py-3">{{ $p->unit->name }}</td>
-                        <td class="px-4 py-3 text-right"><a href="{{ route('products.edit', $p) }}" class="text-brand-700 font-medium hover:underline">Ubah<span class="sr-only"> {{ $p->name }}</span></a></td>
+                        <td class="px-4 py-3 text-right"><a href="{{ route('products.edit', $p) }}" class="inline-flex items-center gap-1 text-brand-700 font-medium hover:underline"><x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />Ubah<span class="sr-only"> {{ $p->name }}</span></a></td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="px-4 py-6 text-center text-stone-500">Belum ada produk. Mulai dari bahan, lalu menu dan resepnya.</td></tr>

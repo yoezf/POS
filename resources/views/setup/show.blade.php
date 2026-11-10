@@ -1,4 +1,4 @@
-<x-app-layout title="Panduan Awal">
+<x-app-layout title="Panduan Awal" icon="sparkles">
     @if(session('setup_done'))
         <div class="max-w-2xl">
             <h2 class="text-xl font-semibold">Siap jualan</h2>

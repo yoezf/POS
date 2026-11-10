@@ -12,19 +12,22 @@
 <body class="font-sans antialiased bg-stone-100 text-stone-900">
 @php
     $menu = [
-        ['Dasbor', 'dashboard', 'dashboard', null],
-        ['Kasir', 'pos.show', 'pos.*', 'pos.sell'],
-        ['Penjualan', 'sales.index', 'sales.*', 'sales.view'],
-        ['Shift', 'shift.show', 'shift.*', 'shift.manage'],
-        ['Produk', 'products.index', 'products.*', 'products.manage'],
-        ['Kategori', 'categories.index', 'categories.*', 'products.manage'],
-        ['Satuan', 'units.index', 'units.*', 'products.manage'],
-        ['Stok', 'stock.index', 'stock.*', 'stock.view'],
-        ['Outlet', 'outlets.index', 'outlets.*', 'outlets.manage'],
-        ['Pengguna', 'users.index', 'users.*', 'users.manage'],
-        ['Peran & izin', 'roles.index', 'roles.*', 'roles.manage'],
-        ['Pengaturan usaha', 'settings.edit', 'settings.*', 'settings.manage'],
+        // [label, route, active pattern, permission, Heroicon (outline)]
+        ['Dasbor', 'dashboard', 'dashboard', null, 'home'],
+        ['Kasir', 'pos.show', 'pos.*', 'pos.sell', 'shopping-cart'],
+        ['Penjualan', 'sales.index', 'sales.*', 'sales.view', 'receipt-percent'],
+        ['Shift', 'shift.show', 'shift.*', 'shift.manage', 'clock'],
+        ['Produk', 'products.index', 'products.*', 'products.manage', 'cube'],
+        ['Kategori', 'categories.index', 'categories.*', 'products.manage', 'tag'],
+        ['Satuan', 'units.index', 'units.*', 'products.manage', 'scale'],
+        ['Stok', 'stock.index', 'stock.*', 'stock.view', 'archive-box'],
+        ['Outlet', 'outlets.index', 'outlets.*', 'outlets.manage', 'building-storefront'],
+        ['Pengguna', 'users.index', 'users.*', 'users.manage', 'users'],
+        ['Peran & izin', 'roles.index', 'roles.*', 'roles.manage', 'shield-check'],
+        ['Pengaturan usaha', 'settings.edit', 'settings.*', 'settings.manage', 'cog-6-tooth'],
     ];
+    // The page's own icon: the one of its menu entry, or one given by the page.
+    $pageIcon = $icon ?? (collect($menu)->first(fn ($m) => request()->routeIs($m[2]))[4] ?? null);
 @endphp
 <div x-data="{ open: false }" class="min-h-screen md:flex">
     {{-- Sidebar --}}
@@ -39,13 +42,16 @@
             <span class="font-semibold truncate">{{ $business['name'] }}</span>
         </div>
         <nav class="p-3 space-y-1" aria-label="Menu utama">
-            @foreach($menu as [$label, $route, $pattern, $permission])
+            @foreach($menu as [$label, $route, $pattern, $permission, $menuIcon])
                 @if(!$permission || auth()->user()->can($permission))
                     <a href="{{ route($route) }}"
-                       @class(['block rounded-lg px-3 py-2.5 text-sm font-medium',
+                       @class(['flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium',
                                'bg-brand-50 text-brand-800' => request()->routeIs($pattern),
                                'text-stone-700 hover:bg-stone-100' => !request()->routeIs($pattern)])
-                       @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+                       @if(request()->routeIs($pattern)) aria-current="page" @endif>
+                        <x-dynamic-component :component="'heroicon-o-' . $menuIcon" @class(['h-5 w-5 shrink-0', 'text-brand-700' => request()->routeIs($pattern), 'text-stone-400' => !request()->routeIs($pattern)]) aria-hidden="true" />
+                        <span>{{ $label }}</span>
+                    </a>
                 @endif
             @endforeach
         </nav>
@@ -56,15 +62,25 @@
         <header class="h-16 bg-white border-b border-stone-200 flex items-center justify-between gap-3 px-4 sm:px-6">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" @click="open = true" class="md:hidden p-2 -ml-2 rounded-lg hover:bg-stone-100" aria-label="Buka menu">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <x-heroicon-o-bars-3 class="h-6 w-6" aria-hidden="true" />
                 </button>
+                @if($pageIcon)
+                    <span class="h-9 w-9 shrink-0 rounded-lg bg-brand-50 text-brand-700 grid place-items-center" aria-hidden="true">
+                        <x-dynamic-component :component="'heroicon-o-' . $pageIcon" class="h-5 w-5" />
+                    </span>
+                @endif
                 <h1 class="font-semibold text-lg truncate">{{ $title ?? '' }}</h1>
             </div>
             <div class="flex items-center gap-2 text-sm">
-                <a href="{{ route('profile.edit') }}" class="rounded-lg px-3 py-2 hover:bg-stone-100">{{ auth()->user()->name }}</a>
+                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-stone-100">
+                    <x-heroicon-o-user-circle class="h-5 w-5 text-stone-500" aria-hidden="true" />
+                    <span class="hidden sm:inline">{{ auth()->user()->name }}</span><span class="sr-only sm:hidden">Profil {{ auth()->user()->name }}</span>
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="rounded-lg px-3 py-2 text-stone-600 hover:bg-stone-100">Keluar</button>
+                    <button type="submit" class="flex items-center gap-2 rounded-lg px-3 py-2 text-stone-600 hover:bg-stone-100">
+                        <x-heroicon-o-arrow-left-start-on-rectangle class="h-5 w-5" aria-hidden="true" /><span class="hidden sm:inline">Keluar</span><span class="sr-only sm:hidden">Keluar</span>
+                    </button>
                 </form>
             </div>
         </header>
