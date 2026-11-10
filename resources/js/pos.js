@@ -213,6 +213,10 @@ export default function pos(boot) {
             try { const r = await this.send(this.done.escpos, 'GET'); location.href = r.intent; }
             catch (e) { this.error = 'Struk Bluetooth gagal: ' + e.message; }
         },
+        async kitchenBluetooth() {
+            try { const r = await this.send(this.done.kitchen.escpos, 'GET'); location.href = r.intent; }
+            catch (e) { this.error = 'Tiket dapur Bluetooth gagal: ' + e.message; }
+        },
         async whatsapp() {
             const digits = (this.done.phone || '').replace(/\D/g, '').replace(/^0/, '62');
             if (digits.length < 9) { this.error = 'Isi nomor WhatsApp pelanggan.'; return; }

@@ -20,7 +20,7 @@ class SaleService
 {
     public const MAX_QTY = 999;
 
-    public function __construct(private StockService $stock)
+    public function __construct(private StockService $stock, private KitchenService $kitchen)
     {
     }
 
@@ -104,6 +104,7 @@ class SaleService
             ]);
             $this->saveWithNumber($sale);
             $this->writeLines($sale, $lines);
+            $this->kitchen->sendNew($sale, $lines);
             foreach ($payments as $p) {
                 Payment::create(['sale_id' => $sale->id] + $p);
             }
@@ -134,6 +135,8 @@ class SaleService
             ]);
             $this->saveWithNumber($sale);
             $this->writeLines($sale, $lines);
+            // An open bill is eaten before it is paid: the kitchen gets it now.
+            $this->kitchen->sendNew($sale, $lines);
             return $sale->fresh('items');
         });
     }

@@ -70,6 +70,11 @@
                     <input type="checkbox" name="track_stock" value="1" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600" @checked(old('track_stock', $product->exists ? $product->track_stock : true))>
                     Hitung stok produk ini
                 </label>
+                <label class="inline-flex items-center gap-2 text-sm" x-show="type === 'menu'">
+                    <input type="hidden" name="to_kitchen" value="0">
+                    <input type="checkbox" name="to_kitchen" value="1" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600" @checked(old('to_kitchen', $product->exists ? $product->to_kitchen : true))>
+                    Kirim ke dapur (matikan untuk barang jadi, mis. kerupuk kemasan)
+                </label>
                 <label class="inline-flex items-center gap-2 text-sm">
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" value="1" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600" @checked(old('is_active', $product->exists ? $product->is_active : true))>

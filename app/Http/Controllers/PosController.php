@@ -143,7 +143,9 @@ class PosController extends Controller
 
     private function saleJson(Sale $sale): array
     {
+        $ticket = \App\Models\KitchenTicket::where('sale_id', $sale->id)->latest('id')->first();
         return [
+            'kitchen' => $ticket ? ['print' => route('kitchen.print', $ticket), 'escpos' => route('kitchen.escpos', $ticket)] : null,
             'id' => $sale->id, 'number' => $sale->number, 'total' => $sale->total, 'paid' => $sale->paid, 'change' => $sale->change,
             'receipt' => route('receipt.show', $sale), 'escpos' => route('receipt.escpos', $sale), 'whatsapp' => route('receipt.whatsapp', $sale),
         ];

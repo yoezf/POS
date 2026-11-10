@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReceiptController;
@@ -45,6 +46,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/struk/{sale}', [ReceiptController::class, 'show'])->name('receipt.show');
         Route::get('/struk/{sale}/escpos', [ReceiptController::class, 'escpos'])->name('receipt.escpos');
         Route::get('/struk/{sale}/whatsapp', [ReceiptController::class, 'whatsapp'])->name('receipt.whatsapp');
+    });
+
+    Route::middleware('can:kitchen.view')->group(function () {
+        Route::get('/dapur', [KitchenController::class, 'show'])->name('kitchen.show');
+        Route::get('/dapur/data', [KitchenController::class, 'data'])->name('kitchen.data');
+        Route::post('/dapur/{ticket}/siap', [KitchenController::class, 'ready'])->name('kitchen.ready');
+        Route::get('/dapur/{ticket}/tiket', [KitchenController::class, 'print'])->name('kitchen.print');
+        Route::get('/dapur/{ticket}/escpos', [KitchenController::class, 'escpos'])->name('kitchen.escpos');
     });
 
     Route::middleware('can:shift.manage')->group(function () {

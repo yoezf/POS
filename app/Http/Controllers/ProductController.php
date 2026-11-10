@@ -84,6 +84,7 @@ class ProductController extends Controller
             // With a recipe the bahan carry the stock; the product itself is never counted.
             'track_stock' => empty($data['recipe']) && $request->boolean('track_stock'),
             'is_active' => $request->boolean('is_active'),
+            'to_kitchen' => $data['type'] === 'menu' && $request->boolean('to_kitchen'),
         ])->save();
 
         $this->saveRecipe($product, $data['recipe'] ?? []);

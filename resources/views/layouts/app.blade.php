@@ -16,6 +16,7 @@
         ['Dasbor', 'dashboard', 'dashboard', null, 'home'],
         ['Kasir', 'pos.show', 'pos.*', 'pos.sell', 'shopping-cart'],
         ['Penjualan', 'sales.index', 'sales.*', 'sales.view', 'receipt-percent'],
+        ['Layar Dapur', 'kitchen.show', 'kitchen.*', 'kitchen.view', 'fire'],
         ['Shift', 'shift.show', 'shift.*', 'shift.manage', 'clock'],
         ['Produk', 'products.index', 'products.*', 'products.manage', 'cube'],
         ['Kategori', 'categories.index', 'categories.*', 'products.manage', 'tag'],

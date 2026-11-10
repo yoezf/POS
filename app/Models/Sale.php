@@ -17,7 +17,7 @@ class Sale extends Model
     {
         return [
             'subtotal' => 'float', 'discount' => 'float', 'total' => 'float', 'paid' => 'float', 'change' => 'float',
-            'paid_at' => 'datetime', 'voided_at' => 'datetime',
+            'paid_at' => 'datetime', 'voided_at' => 'datetime', 'kitchen_sent' => 'array',
         ];
     }
 

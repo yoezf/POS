@@ -253,6 +253,12 @@
                     <button type="button" @click="print()" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium"><x-heroicon-o-printer class="h-5 w-5" aria-hidden="true" />Cetak struk</button>
                     <button type="button" @click="bluetooth()" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium"><x-heroicon-o-device-phone-mobile class="h-5 w-5" aria-hidden="true" />Printer Bluetooth</button>
                 </div>
+                <div x-show="done.kitchen" class="grid grid-cols-2 gap-2">
+                    <button type="button" @click="window.open(done.kitchen.print + '?print=1', '_blank', 'noopener')" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium">
+                        <x-heroicon-o-fire class="h-5 w-5" aria-hidden="true" />Tiket dapur</button>
+                    <button type="button" @click="kitchenBluetooth()" class="flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 font-medium">
+                        <x-heroicon-o-device-phone-mobile class="h-5 w-5" aria-hidden="true" />Tiket via Bluetooth</button>
+                </div>
                 <form x-show="!done.offline" @submit.prevent="whatsapp()" class="flex gap-2">
                     <label for="wa" class="sr-only">Nomor WhatsApp pelanggan</label>
                     <input id="wa" type="tel" inputmode="tel" x-model="done.phone" placeholder="Nomor WhatsApp pelanggan"
