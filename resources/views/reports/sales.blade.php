@@ -3,10 +3,18 @@
     @include('reports._filter')
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        @foreach([['Penjualan bersih', $rp($r['net'])], ['Transaksi', number_format($r['count'], 0, ',', '.')], ['Rata-rata per transaksi', $rp($r['average'])], ['Diskon diberikan', $rp($r['discount'])]] as [$label, $value])
-            <div class="bg-white border border-stone-200 rounded-xl p-4">
-                <p class="text-xs text-stone-600">{{ $label }}</p>
-                <p class="text-xl font-bold mt-1 tabular-nums">{{ $value }}</p>
+        @foreach([
+            ['Penjualan bersih', $rp($r['net']), 'banknotes', 'bg-brand-100 text-brand-700'],
+            ['Transaksi', number_format($r['count'], 0, ',', '.'), 'receipt-percent', 'bg-telang-100 text-telang-700'],
+            ['Rata-rata per transaksi', $rp($r['average']), 'calculator', 'bg-kunyit-100 text-kunyit-700'],
+            ['Diskon diberikan', $rp($r['discount']), 'tag', 'bg-pandan-100 text-pandan-700'],
+        ] as [$label, $value, $tileIcon, $chip])
+            <div class="bg-white border border-stone-200 rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="h-8 w-8 rounded-lg grid place-items-center {{ $chip }}" aria-hidden="true"><x-dynamic-component :component="'heroicon-o-' . $tileIcon" class="h-5 w-5" /></span>
+                    <p class="text-sm text-stone-600 leading-tight">{{ $label }}</p>
+                </div>
+                <p class="text-xl font-bold tracking-tight tabular-nums">{{ $value }}</p>
             </div>
         @endforeach
     </div>
@@ -29,7 +37,7 @@
                             <td class="px-4 py-2 whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($d->day)->locale('id')->translatedFormat('D, d M') }}</td>
                             <td class="px-4 py-2 text-right tabular-nums">{{ $d->n }}</td>
                             <td class="px-4 py-2 text-right tabular-nums">{{ $rp($d->net) }}</td>
-                            <td class="px-4 py-2" aria-hidden="true"><div class="h-2 rounded bg-brand-600" style="width: {{ round($d->net / $max * 100, 1) }}%"></div></td>
+                            <td class="px-4 py-2" aria-hidden="true"><div class="h-2 rounded bg-telang-500" style="width: {{ round($d->net / $max * 100, 1) }}%"></div></td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="px-4 py-6 text-center text-stone-500">Belum ada penjualan di rentang ini.</td></tr>

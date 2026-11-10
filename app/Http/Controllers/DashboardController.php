@@ -26,6 +26,9 @@ class DashboardController extends Controller
             'yesterday' => $reports->netBetween($ids, $today->copy()->subDay(), now()->subDay()),
             'month' => $reports->sales($ids, $today->copy()->startOfMonth(), $today)['net'],
             'top' => $reports->bestSellers($ids, $today, $today, 5),
+            'daily' => $reports->daily($ids, $today->copy()->subDays(13), $today),
+            'hourly' => $reports->hourly($ids, $today),
+            'outletCount' => count($ids),
             'attention' => $this->attention($request, $ids),
         ]);
     }

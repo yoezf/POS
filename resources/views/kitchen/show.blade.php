@@ -6,10 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Layar Dapur · {{ $businessName }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-stone-100 text-stone-900 min-h-dvh">
+<body class="font-sans antialiased bg-canvas text-stone-900 min-h-dvh">
 <div x-data="kitchen(@js(['urls' => $urls]))">
     <header class="sticky top-0 z-10 h-14 bg-white border-b border-stone-200 flex items-center gap-3 px-4">
         <a href="{{ route('dashboard') }}" class="rounded-lg p-2 hover:bg-stone-100" aria-label="Kembali ke dasbor"><x-heroicon-o-arrow-left class="h-5 w-5" aria-hidden="true" /></a>

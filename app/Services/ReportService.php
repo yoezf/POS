@@ -11,6 +11,7 @@ use App\Models\Waste;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Read-only numbers for the reports and the dashboard. Only paid sales count; open bills and
@@ -65,6 +66,30 @@ class ReportService
             'voidCount' => (int) $voids->n,
             'voidTotal' => (float) $voids->total,
         ];
+    }
+
+    /** Net sales and transactions per day from $from to $to, days without sales included as zero. */
+    public function daily(array $outletIds, CarbonInterface $from, CarbonInterface $to): Collection
+    {
+        $rows = $this->paid($outletIds, $from, $to)
+            ->selectRaw('DATE(paid_at) as day, COUNT(*) as n, SUM(total - tax) as net')
+            ->groupByRaw('DATE(paid_at)')->toBase()->get()->keyBy('day');
+        $out = collect();
+        for ($d = $from->copy()->startOfDay(); $d->lte($to); $d->addDay()) {
+            $r = $rows[$d->toDateString()] ?? null;
+            $out->push((object) ['day' => $d->copy(), 'n' => (int) ($r->n ?? 0), 'net' => (float) ($r->net ?? 0)]);
+        }
+        return $out;
+    }
+
+    /** Transactions and net sales per hour of one day: [hour => {n, net}] for every hour that had any. */
+    public function hourly(array $outletIds, CarbonInterface $day): Collection
+    {
+        $hour = DB::connection()->getDriverName() === 'sqlite' ? "CAST(strftime('%H', paid_at) AS INTEGER)" : 'HOUR(paid_at)';
+        return $this->paid($outletIds, $day, $day)
+            ->selectRaw("$hour as h, COUNT(*) as n, SUM(total - tax) as net")
+            ->groupByRaw($hour)->toBase()->get()
+            ->mapWithKeys(fn ($r) => [(int) $r->h => (object) ['n' => (int) $r->n, 'net' => (float) $r->net]]);
     }
 
     /** Net sales (without tax) paid between two exact moments, e.g. yesterday up to this hour. */
