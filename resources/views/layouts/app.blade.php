@@ -22,6 +22,11 @@
             ['Layar Dapur', 'kitchen.show', 'kitchen.*', 'kitchen.view', 'fire'],
             ['Shift', 'shift.show', 'shift.*', 'shift.manage', 'clock'],
         ],
+        'Laporan' => [
+            ['Laporan penjualan', 'reports.sales', 'reports.sales', 'reports.sales', 'chart-bar'],
+            ['Menu terlaris', 'reports.items', 'reports.items', 'reports.sales', 'trophy'],
+            ['Laba rugi', 'reports.profit', 'reports.profit', 'reports.finance', 'banknotes'],
+        ],
         'Produk & stok' => [
             ['Produk', 'products.index', 'products.*', 'products.manage', 'cube'],
             ['Kategori', 'categories.index', 'categories.*', 'products.manage', 'tag'],

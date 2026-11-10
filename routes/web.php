@@ -6,6 +6,7 @@ use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StockController;
@@ -71,6 +72,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/penjualan/{sale}', [SaleController::class, 'show'])->name('sales.show');
     });
     Route::post('/penjualan/{sale}/batal', [SaleController::class, 'void'])->name('sales.void')->middleware('can:pos.void');
+
+    Route::middleware('can:reports.sales')->group(function () {
+        Route::get('/laporan/penjualan', [ReportController::class, 'sales'])->name('reports.sales');
+        Route::get('/laporan/terlaris', [ReportController::class, 'items'])->name('reports.items');
+    });
+    Route::get('/laporan/laba-rugi', [ReportController::class, 'profit'])->name('reports.profit')->middleware('can:reports.finance');
 
     Route::middleware('can:products.manage')->group(function () {
         Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.index');

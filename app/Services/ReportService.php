@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Payment;
+use App\Models\Sale;
+use App\Models\SaleItem;
+use App\Models\Setting;
+use App\Models\StockCount;
+use App\Models\Waste;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * Read-only numbers for the reports and the dashboard. Only paid sales count; open bills and
+ * voided sales are left out. Days are inclusive: from 00:00 of $from to 23:59:59 of $to.
+ */
+class ReportService
+{
+    private function paid(array $outletIds, CarbonInterface $from, CarbonInterface $to): Builder
+    {
+        return Sale::query()->where('status', 'paid')->whereIn('outlet_id', $outletIds)
+            ->whereBetween('paid_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()]);
+    }
+
+    private function range(CarbonInterface $from, CarbonInterface $to): array
+    {
+        return [$from->copy()->startOfDay(), $to->copy()->endOfDay()];
+    }
+
+    /** Totals, per day, per payment method and voids. */
+    public function sales(array $outletIds, CarbonInterface $from, CarbonInterface $to): array
+    {
+        $t = $this->paid($outletIds, $from, $to)
+            ->selectRaw('COUNT(*) as n, COALESCE(SUM(subtotal), 0) as gross, COALESCE(SUM(discount), 0) as discount, COALESCE(SUM(total), 0) as net')
+            ->toBase()->first();
+
+        $days = $this->paid($outletIds, $from, $to)
+            ->selectRaw('DATE(paid_at) as day, COUNT(*) as n, SUM(discount) as discount, SUM(total) as net')
+            ->groupByRaw('DATE(paid_at)')->orderBy('day')->toBase()->get();
+
+        $methods = Payment::query()->whereIn('sale_id', $this->paid($outletIds, $from, $to)->select('id'))
+            ->selectRaw('method, COUNT(DISTINCT sale_id) as n, SUM(amount) as amount')
+            ->groupBy('method')->orderByDesc('amount')->toBase()->get()
+            ->map(fn ($m) => (object) ['label' => Setting::PAYMENT_METHODS[$m->method] ?? $m->method, 'n' => (int) $m->n, 'amount' => (float) $m->amount]);
+
+        $voids = Sale::query()->where('status', 'void')->whereIn('outlet_id', $outletIds)
+            ->whereBetween('voided_at', $this->range($from, $to))
+            ->selectRaw('COUNT(*) as n, COALESCE(SUM(total), 0) as total')->toBase()->first();
+
+        $n = (int) $t->n;
+        return [
+            'count' => $n,
+            'gross' => (float) $t->gross,
+            'discount' => (float) $t->discount,
+            'net' => (float) $t->net,
+            'average' => $n ? (float) $t->net / $n : 0.0,
+            'days' => $days->map(fn ($d) => (object) ['day' => $d->day, 'n' => (int) $d->n, 'discount' => (float) $d->discount, 'net' => (float) $d->net]),
+            'methods' => $methods,
+            'voidCount' => (int) $voids->n,
+            'voidTotal' => (float) $voids->total,
+        ];
+    }
+
+    /** Items sold, most first. Revenue is before the bill discount. */
+    public function bestSellers(array $outletIds, CarbonInterface $from, CarbonInterface $to, ?int $limit = null): Collection
+    {
+        return SaleItem::query()
+            ->leftJoin('products', 'products.id', '=', 'sale_items.product_id')
+            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->whereIn('sale_items.sale_id', $this->paid($outletIds, $from, $to)->select('id'))
+            ->selectRaw('sale_items.product_id, MAX(sale_items.name) as name, MAX(categories.name) as category, MAX(products.type) as type,
+                SUM(sale_items.qty) as qty, SUM(sale_items.total) as revenue, SUM(sale_items.qty * sale_items.cost) as cost')
+            ->groupBy('sale_items.product_id')->orderByDesc('qty')->orderByDesc('revenue')
+            ->when($limit, fn ($q) => $q->limit($limit))
+            ->toBase()->get()
+            ->map(fn ($r) => (object) [
+                'name' => $r->name, 'category' => $r->category, 'topping' => $r->type === 'topping',
+                'qty' => (float) $r->qty, 'revenue' => (float) $r->revenue, 'cost' => (float) $r->cost,
+                'profit' => (float) $r->revenue - (float) $r->cost,
+            ]);
+    }
+
+    /**
+     * Simple profit: net sales - HPP of what was sold = gross profit; then minus barang keluar and
+     * plus the stock count difference (negative when stock went missing).
+     */
+    public function profit(array $outletIds, CarbonInterface $from, CarbonInterface $to): array
+    {
+        $net = (float) $this->paid($outletIds, $from, $to)->sum('total');
+        $hpp = (float) SaleItem::query()->whereIn('sale_id', $this->paid($outletIds, $from, $to)->select('id'))
+            ->selectRaw('COALESCE(SUM(qty * cost), 0) as c')->toBase()->value('c');
+        $waste = (float) Waste::query()->whereIn('outlet_id', $outletIds)->whereBetween('created_at', $this->range($from, $to))->sum('value');
+        $countDiff = (float) StockCount::query()->whereIn('outlet_id', $outletIds)->whereBetween('created_at', $this->range($from, $to))->sum('value_difference');
+        $gross = $net - $hpp;
+        $profit = $gross - $waste + $countDiff;
+
+        return [
+            'net' => $net, 'hpp' => $hpp, 'gross' => $gross, 'waste' => $waste, 'countDiff' => $countDiff, 'profit' => $profit,
+            'grossMargin' => $net > 0 ? $gross / $net * 100 : 0.0,
+            'margin' => $net > 0 ? $profit / $net * 100 : 0.0,
+        ];
+    }
+}
