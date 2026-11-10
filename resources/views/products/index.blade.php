@@ -2,9 +2,9 @@
     @php $rp = fn ($v) => 'Rp' . number_format((float) $v, 0, ',', '.'); @endphp
     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
         <form method="GET" class="flex flex-wrap items-end gap-2" role="search">
-            <div>
+            <div class="w-full sm:w-auto">
                 <label for="q" class="sr-only">Cari produk</label>
-                <x-text-input id="q" name="q" :value="request('q')" placeholder="Cari nama atau SKU" />
+                <x-text-input id="q" name="q" type="search" class="w-full sm:w-64" :value="request('q')" placeholder="Cari nama atau SKU" />
             </div>
             <div>
                 <label for="type" class="sr-only">Jenis</label>
@@ -30,7 +30,38 @@
         </div>
     </div>
 
-    <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    @php
+        // Type badge: the word is always shown; the colour only helps scanning.
+        $typeBadge = ['menu' => 'bg-brand-50 text-brand-700', 'topping' => 'bg-kunyit-50 text-kunyit-800', 'bahan' => 'bg-pandan-50 text-pandan-700'];
+    @endphp
+    {{-- Phone: one card per product --}}
+    <ul class="sm:hidden space-y-2" role="list">
+        @forelse($products as $p)
+            <li>
+                <a href="{{ route('products.edit', $p) }}" @class(['block bg-white border border-stone-200 rounded-xl p-3 active:bg-stone-50', 'opacity-60' => !$p->is_active])>
+                    <span class="flex items-start justify-between gap-3">
+                        <span class="min-w-0">
+                            <span class="block font-semibold truncate">{{ $p->name }}</span>
+                            <span class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                                <span class="rounded-full px-2 py-0.5 font-semibold {{ $typeBadge[$p->type] }}">{{ \App\Models\Product::TYPES[$p->type] }}</span>
+                                @if($p->category)<span class="text-stone-500">{{ $p->category->name }}</span>@endif
+                                @if($p->recipeItems->isNotEmpty())<span class="text-stone-500">· resep</span>@endif
+                                @unless($p->is_active)<span class="text-stone-500">· nonaktif</span>@endunless
+                            </span>
+                        </span>
+                        <span class="text-right shrink-0">
+                            <span class="block font-bold tabular-nums">{{ $p->type === 'bahan' ? $rp($p->unitCost()) : $rp($p->price) }}</span>
+                            <span class="block text-xs text-stone-500 tabular-nums">{{ $p->type === 'bahan' ? 'per ' . $p->unit->name : 'HPP ' . $rp($p->unitCost()) }}</span>
+                        </span>
+                    </span>
+                </a>
+            </li>
+        @empty
+            <li class="bg-white border border-stone-200 rounded-xl p-6 text-center text-stone-500">Belum ada produk. Mulai dari bahan, lalu menu dan resepnya.</li>
+        @endforelse
+    </ul>
+
+    <div class="hidden sm:block bg-white border border-stone-200 rounded-xl overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Jenis</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3 text-right">Harga jual</th><th class="px-4 py-3 text-right">HPP</th><th class="px-4 py-3">Satuan</th><th class="px-4 py-3"><span class="sr-only">Aksi</span></th></tr>
@@ -39,8 +70,8 @@
                 @forelse($products as $p)
                     <tr @class(['text-stone-400' => !$p->is_active])>
                         <td class="px-4 py-3 font-medium">{{ $p->name }} @unless($p->is_active)<span class="text-xs">(nonaktif)</span>@endunless
-                            @if($p->recipeItems->isNotEmpty())<span class="ml-1 text-xs rounded bg-amber-50 text-amber-800 px-1.5 py-0.5">resep</span>@endif</td>
-                        <td class="px-4 py-3">{{ \App\Models\Product::TYPES[$p->type] }}</td>
+                            @if($p->recipeItems->isNotEmpty())<span class="ml-1 text-xs text-stone-500">· resep</span>@endif</td>
+                        <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $typeBadge[$p->type] }}">{{ \App\Models\Product::TYPES[$p->type] }}</span></td>
                         <td class="px-4 py-3 text-stone-600">{{ $p->category->name ?? '-' }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $p->type === 'bahan' ? '-' : $rp($p->price) }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $rp($p->unitCost()) }}</td>

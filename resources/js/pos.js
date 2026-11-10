@@ -86,6 +86,15 @@ export default function pos(boot) {
         lineUnit(l) { return l.price + l.toppings.reduce((s, t) => s + t.price * t.qty, 0); },
         lineTotal(l) { return l.qty * this.lineUnit(l); },
         get count() { return this.cart.reduce((s, l) => s + l.qty, 0); },
+        // Each category keeps one colour (in catalog order) on its tiles and its filter button; the name is always beside it.
+        catTone(categoryId, part = 'border') {
+            const i = this.catalog.categories.findIndex(c => c.id === categoryId);
+            const tones = {
+                border: ['border-l-brand-500', 'border-l-telang-500', 'border-l-pandan-500', 'border-l-kunyit-500'],
+                dot: ['bg-brand-500', 'bg-telang-500', 'bg-pandan-500', 'bg-kunyit-500'],
+            };
+            return i < 0 ? (part === 'border' ? 'border-l-stone-300' : 'bg-stone-300') : tones[part][i % 4];
+        },
         get subtotal() { return this.cart.reduce((s, l) => s + this.lineTotal(l), 0); },
         get base() { return Math.max(0, this.subtotal - (Number(this.discount) || 0)); },
         get total() { return this.charges(this.base).total; },

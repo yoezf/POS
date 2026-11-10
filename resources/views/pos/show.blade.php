@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#961d30">
+    <meta name="theme-color" content="#241815">
     <title>Kasir · {{ $boot['business']['name'] }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -14,32 +14,33 @@
 <div x-data="pos(@js($boot))" class="h-full flex flex-col" @keydown.escape.window="draft = null; pay = null; bills = null">
 
     {{-- Top bar --}}
-    <header class="h-14 shrink-0 bg-white border-b border-stone-200 flex items-center gap-2 px-3">
-        <a href="{{ route('dashboard') }}" class="rounded-lg px-2 py-2 text-sm text-stone-600 hover:bg-stone-100" aria-label="Kembali ke dasbor"><x-heroicon-o-arrow-left class="h-5 w-5" aria-hidden="true" /></a>
+    <header class="h-14 shrink-0 bg-kecap-900 text-white flex items-center gap-2 px-3">
+        <a href="{{ route('dashboard') }}" class="rounded-lg p-2 text-kecap-200 hover:bg-white/10 hover:text-white" aria-label="Kembali ke dasbor"><x-heroicon-o-arrow-left class="h-5 w-5" aria-hidden="true" /></a>
+        <span class="h-8 w-8 rounded-lg bg-brand-600 grid place-items-center" aria-hidden="true"><x-heroicon-o-shopping-cart class="h-5 w-5" /></span>
         <span class="font-semibold truncate">{{ $boot['business']['name'] }}</span>
         @if(count($boot['outlets']) > 1)
             <form method="GET" class="ml-1">
                 <label for="outlet" class="sr-only">Outlet</label>
-                <select id="outlet" name="outlet" onchange="this.form.submit()" class="text-sm rounded-md border-stone-300 py-1">
+                <select id="outlet" name="outlet" onchange="this.form.submit()" class="text-sm rounded-md border-white/20 bg-kecap-800 text-white py-1">
                     @foreach($boot['outlets'] as $o)<option value="{{ $o->id }}" @selected($o->id === $boot['outlet']->id)>{{ $o->name }}</option>@endforeach
                 </select>
             </form>
         @else
-            <span class="text-sm text-stone-500 truncate hidden sm:inline">· {{ $boot['outlet']->name }}</span>
+            <span class="text-sm text-kecap-300 truncate hidden sm:inline">{{ $boot['outlet']->name }}</span>
         @endif
         <div class="ml-auto flex items-center gap-2 text-sm">
-            <span x-show="!online" x-cloak class="rounded-full bg-amber-100 text-amber-900 px-2 py-1 font-semibold" role="status">Offline</span>
-            <span x-show="queue.length" x-cloak class="rounded-full bg-amber-50 text-amber-900 px-2 py-1" role="status"
+            <span x-show="!online" x-cloak class="inline-flex items-center gap-1 rounded-full bg-kunyit-400 text-kecap-950 px-2 py-1 font-semibold" role="status"><x-heroicon-s-signal-slash class="h-4 w-4" aria-hidden="true" />Offline</span>
+            <span x-show="queue.length" x-cloak class="rounded-full bg-kunyit-100 text-kunyit-900 px-2 py-1" role="status"
                   x-text="queue.length + ' transaksi menunggu dikirim'"></span>
-            <button type="button" x-show="boot.features.openBill" @click="listBills()" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium hover:bg-stone-100"><x-heroicon-o-rectangle-stack class="h-5 w-5" aria-hidden="true" /><span class="hidden sm:inline">Open bill</span><span class="sr-only sm:hidden">Open bill</span></button>
-            <a href="{{ route('shift.show', ['outlet' => $boot['outlet']->id]) }}" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium hover:bg-stone-100"><x-heroicon-o-clock class="h-5 w-5" aria-hidden="true" /><span x-text="shift ? 'Shift ' + shift.opened_at : 'Shift'"></span></a>
+            <button type="button" x-show="boot.features.openBill" @click="listBills()" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium text-kecap-200 hover:bg-white/10 hover:text-white"><x-heroicon-o-rectangle-stack class="h-5 w-5" aria-hidden="true" /><span class="hidden sm:inline">Open bill</span><span class="sr-only sm:hidden">Open bill</span></button>
+            <a href="{{ route('shift.show', ['outlet' => $boot['outlet']->id]) }}" class="flex items-center gap-2 rounded-lg px-3 py-2 font-medium text-kecap-200 hover:bg-white/10 hover:text-white"><x-heroicon-o-clock class="h-5 w-5" aria-hidden="true" /><span x-text="shift ? 'Shift ' + shift.opened_at : 'Shift'"></span></a>
         </div>
     </header>
 
-    <div x-show="error" x-cloak class="bg-red-50 border-b border-red-200 text-red-900 text-sm px-4 py-2 flex justify-between gap-3" role="alert">
+    <div x-show="error" x-cloak class="bg-brand-50 border-b border-brand-200 text-brand-900 text-sm px-4 py-2 flex justify-between gap-3" role="alert">
         <span x-text="error"></span><button type="button" @click="error = ''" class="font-semibold">Tutup</button>
     </div>
-    <div x-show="failed.length" x-cloak class="bg-red-50 border-b border-red-200 text-red-900 text-sm px-4 py-2 flex flex-wrap justify-between gap-3" role="alert">
+    <div x-show="failed.length" x-cloak class="bg-brand-50 border-b border-brand-200 text-brand-900 text-sm px-4 py-2 flex flex-wrap justify-between gap-3" role="alert">
         <span x-text="failed.length + ' penjualan offline ditolak server: ' + failed.map(f => f.failed).join('; ')"></span>
         <button type="button" @click="dropFailed()" class="font-semibold underline">Hapus dari perangkat</button>
     </div>
@@ -56,22 +57,28 @@
                 </div>
                 <div class="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Kategori">
                     <button type="button" role="tab" :aria-selected="category === null" @click="category = null"
-                            :class="category === null ? 'bg-brand-700 text-white' : 'bg-white text-stone-700 border border-stone-300'"
-                            class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold">Semua</button>
+                            :class="category === null ? 'bg-kecap-900 text-white border-kecap-900' : 'bg-white text-stone-700 border-stone-300 hover:border-stone-400'"
+                            class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold">Semua</button>
                     <template x-for="c in catalog.categories" :key="c.id">
-                        <button type="button" role="tab" :aria-selected="category === c.id" @click="category = c.id" x-text="c.name"
-                                :class="category === c.id ? 'bg-brand-700 text-white' : 'bg-white text-stone-700 border border-stone-300'"
-                                class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold"></button>
+                        <button type="button" role="tab" :aria-selected="category === c.id" @click="category = c.id"
+                                :class="category === c.id ? 'bg-kecap-900 text-white border-kecap-900' : 'bg-white text-stone-700 border-stone-300 hover:border-stone-400'"
+                                class="shrink-0 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold">
+                            <span class="h-2.5 w-2.5 rounded-full" :class="catTone(c.id, 'dot')" aria-hidden="true"></span><span x-text="c.name"></span></button>
                     </template>
                 </div>
             </div>
             <div class="flex-1 min-h-0 overflow-y-auto px-3 pb-24 lg:pb-3">
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
                     <template x-for="p in products" :key="p.id">
-                        <button type="button" @click="add(p)" class="text-left bg-white border border-stone-200 rounded-xl p-3 min-h-24 hover:border-brand-400 active:scale-[.98] transition">
+                        <button type="button" @click="add(p)" :class="catTone(p.category_id)"
+                                class="relative text-left bg-white border border-stone-200 border-l-4 rounded-xl p-3 min-h-24 flex flex-col hover:shadow-md active:scale-[.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                             <span class="block font-semibold leading-snug" x-text="p.name"></span>
-                            <span class="block text-sm text-stone-600 mt-1" x-text="money(p.price)"></span>
-                            <span x-show="p.toppings.length" class="mt-1 inline-block text-xs rounded bg-amber-50 text-amber-800 px-1.5 py-0.5">+ topping</span>
+                            <span class="mt-auto pt-2 flex items-end justify-between gap-2">
+                                <span class="font-bold text-brand-700 tabular-nums" x-text="money(p.price)"></span>
+                                <span x-show="p.toppings.length" class="text-[11px] font-semibold rounded-full bg-kunyit-100 text-kunyit-800 px-2 py-0.5">+ topping</span>
+                            </span>
+                            <span x-show="cart.some(l => l.product_id === p.id)" class="absolute top-2 right-2 min-w-6 h-6 px-1.5 rounded-full bg-brand-600 text-white text-xs font-bold grid place-items-center tabular-nums"
+                                  x-text="cart.filter(l => l.product_id === p.id).reduce((s, l) => s + l.qty, 0)" aria-hidden="true"></span>
                         </button>
                     </template>
                 </div>
@@ -84,13 +91,13 @@
                class="fixed inset-x-0 bottom-0 top-14 z-30 lg:static lg:z-auto bg-white border-l border-stone-200 flex flex-col transition-transform"
                aria-label="Keranjang">
             <div class="px-4 py-3 border-b border-stone-200 flex items-center justify-between gap-2">
-                <h2 class="font-semibold" x-text="bill ? 'Open bill: ' + bill.label : 'Pesanan'"></h2>
+                <h2 class="font-semibold flex items-center gap-2"><x-heroicon-o-receipt-percent class="h-5 w-5 text-brand-600" aria-hidden="true" /><span x-text="bill ? 'Open bill: ' + bill.label : 'Pesanan'"></span></h2>
                 <div class="flex gap-1">
                     <button type="button" @click="clear()" x-show="cart.length" class="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-stone-600 hover:bg-stone-100"><x-heroicon-o-trash class="h-4 w-4" aria-hidden="true" />Kosongkan</button>
                     <button type="button" @click="cartOpen = false" class="lg:hidden rounded-lg px-2 py-1 text-sm hover:bg-stone-100">Tutup</button>
                 </div>
             </div>
-            <div x-show="split" x-cloak class="bg-amber-50 text-amber-900 text-sm px-4 py-2">Bagi tagihan: isi jumlah yang dibayar sekarang di tiap item.</div>
+            <div x-show="split" x-cloak class="bg-kunyit-50 text-kunyit-900 text-sm px-4 py-2">Bagi tagihan: isi jumlah yang dibayar sekarang di tiap item.</div>
             <ul class="flex-1 min-h-0 overflow-y-auto divide-y divide-stone-100">
                 <template x-for="l in cart" :key="l.key">
                     <li class="px-4 py-3">
@@ -103,22 +110,24 @@
                             <span class="tabular-nums font-semibold" x-text="money(lineTotal(l))"></span>
                         </div>
                         <div class="mt-2 flex items-center gap-2" x-show="!split">
-                            <button type="button" @click="step(l, -1)" class="h-9 w-9 rounded-lg border border-stone-300 text-lg" :aria-label="'Kurangi ' + l.name">−</button>
-                            <span class="w-8 text-center tabular-nums" x-text="l.qty"></span>
-                            <button type="button" @click="step(l, 1)" class="h-9 w-9 rounded-lg border border-stone-300 text-lg" :aria-label="'Tambah ' + l.name">+</button>
-                            <button type="button" @click="edit(l)" class="ml-auto text-sm text-brand-700 font-medium">Topping / catatan</button>
+                            <button type="button" @click="step(l, -1)" class="h-9 w-9 rounded-full border border-stone-300 grid place-items-center hover:bg-stone-50" :aria-label="'Kurangi ' + l.name"><x-heroicon-o-minus class="h-4 w-4" aria-hidden="true" /></button>
+                            <span class="w-8 text-center font-semibold tabular-nums" x-text="l.qty"></span>
+                            <button type="button" @click="step(l, 1)" class="h-9 w-9 rounded-full bg-brand-600 text-white grid place-items-center hover:bg-brand-700" :aria-label="'Tambah ' + l.name"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" /></button>
+                            <button type="button" @click="edit(l)" class="ml-auto inline-flex items-center gap-1 text-sm text-brand-700 font-medium"><x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />Topping / catatan</button>
                         </div>
-                        <div class="mt-2 flex items-center gap-2 text-sm" x-show="split" x-cloak>
-                            <label :for="'split-' + l.key">Bayar sekarang</label>
-                            <input :id="'split-' + l.key" type="number" min="0" :max="l.qty" step="1" x-model.number="split[l.key]"
-                                   class="w-20 rounded-md border-stone-300 py-1 focus:border-brand-500 focus:ring-brand-500">
-                            <span class="text-stone-500" x-text="'dari ' + l.qty"></span>
-                        </div>
+                        <template x-if="split">{{-- only while splitting: split is null otherwise --}}
+                            <div class="mt-2 flex items-center gap-2 text-sm">
+                                <label :for="'split-' + l.key">Bayar sekarang</label>
+                                <input :id="'split-' + l.key" type="number" min="0" :max="l.qty" step="1" x-model.number="split[l.key]"
+                                       class="w-20 rounded-md border-stone-300 py-1 focus:border-brand-500 focus:ring-brand-500">
+                                <span class="text-stone-500" x-text="'dari ' + l.qty"></span>
+                            </div>
+                        </template>
                     </li>
                 </template>
-                <li x-show="!cart.length" class="px-4 py-10 text-center text-stone-500">Ketuk menu untuk menambah pesanan.</li>
+                <li x-show="!cart.length" class="px-4 py-12 text-center text-stone-500"><x-heroicon-o-shopping-cart class="h-10 w-10 mx-auto mb-2 text-stone-300" aria-hidden="true" />Ketuk menu untuk menambah pesanan.</li>
             </ul>
-            <div class="border-t border-stone-200 p-4 space-y-3">
+            <div class="border-t border-stone-200 bg-stone-50 p-4 space-y-3">
                 <div class="flex items-center justify-between text-sm" x-show="boot.can.discount && !split">
                     <label for="discount">Diskon (Rp)</label>
                     <input id="discount" type="number" min="0" step="any" x-model.number="discount" inputmode="numeric"
@@ -136,12 +145,12 @@
                     <span x-text="split ? 'Dibayar sekarang' : 'Total'"></span><span class="tabular-nums" x-text="money(due)"></span>
                 </div>
                 <button type="button" @click="openPay()" :disabled="split ? !splitTotal : !cart.length"
-                        class="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-700 text-white font-semibold py-4 text-lg disabled:opacity-40 hover:bg-brand-800"><x-heroicon-o-banknotes class="h-6 w-6" aria-hidden="true" />Bayar</button>
+                        class="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-white font-bold py-4 text-lg shadow-sm disabled:opacity-40 hover:bg-brand-700"><x-heroicon-o-banknotes class="h-6 w-6" aria-hidden="true" />Bayar</button>
                 <div class="grid grid-cols-2 gap-2 text-sm" x-show="boot.features.openBill">
                     <button type="button" @click="split ? split = null : startSplit()" :disabled="!cart.length"
-                            class="flex items-center justify-center gap-2 rounded-lg border border-stone-300 py-2 font-medium disabled:opacity-40"><x-heroicon-o-scissors class="h-4 w-4" aria-hidden="true" /><span x-text="split ? 'Batal bagi' : 'Bagi tagihan'"></span></button>
+                            class="flex items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white py-2 font-medium disabled:opacity-40 hover:bg-stone-100"><x-heroicon-o-scissors class="h-4 w-4" aria-hidden="true" /><span x-text="split ? 'Batal bagi' : 'Bagi tagihan'"></span></button>
                     <button type="button" @click="saveBill()" :disabled="!cart.length || split"
-                            class="flex items-center justify-center gap-2 rounded-lg border border-stone-300 py-2 font-medium disabled:opacity-40"><x-heroicon-o-bookmark class="h-4 w-4" aria-hidden="true" />Simpan open bill</button>
+                            class="flex items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white py-2 font-medium disabled:opacity-40 hover:bg-stone-100"><x-heroicon-o-bookmark class="h-4 w-4" aria-hidden="true" />Simpan open bill</button>
                 </div>
             </div>
         </aside>
@@ -149,13 +158,14 @@
 
     {{-- Phone: cart button --}}
     <button type="button" @click="cartOpen = true" x-show="!cartOpen"
-            class="lg:hidden fixed bottom-3 inset-x-3 z-20 rounded-xl bg-brand-700 text-white font-semibold py-4 px-5 flex justify-between shadow-lg">
-        <span x-text="'Pesanan (' + count + ')'"></span><span x-text="money(total)"></span>
+            class="lg:hidden fixed bottom-3 inset-x-3 z-20 rounded-xl bg-brand-600 text-white font-semibold py-4 px-5 flex items-center justify-between shadow-lg">
+        <span class="flex items-center gap-2"><x-heroicon-o-shopping-cart class="h-5 w-5" aria-hidden="true" /><span x-text="'Pesanan (' + count + ')'"></span></span><span class="font-bold tabular-nums" x-text="money(total)"></span>
     </button>
 
     {{-- Open a shift first --}}
     <div x-show="!shift" x-cloak class="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="shift-title">
         <form @submit.prevent="openShift()" class="bg-white rounded-2xl p-6 w-full max-w-sm space-y-4">
+            <span class="h-12 w-12 rounded-xl bg-kunyit-100 text-kunyit-700 grid place-items-center" aria-hidden="true"><x-heroicon-o-clock class="h-6 w-6" /></span>
             <h2 id="shift-title" class="text-lg font-semibold">Buka shift</h2>
             <p class="text-sm text-stone-600">Hitung uang di laci sebelum mulai berjualan.</p>
             <div>
@@ -163,8 +173,8 @@
                 <input id="opening" type="number" min="0" step="any" inputmode="numeric" required x-model="shiftForm.cash"
                        class="mt-1 w-full rounded-lg border-stone-300 text-lg focus:border-brand-500 focus:ring-brand-500">
             </div>
-            <p x-show="error" class="text-sm text-red-700" x-text="error"></p>
-            <button type="submit" class="w-full rounded-xl bg-brand-700 text-white font-semibold py-3">Buka shift</button>
+            <p x-show="error" class="text-sm text-brand-700" x-text="error"></p>
+            <button type="submit" class="w-full rounded-xl bg-brand-600 text-white font-semibold py-3 hover:bg-brand-700">Buka shift</button>
         </form>
     </div>
 
@@ -200,7 +210,7 @@
                 </div>
                 <div class="flex gap-2">
                     <button type="button" @click="draft = null" class="flex-1 rounded-xl border border-stone-300 py-3 font-medium">Batal</button>
-                    <button type="button" @click="saveDraft()" class="flex-1 rounded-xl bg-brand-700 text-white py-3 font-semibold" x-text="draft.isNew ? 'Tambahkan' : 'Simpan'"></button>
+                    <button type="button" @click="saveDraft()" class="flex-1 rounded-xl bg-brand-600 text-white py-3 font-semibold hover:bg-brand-700" x-text="draft.isNew ? 'Tambahkan' : 'Simpan'"></button>
                 </div>
             </div>
         </div>
@@ -217,7 +227,7 @@
                 <div class="flex flex-wrap gap-2" aria-label="Cara bayar">
                     <template x-for="m in payMethods" :key="m.key">
                         <button type="button" @click="toggleMethod(m.key)" :aria-pressed="m.key in pay.amounts" x-text="m.label"
-                                :class="m.key in pay.amounts ? 'bg-brand-700 text-white border-brand-700' : 'bg-white border-stone-300'"
+                                :class="m.key in pay.amounts ? 'bg-kecap-900 text-white border-kecap-900' : 'bg-white border-stone-300 hover:border-stone-400'"
                                 class="rounded-full border px-4 py-2 text-sm font-semibold"></button>
                     </template>
                 </div>
@@ -235,13 +245,13 @@
                     </template>
                 </div>
                 <div class="flex justify-between text-lg">
-                    <span>Kembalian</span><span class="font-bold tabular-nums" :class="change ? 'text-emerald-700' : ''" x-text="money(change)"></span>
+                    <span>Kembalian</span><span class="font-bold tabular-nums" :class="change ? 'text-pandan-700' : ''" x-text="money(change)"></span>
                 </div>
-                <p x-show="paidSum < due" class="text-sm text-amber-800">Kurang <span x-text="money(due - paidSum)"></span>.</p>
-                <p x-show="pay.error" class="text-sm text-red-700" role="alert" x-text="pay.error"></p>
+                <p x-show="paidSum < due" class="text-sm text-kunyit-800">Kurang <span x-text="money(due - paidSum)"></span>.</p>
+                <p x-show="pay.error" class="text-sm text-brand-700" role="alert" x-text="pay.error"></p>
                 <div class="flex gap-2">
                     <button type="button" @click="pay = null" class="flex-1 rounded-xl border border-stone-300 py-3 font-medium">Batal</button>
-                    <button type="button" @click="confirmPay()" :disabled="busy || paidSum < due" class="flex-1 rounded-xl bg-brand-700 text-white py-3 font-semibold disabled:opacity-40"
+                    <button type="button" @click="confirmPay()" :disabled="busy || paidSum < due" class="flex-1 rounded-xl bg-pandan-600 text-white py-3 font-bold disabled:opacity-40 hover:bg-pandan-700"
                             x-text="busy ? 'Menyimpan...' : 'Selesai'"></button>
                 </div>
             </div>
@@ -253,6 +263,10 @@
         <div class="fixed inset-0 z-50 bg-black/40 grid place-items-end sm:place-items-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="done-title">
             <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4">
                 <div class="text-center">
+                    <span class="mx-auto mb-2 h-14 w-14 rounded-full grid place-items-center" :class="done.offline ? 'bg-kunyit-100 text-kunyit-700' : 'bg-pandan-100 text-pandan-700'" aria-hidden="true">
+                        <template x-if="!done.offline"><x-heroicon-o-check-circle class="h-8 w-8" /></template>
+                        <template x-if="done.offline"><x-heroicon-o-cloud-arrow-up class="h-8 w-8" /></template>
+                    </span>
                     <h2 id="done-title" class="text-lg font-semibold" x-text="done.offline ? 'Tersimpan offline' : 'Lunas'"></h2>
                     <p class="text-sm text-stone-600" x-text="done.offline ? 'Akan dikirim otomatis saat internet kembali.' : done.number"></p>
                     <p class="text-3xl font-bold mt-2 tabular-nums" x-show="done.change > 0" x-text="'Kembalian ' + money(done.change)"></p>
@@ -274,7 +288,7 @@
                     <button type="submit" class="flex items-center gap-2 rounded-lg border border-stone-300 px-4 font-medium"><x-heroicon-o-chat-bubble-left-right class="h-5 w-5" aria-hidden="true" />Kirim</button>
                 </form>
                 <button type="button" @click="done = null; $nextTick(() => document.getElementById('search').focus())"
-                        class="w-full rounded-xl bg-brand-700 text-white py-4 font-semibold" x-text="cart.length ? 'Lanjut ke sisa tagihan' : 'Transaksi baru'"></button>
+                        class="w-full rounded-xl bg-brand-600 text-white py-4 font-semibold hover:bg-brand-700" x-text="cart.length ? 'Lanjut ke sisa tagihan' : 'Transaksi baru'"></button>
             </div>
         </div>
     </template>
@@ -294,7 +308,7 @@
                                 <span class="font-semibold block" x-text="b.label"></span>
                                 <span class="text-sm text-stone-600" x-text="b.at + ' · ' + money(b.total)"></span>
                             </button>
-                            <button type="button" @click="deleteBill(b)" class="text-sm text-red-700 font-medium" :aria-label="'Hapus ' + b.label">Hapus</button>
+                            <button type="button" @click="deleteBill(b)" class="text-sm text-brand-700 font-medium" :aria-label="'Hapus ' + b.label">Hapus</button>
                         </li>
                     </template>
                     <li x-show="!bills.length" class="py-6 text-center text-stone-500">Belum ada open bill.</li>
