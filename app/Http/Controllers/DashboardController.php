@@ -26,6 +26,21 @@ class DashboardController extends Controller
             'yesterday' => $reports->netBetween($ids, $today->copy()->subDay(), now()->subDay()),
             'month' => $reports->sales($ids, $today->copy()->startOfMonth(), $today)['net'],
             'top' => $reports->bestSellers($ids, $today, $today, 5),
+            'attention' => $this->attention($request, $ids),
         ]);
+    }
+
+    /** "Perlu perhatian": thin margins, open bills deleted after the kitchen had them, items running out. */
+    private function attention(Request $request, array $ids): ?array
+    {
+        if (!\App\Support\Plan::has('alerts') || !$request->user()->can('reports.finance')) {
+            return null;
+        }
+        $insights = app(\App\Services\InsightService::class);
+        return [
+            'margins' => $insights->marginAlerts()->take(5),
+            'deleted' => \App\Models\DeletedBill::whereIn('outlet_id', $ids)->where('kitchen', true)->where('created_at', '>=', today())->count(),
+            'low' => collect($ids)->sum(fn ($id) => $insights->shoppingList($id)->flatten(1)->count()),
+        ];
     }
 }

@@ -65,12 +65,14 @@ return [
         'stock_ops' => ['usaha', 'Hitung stok & barang keluar'],
         'reports' => ['usaha', 'Menu terlaris, laba rugi, laporan lebih dari 30 hari'],
         'tax' => ['usaha', 'Pajak PB1 & service charge'],
+        'alerts' => ['usaha', 'Peringatan margin, pengawasan kasir, ringkasan harian WhatsApp'],
         'transfer' => ['pro', 'Transfer stok antar-outlet'],
         'roles' => ['pro', 'Atur peran & izin sendiri'],
     ],
     'trial_days' => 14,     // a new install runs Pro this long without a license
     'trial_outlets' => 3,
     'grace_days' => 7,      // after a license ends, before falling back to Gratis
+    'summary_at' => env('POS_SUMMARY_AT', '23:00'), // daily WhatsApp summary to the owner
 
     // Checks license codes. The matching private key stays on the seller's laptop (Desktop\pos-lisensi).
     'license_public_key' => env('POS_LICENSE_PUBLIC_KEY', <<<'PEM'

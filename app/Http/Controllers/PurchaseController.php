@@ -47,8 +47,31 @@ class PurchaseController extends Controller
             'lines.*.unit_id' => ['required', 'integer'],
             'lines.*.price' => ['required', 'numeric', 'min:0'],
         ], ['lines.required' => 'Tambahkan minimal satu barang.']);
+        $insights = app(\App\Services\InsightService::class);
+        $watch = \App\Support\Plan::has('alerts');
+        $costsBefore = Product::whereIn('id', array_column($data['lines'], 'product_id'))->pluck('cost', 'id');
+        $marginsBefore = $watch ? $insights->margins()->keyBy('id') : collect();
+
         $purchase = $ops->purchase($request->user(), $outlet->id, $data['supplier_id'] ?? null, $data['purchased_on'], $data['note'] ?? null, $data['lines']);
-        return redirect()->route('purchases.show', $purchase)->with('ok', "Pembelian {$purchase->number} tersimpan. Stok dan harga beli sudah diperbarui.");
+
+        $warn = [];
+        if ($watch) {
+            foreach (Product::with('unit')->whereIn('id', $costsBefore->keys())->get() as $p) {
+                $old = (float) $costsBefore[$p->id];
+                if ($old > 0 && abs($p->cost - $old) / $old >= 0.05) {
+                    $warn[] = 'Harga ' . $p->name . ' ' . ($p->cost > $old ? 'naik' : 'turun') . ' ' . round(abs($p->cost - $old) / $old * 100) . '% (Rp'
+                        . number_format($old, 0, ',', '.') . ' → Rp' . number_format($p->cost, 0, ',', '.') . '/' . $p->unit->name . ').';
+                }
+            }
+            $moved = $insights->margins()->filter(fn ($m) => isset($marginsBefore[$m->id]) && $marginsBefore[$m->id]->margin - $m->margin >= 1)
+                ->map(fn ($m) => $m->name . ' ' . round($marginsBefore[$m->id]->margin) . '% → ' . round($m->margin) . '%');
+            if ($moved->isNotEmpty()) {
+                $warn[] = 'Margin turun: ' . $moved->implode(', ') . '. Pertimbangkan harga jual atau resepnya.';
+            }
+        }
+        return redirect()->route('purchases.show', $purchase)
+            ->with('ok', "Pembelian {$purchase->number} tersimpan. Stok dan harga beli sudah diperbarui.")
+            ->with('warn', $warn ? implode(' ', $warn) : null);
     }
 
     public function show(Request $request, Purchase $purchase)

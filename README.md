@@ -23,6 +23,13 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 - Salinan di luar server: isi `BACKUP_DISK=s3` + kredensial R2/B2 di `.env`, lalu `composer require league/flysystem-aws-s3-v3`.
 - Nama produk: `POS_PRODUCT_NAME` di `.env`. WhatsApp penjual di halaman paket: `POS_VENDOR_WHATSAPP`.
 
+## Pengawasan untuk owner (paket Usaha)
+
+- **Peringatan margin**: menu dengan margin di bawah batas atau turun dibanding rata-rata 30 hari; muncul setelah mencatat pembelian, di Dasbor, dan di ringkasan. Batas diatur di Pengaturan usaha.
+- **Pengawasan kasir**: pembatalan, diskon, open bill yang dihapus (tercatat, termasuk yang sudah dikirim ke dapur) dan selisih kas per kasir.
+- **Ringkasan harian**: dikirim tiap hari jam `POS_SUMMARY_AT` (default 23:00) ke WhatsApp owner lewat Fonnte (token + nomor di Pengaturan usaha); tetap bisa dibaca dan disalin di menu Ringkasan harian. Cek tanpa mengirim: `php artisan pos:summary --lihat`.
+- **Daftar belanja**: bahan yang hampir habis, jumlah untuk 7 hari, per supplier terakhir, dengan tombol kirim ke WhatsApp supplier.
+
 ## Demo untuk calon pengguna
 
 Data resto contoh (Dapur Nusantara: 2 outlet, 5 akun, 30 hari penjualan, pajak PB1 + service) di database terpisah:

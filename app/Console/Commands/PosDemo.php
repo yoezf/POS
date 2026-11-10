@@ -185,6 +185,7 @@ class PosDemo extends Command
             'receipt_paper' => '58',
             'receipt_footer' => 'Terima kasih! Ikuti kami di IG @dapurnusantara',
             'setup_completed_at' => now()->toDateTimeString(),
+            'margin_min' => '50', // so the demo flags the chicken dishes, whose cost rose in the last week
         ]);
         $pusat = Outlet::create(['name' => 'Resto Pusat', 'address' => 'Jl. Merdeka No. 12, Bandung', 'phone' => '0812-2000-1234',
             'tax_name' => 'PB1', 'tax_rate' => 10, 'service_rate' => 5, 'prices_include_tax' => false]);
@@ -236,9 +237,9 @@ class PosDemo extends Command
             ['Teh Tarik', 'Minuman', 12000, [['Teh celup', 2, 'Pcs'], ['Susu UHT', 100, 'ML'], ['Gula pasir', 20, 'Gram'], ['Cup plastik', 1, 'Pcs']]],
         ];
         $toppings = [
-            ['+ Telur Ceplok', 4000, [['Telur', 60, 'Gram'], ['Minyak goreng', 10, 'ML']]],
+            ['+ Telur Ceplok', 5000, [['Telur', 60, 'Gram'], ['Minyak goreng', 10, 'ML']]],
             ['+ Keju', 5000, [['Keju', 20, 'Gram']]],
-            ['+ Extra Shot', 5000, [['Kopi bubuk', 18, 'Gram']]],
+            ['+ Extra Shot', 7000, [['Kopi bubuk', 18, 'Gram']]],
         ];
         $recipe = function (Product $p, array $lines) {
             foreach ($lines as [$b, $qty, $unit]) {
@@ -301,6 +302,13 @@ class PosDemo extends Command
             if ($sale && mt_rand(1, 90) === 1) {
                 $sales->void($sale, $this->owner, 'Salah input menu');
             }
+        }
+        if ($resto && !$until && mt_rand(1, 6) === 1) {
+            // Now and then a table's bill is deleted after the kitchen cooked it: the cashier watch page shows it.
+            Carbon::setTestNow($close->copy()->subHours(2));
+            $bill = $sales->saveOpenBill($cashier, $outlet->id, ['label' => 'Meja ' . mt_rand(1, 12), 'items' => $this->cart(true)]);
+            Carbon::setTestNow($close->copy()->subMinutes(100));
+            $sales->deleteOpenBill($bill, $cashier);
         }
         if ($until) {
             return; // today: shift stays open

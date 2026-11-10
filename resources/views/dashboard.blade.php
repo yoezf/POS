@@ -27,6 +27,18 @@
                 <p class="text-xl font-bold mt-1 tabular-nums">{{ $rp($month) }}</p>
             </div>
         </div>
+        @if(!empty($attention) && ($attention['margins']->isNotEmpty() || $attention['deleted'] || $attention['low']))
+            <section class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 max-w-xl" aria-labelledby="attention">
+                <h2 id="attention" class="font-semibold flex items-center gap-2"><x-heroicon-o-exclamation-triangle class="h-5 w-5 text-amber-700" aria-hidden="true" />Perlu perhatian</h2>
+                <ul class="mt-2 space-y-1 text-sm">
+                    @foreach($attention['margins'] as $m)
+                        <li>Margin <strong>{{ $m->name }}</strong> {{ number_format($m->margin, 0) }}%@if($m->dropped) <span class="text-red-700">(turun dari {{ number_format($m->before, 0) }}%)</span>@endif</li>
+                    @endforeach
+                    @if($attention['deleted'])<li><a href="{{ route('insights.cashiers', ['dari' => today()->format('Y-m-d'), 'sampai' => today()->format('Y-m-d')]) }}" class="underline">{{ $attention['deleted'] }} open bill dihapus hari ini setelah dikirim ke dapur</a></li>@endif
+                    @if($attention['low'])<li>@can('purchases.manage')<a href="{{ route('insights.shopping') }}" class="underline">{{ $attention['low'] }} bahan perlu dibeli</a>@else{{ $attention['low'] }} bahan perlu dibeli @endcan</li>@endif
+                </ul>
+            </section>
+        @endif
         <section class="bg-white border border-stone-200 rounded-xl p-4 max-w-xl" aria-labelledby="top-today">
             <div class="flex justify-between items-center">
                 <h2 id="top-today" class="font-semibold">Terlaris hari ini</h2>

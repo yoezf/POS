@@ -145,12 +145,19 @@ class SaleService
         });
     }
 
-    public function deleteOpenBill(Sale $sale): void
+    public function deleteOpenBill(Sale $sale, ?User $by = null): void
     {
         if ($sale->status !== 'open') {
             throw ValidationException::withMessages(['sale' => 'Hanya open bill yang bisa dihapus.']);
         }
-        $sale->delete();
+        DB::transaction(function () use ($sale, $by) {
+            \App\Models\DeletedBill::create([
+                'outlet_id' => $sale->outlet_id, 'user_id' => $by?->id, 'cashier_id' => $sale->user_id, 'number' => $sale->number,
+                'label' => $sale->label, 'total' => $sale->total, 'kitchen' => !empty($sale->kitchen_sent), 'bill_created_at' => $sale->created_at,
+                'items' => $sale->items()->whereNull('parent_id')->get(['name', 'qty'])->map(fn ($i) => ['name' => $i->name, 'qty' => (float) $i->qty])->all(),
+            ]);
+            $sale->delete();
+        });
     }
 
     /** Cancel a paid sale: everything its items used goes back into stock. */

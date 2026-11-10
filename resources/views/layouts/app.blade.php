@@ -26,6 +26,8 @@
             ['Laporan penjualan', 'reports.sales', 'reports.sales', 'reports.sales', 'chart-bar'],
             ['Menu terlaris', 'reports.items', 'reports.items', 'reports.sales', 'trophy', 'reports'],
             ['Laba rugi', 'reports.profit', 'reports.profit', 'reports.finance', 'banknotes', 'reports'],
+            ['Ringkasan harian', 'insights.summary', 'insights.summary', 'reports.sales', 'chat-bubble-left-right', 'alerts'],
+            ['Pengawasan kasir', 'insights.cashiers', 'insights.cashiers', 'reports.finance', 'eye', 'alerts'],
         ],
         'Produk & stok' => [
             ['Produk', 'products.index', 'products.*', 'products.manage', 'cube'],
@@ -34,6 +36,7 @@
             ['Stok', 'stock.index', 'stock.*', 'stock.view', 'archive-box'],
             ['Pembelian', 'purchases.index', 'purchases.*', 'purchases.manage', 'shopping-bag', 'purchases'],
             ['Supplier', 'suppliers.index', 'suppliers.*', 'purchases.manage', 'truck', 'purchases'],
+            ['Daftar belanja', 'insights.shopping', 'insights.shopping', 'purchases.manage', 'clipboard-document-list', 'purchases'],
             ['Transfer', 'transfers.index', 'transfers.*', 'stock.transfer', 'arrows-right-left', 'transfer'],
             ['Hitung stok', 'counts.index', 'counts.*', 'stock.count', 'clipboard-document-check', 'stock_ops'],
             ['Barang keluar', 'wastes.index', 'wastes.*', 'stock.count', 'trash', 'stock_ops'],
@@ -144,6 +147,9 @@
             @endcan
             @if(session('ok'))
                 <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 text-sm" role="status">{{ session('ok') }}</div>
+            @endif
+            @if(session('warn'))
+                <div class="mb-4 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 px-4 py-3 text-sm flex gap-2" role="status"><x-heroicon-o-exclamation-triangle class="h-5 w-5 shrink-0" aria-hidden="true" /><span>{{ session('warn') }}</span></div>
             @endif
             @if($errors->any())
                 <div class="mb-4 rounded-lg bg-red-50 border border-red-200 text-red-900 px-4 py-3 text-sm" role="alert">{{ $errors->first() }}</div>

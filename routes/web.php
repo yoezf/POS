@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTestController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\InsightController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
@@ -50,6 +51,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/panduan-awal/lewati', [SetupController::class, 'skip'])->name('setup.skip');
         Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/pengaturan/tes-whatsapp', [SettingController::class, 'testWhatsApp'])->name('settings.wa-test');
         Route::get('/cadangan', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/cadangan', [BackupController::class, 'store'])->name('backups.store');
         Route::get('/cadangan/{name}', [BackupController::class, 'download'])->name('backups.download');
@@ -94,6 +96,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/penjualan', [ReportController::class, 'sales'])->name('reports.sales');
         Route::get('/laporan/terlaris', [ReportController::class, 'items'])->name('reports.items')->middleware('plan:reports');
     });
+    Route::middleware('plan:alerts')->group(function () {
+        Route::get('/laporan/ringkasan', [InsightController::class, 'summary'])->name('insights.summary')->middleware('can:reports.sales');
+        Route::post('/laporan/ringkasan/kirim', [InsightController::class, 'sendSummary'])->name('insights.summary.send')->middleware('can:reports.sales');
+        Route::get('/laporan/pengawasan', [InsightController::class, 'cashiers'])->name('insights.cashiers')->middleware('can:reports.finance');
+    });
+    Route::get('/belanja', [InsightController::class, 'shopping'])->name('insights.shopping')->middleware(['can:purchases.manage', 'plan:purchases']);
     Route::get('/laporan/laba-rugi', [ReportController::class, 'profit'])->name('reports.profit')->middleware(['can:reports.finance', 'plan:reports']);
 
     Route::middleware('can:products.manage')->group(function () {

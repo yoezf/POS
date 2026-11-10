@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Needs the server's cron: * * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
 Schedule::command('pos:backup')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('pos:summary')->dailyAt(config('pos.summary_at'))->withoutOverlapping();

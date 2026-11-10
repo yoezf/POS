@@ -130,7 +130,7 @@ class PosController extends Controller
     public function deleteBill(Request $request, Sale $sale)
     {
         abort_unless(in_array($sale->outlet_id, $request->user()->outletIds(), true), 404);
-        $this->sales->deleteOpenBill($sale);
+        $this->sales->deleteOpenBill($sale, $request->user());
         return response()->json(['ok' => true]);
     }
 

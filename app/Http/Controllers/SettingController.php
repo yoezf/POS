@@ -18,7 +18,31 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         self::save($request);
+        $data = $request->validate([
+            'margin_min' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'margin_drop' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'owner_whatsapp' => ['nullable', 'string', 'max:200', 'regex:/^[0-9+\-\s,]*$/'],
+            'wa_token' => ['nullable', 'string', 'max:200'],
+        ], ['owner_whatsapp.regex' => 'Nomor WhatsApp hanya angka; pisahkan beberapa nomor dengan koma.']);
+        $values = [
+            'margin_min' => (string) ($data['margin_min'] ?? 60),
+            'margin_drop' => (string) ($data['margin_drop'] ?? 5),
+            'owner_whatsapp' => implode(', ', array_filter(array_map(fn ($n) => \App\Support\WhatsApp::number($n), explode(',', (string) ($data['owner_whatsapp'] ?? ''))))),
+        ];
+        if (filled($data['wa_token'] ?? null)) { // empty keeps the stored token
+            $values['wa_token'] = \Illuminate\Support\Facades\Crypt::encryptString(trim($data['wa_token']));
+        }
+        if ($request->boolean('wa_token_clear')) {
+            $values['wa_token'] = '';
+        }
+        Setting::put($values);
         return redirect()->route('settings.edit')->with('ok', 'Pengaturan tersimpan.');
+    }
+
+    public function testWhatsApp()
+    {
+        $error = \App\Support\WhatsApp::send(\App\Support\WhatsApp::recipients(), 'Tes dari ' . Setting::get('business_name') . ': ringkasan harian akan dikirim ke nomor ini.');
+        return redirect()->to(route('settings.edit') . '#whatsapp')->with($error ? 'warn' : 'ok', $error ?? 'Pesan tes terkirim. Periksa WhatsApp owner.');
     }
 
     /** Validates and stores the business fields; shared with Panduan Awal. */
