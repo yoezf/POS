@@ -48,8 +48,8 @@ export default function pos(boot) {
             }
             this.$watch(() => JSON.stringify([this.cart, this.discount, this.bill, this.takeaway]),
                 () => this.write(cartKey, { cart: this.cart, discount: this.discount, bill: this.bill, takeaway: this.takeaway }));
-            this.showPhotos = this.read('pos_photos', true) !== false;
-            this.$watch('showPhotos', v => this.write('pos_photos', v));
+            this.showPhotos = this.read('pos_photos2', true) !== false;
+            this.$watch('showPhotos', v => this.write('pos_photos2', v));
             this.queue = this.read(queueKey, []);
             try { localStorage.setItem(catalogKey, JSON.stringify(this.catalog)); } catch (e) {}
             window.addEventListener('online', () => { this.online = true; this.flush(); });
