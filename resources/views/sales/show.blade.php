@@ -4,7 +4,7 @@
         <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <div class="flex flex-wrap justify-between gap-2 text-sm text-stone-600">
                 <span>{{ $sale->outlet->name }} · {{ $sale->paid_at->format('d/m/Y H:i') }} · {{ $sale->user->name }}</span>
-                <span @class(['font-semibold', 'text-red-700' => $sale->status === 'void', 'text-emerald-700' => $sale->status === 'paid'])>{{ $sale->status === 'void' ? 'Dibatalkan' : 'Lunas' }}</span>
+                <span @class(['font-semibold', 'text-red-700' => $sale->status === 'void', 'text-emerald-700' => $sale->status === 'paid'])>{{ $sale->status === 'void' ? 'Dibatalkan' : ($sale->refund_of ? 'Retur' : 'Lunas') }}</span>
             </div>
             <ul class="divide-y divide-stone-100">
                 @foreach($sale->items->whereNull('parent_id') as $item)
@@ -27,13 +27,71 @@
                 @endforeach
                 @if($sale->change > 0)<div class="flex justify-between text-stone-600"><dt>Kembalian</dt><dd class="tabular-nums">{{ $rp($sale->change) }}</dd></div>@endif
             </dl>
+            @if($original)
+                <p class="text-sm bg-kunyit-50 text-kunyit-900 rounded-lg px-3 py-2">Retur dari <a class="underline font-medium" href="{{ route('sales.show', $original) }}">{{ $original->number }}</a>. {{ $sale->note }}</p>
+            @endif
+            @foreach($refunds as $r)
+                <p class="text-sm bg-kunyit-50 text-kunyit-900 rounded-lg px-3 py-2">Retur <a class="underline font-medium" href="{{ route('sales.show', $r) }}">{{ $r->number }}</a> · {{ $r->paid_at->format('d/m H:i') }} · {{ $rp(abs($r->total)) }} dikembalikan</p>
+            @endforeach
             @if($sale->status === 'void')
                 <p class="text-sm bg-red-50 text-red-900 rounded-lg px-3 py-2">Dibatalkan {{ $sale->voided_at->format('d/m H:i') }}: {{ $sale->void_reason }}</p>
             @endif
             <a href="{{ route('receipt.show', $sale) }}?print=1" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-brand-700 font-semibold hover:underline"><x-heroicon-o-printer class="h-4 w-4" aria-hidden="true" />Cetak ulang struk</a>
         </section>
 
-        @if($sale->status === 'paid')
+        @if($sale->status === 'paid' && !$sale->refund_of && (auth()->user()->can('pos.void') || \App\Support\Plan::has('approvals')))
+            @php
+                $back = \App\Models\SaleItem::whereIn('sale_id', $refunds->pluck('id'))->whereNotNull('refund_item_id')->whereNull('parent_id')
+                    ->selectRaw('refund_item_id, -SUM(qty) as q')->groupBy('refund_item_id')->pluck('q', 'refund_item_id');
+                $canRefund = $sale->items->whereNull('parent_id')->filter(fn ($i) => $i->qty - ($back[$i->id] ?? 0) > 0.0005);
+            @endphp
+            @if($canRefund->isNotEmpty())
+                <details class="bg-white border border-kunyit-200 rounded-xl p-5" @if($errors->hasAny(['items', 'method', 'reason'])) open @endif>
+                    <summary class="font-semibold text-kunyit-900 cursor-pointer">Retur sebagian</summary>
+                    <form method="POST" action="{{ route('sales.refund', $sale) }}" class="mt-3 space-y-3">
+                        @csrf
+                        <p class="text-sm text-stone-600">Isi jumlah yang dikembalikan pelanggan. Diskon, service, dan pajaknya ikut dikembalikan sebanding.</p>
+                        <ul class="divide-y divide-stone-100 text-sm">
+                            @foreach($canRefund as $i)
+                                @php $max = $i->qty - ($back[$i->id] ?? 0); @endphp
+                                <li class="flex items-center justify-between gap-3 py-2">
+                                    <span>{{ $i->name }} <span class="text-stone-500">(bisa diretur {{ $q($max) }})</span></span>
+                                    <input type="number" name="qty[{{ $i->id }}]" min="0" max="{{ $max }}" step="any" value="{{ old('qty.' . $i->id) }}" aria-label="Jumlah retur {{ $i->name }}" class="w-24 rounded-md border-stone-300 text-right focus:border-brand-500 focus:ring-brand-500">
+                                </li>
+                            @endforeach
+                        </ul>
+                        <x-input-error :messages="$errors->get('items')" />
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <x-input-label for="refund-reason" value="Alasan *" />
+                                <x-text-input id="refund-reason" name="reason" class="mt-1 block w-full" required maxlength="200" :value="old('reason')" placeholder="mis. salah pesanan, makanan dingin" />
+                                <x-input-error :messages="$errors->get('reason')" class="mt-1" />
+                            </div>
+                            <div>
+                                <x-input-label for="refund-method" value="Dikembalikan lewat" />
+                                <select id="refund-method" name="method" class="mt-1 block w-full rounded-md border-stone-300 focus:border-brand-500 focus:ring-brand-500">
+                                    @foreach($sale->payments->pluck('method')->push('cash')->unique() as $m)
+                                        <option value="{{ $m }}">{{ \App\Models\Setting::PAYMENT_METHODS[$m] ?? $m }}</option>
+                                    @endforeach
+                                </select>
+                                <x-input-error :messages="$errors->get('method')" class="mt-1" />
+                            </div>
+                        </div>
+                        <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="restock" value="1" checked class="mt-0.5 rounded border-stone-300 text-brand-700 focus:ring-brand-600"> <span>Kembalikan bahannya ke stok <span class="text-stone-500">(hilangkan centang bila makanannya sudah terbuang)</span></span></label>
+                        @cannot('pos.void')
+                            <div>
+                                <x-input-label for="refund-pin" value="PIN atasan *" />
+                                <x-text-input id="refund-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" class="mt-1 block w-40 tracking-widest" maxlength="6" required />
+                                <x-input-error :messages="$errors->get('pin')" class="mt-1" />
+                            </div>
+                        @endcannot
+                        <x-primary-button onclick="return confirm('Catat retur ini?')">Catat retur</x-primary-button>
+                    </form>
+                </details>
+            @endif
+        @endif
+
+        @if($sale->status === 'paid' && !$sale->refund_of && $refunds->isEmpty())
             @if(auth()->user()->can('pos.void') || \App\Support\Plan::has('approvals'))
                 <form method="POST" action="{{ route('sales.void', $sale) }}" class="bg-white border border-red-200 rounded-xl p-5 space-y-3">
                     @csrf

@@ -34,7 +34,20 @@ class SaleController extends Controller
     {
         abort_unless(in_array($sale->outlet_id, $request->user()->outletIds(), true) && $sale->status !== 'open', 404);
         abort_unless($sale->user_id === $request->user()->id || $request->user()->can('reports.sales'), 403);
-        return view('sales.show', ['sale' => $sale->load('items.toppings', 'payments', 'user', 'outlet')]);
+        return view('sales.show', ['sale' => $sale->load('items.toppings', 'payments', 'user', 'outlet'), 'refunds' => Sale::where('refund_of', $sale->id)->latest('id')->get(), 'original' => $sale->refund_of ? Sale::find($sale->refund_of) : null]);
+    }
+
+    public function refund(Request $request, Sale $sale, SaleService $sales, ApprovalService $approvals)
+    {
+        abort_unless(in_array($sale->outlet_id, $request->user()->outletIds(), true), 404);
+        $data = $request->validate([
+            'qty' => ['nullable', 'array'], 'qty.*' => ['nullable', 'numeric', 'min:0'],
+            'reason' => ['required', 'string', 'max:200'], 'method' => ['nullable', 'string', 'max:20'],
+        ], ['reason.required' => 'Tulis alasan retur.']);
+        $approver = $approvals->resolve($request->user(), 'pos.void', $sale->outlet_id, $request->input('pin'));
+        $refund = $sales->refund($request->user(), $sale, $data['qty'] ?? [], $data['reason'], $request->boolean('restock'), $data['method'] ?? null);
+        $approvals->log($request->user(), $approver, 'refund', $sale->outlet_id, $refund->number, $data['reason']);
+        return redirect()->route('sales.show', $sale)->with('ok', 'Retur ' . $refund->number . ' dicatat: Rp' . number_format(abs($refund->total), 0, ',', '.') . ' dikembalikan.');
     }
 
     public function void(Request $request, Sale $sale, SaleService $sales, ApprovalService $approvals)

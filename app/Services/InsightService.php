@@ -62,7 +62,7 @@ class InsightService
         $range = [$from->copy()->startOfDay(), $to->copy()->endOfDay()];
         $sales = Sale::whereIn('outlet_id', $outletIds);
         $paid = (clone $sales)->where('status', 'paid')->whereBetween('paid_at', $range)->groupBy('user_id')
-            ->selectRaw('user_id, COUNT(*) as n, SUM(total - tax) as net, SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) as disc_n, SUM(discount) as disc')
+            ->selectRaw('user_id, COALESCE(SUM(CASE WHEN refund_of IS NULL THEN 1 ELSE 0 END), 0) as n, SUM(total - tax) as net, SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) as disc_n, SUM(discount) as disc')
             ->get()->keyBy('user_id');
         $voids = (clone $sales)->where('status', 'void')->whereBetween('voided_at', $range)->groupBy('user_id')
             ->selectRaw('user_id, COUNT(*) as n, SUM(total) as total')->get()->keyBy('user_id');
@@ -98,7 +98,7 @@ class InsightService
     {
         $since = now()->subDays(14);
         $used = DB::table('stock_movements')->where('outlet_id', $outletId)->where('created_at', '>=', $since)
-            ->whereIn('type', ['sale', 'void', 'waste'])->groupBy('product_id')->selectRaw('product_id, -SUM(qty) as used')->pluck('used', 'product_id');
+            ->whereIn('type', ['sale', 'void', 'refund', 'waste'])->groupBy('product_id')->selectRaw('product_id, -SUM(qty) as used')->pluck('used', 'product_id');
         $stock = Stock::where('outlet_id', $outletId)->pluck('qty', 'product_id');
         $lastSupplier = DB::table('purchase_items')->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')

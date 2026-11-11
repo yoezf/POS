@@ -35,12 +35,12 @@ class ReportService
     {
         $t = $this->paid($outletIds, $from, $to)
             // Tax is collected for the regency, so it is not part of the sales; service is the business's own income.
-            ->selectRaw('COUNT(*) as n, COALESCE(SUM(subtotal), 0) as gross, COALESCE(SUM(discount), 0) as discount,
+            ->selectRaw('COALESCE(SUM(CASE WHEN refund_of IS NULL THEN 1 ELSE 0 END), 0) as n, COALESCE(SUM(subtotal), 0) as gross, COALESCE(SUM(discount), 0) as discount,
                 COALESCE(SUM(total - tax), 0) as net, COALESCE(SUM(tax), 0) as tax, COALESCE(SUM(service), 0) as service')
             ->toBase()->first();
 
         $days = $this->paid($outletIds, $from, $to)
-            ->selectRaw('DATE(paid_at) as day, COUNT(*) as n, SUM(discount) as discount, SUM(total - tax) as net')
+            ->selectRaw('DATE(paid_at) as day, COALESCE(SUM(CASE WHEN refund_of IS NULL THEN 1 ELSE 0 END), 0) as n, SUM(discount) as discount, SUM(total - tax) as net')
             ->groupByRaw('DATE(paid_at)')->orderBy('day')->toBase()->get();
 
         $methods = Payment::query()->whereIn('sale_id', $this->paid($outletIds, $from, $to)->select('id'))
@@ -72,7 +72,7 @@ class ReportService
     public function daily(array $outletIds, CarbonInterface $from, CarbonInterface $to): Collection
     {
         $rows = $this->paid($outletIds, $from, $to)
-            ->selectRaw('DATE(paid_at) as day, COUNT(*) as n, SUM(total - tax) as net')
+            ->selectRaw('DATE(paid_at) as day, COALESCE(SUM(CASE WHEN refund_of IS NULL THEN 1 ELSE 0 END), 0) as n, SUM(total - tax) as net')
             ->groupByRaw('DATE(paid_at)')->toBase()->get()->keyBy('day');
         $out = collect();
         for ($d = $from->copy()->startOfDay(); $d->lte($to); $d->addDay()) {
@@ -87,7 +87,7 @@ class ReportService
     {
         $hour = DB::connection()->getDriverName() === 'sqlite' ? "CAST(strftime('%H', paid_at) AS INTEGER)" : 'HOUR(paid_at)';
         return $this->paid($outletIds, $day, $day)
-            ->selectRaw("$hour as h, COUNT(*) as n, SUM(total - tax) as net")
+            ->selectRaw("$hour as h, COALESCE(SUM(CASE WHEN refund_of IS NULL THEN 1 ELSE 0 END), 0) as n, SUM(total - tax) as net")
             ->groupByRaw($hour)->toBase()->get()
             ->mapWithKeys(fn ($r) => [(int) $r->h => (object) ['n' => (int) $r->n, 'net' => (float) $r->net]]);
     }

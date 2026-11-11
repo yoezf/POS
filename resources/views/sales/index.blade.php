@@ -17,7 +17,7 @@
     </form>
 
     @php $paid = $sales->where('status', 'paid'); @endphp
-    <p class="text-sm text-stone-600 mb-3">{{ $paid->count() }} transaksi lunas · {{ $rp($paid->sum('total')) }} · {{ $sales->where('status', 'void')->count() }} dibatalkan</p>
+    <p class="text-sm text-stone-600 mb-3">{{ $paid->whereNull('refund_of')->count() }} transaksi lunas · {{ $rp($paid->sum('total')) }} · {{ $sales->where('status', 'void')->count() }} dibatalkan</p>
 
     <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
@@ -31,7 +31,7 @@
                         <td class="px-4 py-3"><a href="{{ route('sales.show', $s) }}" class="font-medium text-brand-700 hover:underline">{{ $s->number }}</a></td>
                         <td class="px-4 py-3">{{ $s->user->name }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $rp($s->total) }}</td>
-                        <td class="px-4 py-3">{{ $s->status === 'void' ? 'Dibatalkan' : 'Lunas' }}</td>
+                        <td class="px-4 py-3">{{ $s->status === 'void' ? 'Dibatalkan' : ($s->refund_of ? 'Retur' : 'Lunas') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="px-4 py-6 text-center text-stone-500">Belum ada penjualan di tanggal ini.</td></tr>

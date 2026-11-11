@@ -11,7 +11,7 @@ class SaleItem extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['sale_id', 'product_id', 'parent_id', 'name', 'qty', 'price', 'cost', 'total', 'note'];
+    protected $fillable = ['sale_id', 'product_id', 'parent_id', 'refund_item_id', 'name', 'qty', 'price', 'cost', 'total', 'note'];
 
     protected function casts(): array
     {

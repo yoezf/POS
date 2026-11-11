@@ -49,7 +49,7 @@
                     @foreach($approvals as $a)
                         <tr>
                             <td class="px-4 py-2.5 whitespace-nowrap">{{ $a->created_at->format('d/m H:i') }}</td>
-                            <td class="px-4 py-2.5">{{ ['void' => 'Batalkan penjualan', 'discount' => 'Diskon besar'][$a->action] ?? $a->action }}</td>
+                            <td class="px-4 py-2.5">{{ ['void' => 'Batalkan penjualan', 'discount' => 'Diskon besar', 'refund' => 'Retur'][$a->action] ?? $a->action }}</td>
                             <td class="px-4 py-2.5">{{ $a->requester->name ?? '-' }}</td>
                             <td class="px-4 py-2.5">{{ $a->approver->name ?? '-' }}</td>
                             <td class="px-4 py-2.5 text-stone-600">{{ $a->reference }}@if($a->reason) · {{ $a->reason }}@endif</td>

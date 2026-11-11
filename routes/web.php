@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/penjualan', [SaleController::class, 'index'])->name('sales.index');
         Route::get('/penjualan/{sale}', [SaleController::class, 'show'])->name('sales.show');
     });
+    Route::post('/penjualan/{sale}/retur', [SaleController::class, 'refund'])->name('sales.refund')->middleware('can:sales.view');
     Route::post('/penjualan/{sale}/batal', [SaleController::class, 'void'])->name('sales.void')->middleware('can:sales.view');
 
     Route::middleware('can:reports.sales')->group(function () {

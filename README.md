@@ -22,6 +22,8 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 - Cadangan otomatis tiap malam 02.00 (`php artisan pos:backup`) ke `storage/app/backups/<database>`, 14 terakhir disimpan; butuh cron `* * * * * cd /path/app && php artisan schedule:run`. Pemilik bisa mengunduh di menu **Cadangan data**. Pulihkan: `php artisan pos:restore <file>`.
 - Salinan di luar server: isi `BACKUP_DISK=s3` + kredensial R2/B2 di `.env`, lalu `composer require league/flysystem-aws-s3-v3`.
 - Foto menu (opsional, dikecilkan otomatis) disimpan di `storage/app/public/products` (butuh `php artisan storage:link`). Foto TIDAK ikut cadangan database: salin folder itu juga. Tanpa foto, kasir menampilkan ikon.
+- PIN atasan (paket Usaha ke atas): pembatalan, retur, dan diskon di atas batas (Pengaturan, default 10%) butuh PIN orang yang berizin; semua persetujuan tampil di Pengawasan kasir. PIN diatur di menu Pengguna. Demo: PIN pemilik 1234.
+- Promo & voucher (menu Promo), pengeluaran operasional dan laba bersih (menu Pengeluaran, termasuk kas dari laci), retur sebagian (menu Penjualan > detail). Retur disimpan sebagai penjualan bernilai minus yang menunjuk ke aslinya, jadi laporan, kas shift, dan stok otomatis ikut.
 - Nama produk: `POS_PRODUCT_NAME` di `.env`. WhatsApp penjual di halaman paket: `POS_VENDOR_WHATSAPP`.
 
 ## Pengawasan untuk owner (paket Usaha)

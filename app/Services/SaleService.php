@@ -61,7 +61,7 @@ class SaleService
 
         return [
             'drawer_expenses' => $drawer,
-            'sales' => (clone $paid)->count(),
+            'sales' => (clone $paid)->whereNull('refund_of')->count(),
             'total' => (float) (clone $paid)->sum('total'),
             'discount' => (float) (clone $paid)->sum('discount'),
             'voids' => Sale::where('shift_id', $shift->id)->where('status', 'void')->count(),
@@ -184,6 +184,9 @@ class SaleService
         if ($reason === '') {
             throw ValidationException::withMessages(['reason' => 'Tulis alasan pembatalan.']);
         }
+        if ($sale->refund_of || Sale::where('refund_of', $sale->id)->exists()) {
+            throw ValidationException::withMessages(['reason' => 'Penjualan ini punya retur, jadi tidak bisa dibatalkan seluruhnya.']);
+        }
         return DB::transaction(function () use ($sale, $user, $reason) {
             $sale = Sale::whereKey($sale->id)->lockForUpdate()->first();
             if ($sale->status !== 'paid') {
@@ -194,6 +197,94 @@ class SaleService
             }
             $sale->update(['status' => 'void', 'voided_at' => now(), 'voided_by' => $user->id, 'void_reason' => mb_substr($reason, 0, 255)]);
             return $sale;
+        });
+    }
+
+    /**
+     * Refund some items of a paid sale. Stored as a new sale with negative amounts (see the migration),
+     * sized as the share of the original's total, so discount, service and tax come back in proportion;
+     * the last refund takes exactly what is left. $qtys = [sale_item_id => qty] of menu lines.
+     * $restock puts the ingredients back; otherwise the goods are written off (cost stays).
+     */
+    public function refund(User $user, Sale $original, array $qtys, string $reason, bool $restock, ?string $method = null): Sale
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw ValidationException::withMessages(['reason' => 'Tulis alasan retur.']);
+        }
+        $this->assertOutlet($user, $original->outlet_id);
+
+        return DB::transaction(function () use ($user, $original, $qtys, $reason, $restock, $method) {
+            $original = Sale::whereKey($original->id)->lockForUpdate()->firstOrFail();
+            if ($original->status !== 'paid' || $original->refund_of) {
+                throw ValidationException::withMessages(['items' => 'Hanya penjualan lunas yang bisa diretur.']);
+            }
+            $earlier = Sale::where('refund_of', $original->id)->get();
+            $items = $original->items()->with('toppings')->whereNull('parent_id')->get()->keyBy('id');
+            $already = SaleItem::whereIn('sale_id', $earlier->pluck('id'))->whereNotNull('refund_item_id')->whereNull('parent_id')
+                ->selectRaw('refund_item_id, -SUM(qty) as q')->groupBy('refund_item_id')->pluck('q', 'refund_item_id');
+
+            $gross = 0.0;
+            $picked = [];
+            foreach ($qtys as $id => $qty) {
+                $qty = round((float) $qty, 3);
+                if ($qty <= 0) {
+                    continue;
+                }
+                $item = $items[(int) $id] ?? throw ValidationException::withMessages(['items' => 'Item itu bukan bagian dari penjualan ini.']);
+                if ($qty > $item->qty - (float) ($already[$item->id] ?? 0) + 0.0005) {
+                    throw ValidationException::withMessages(['items' => "Jumlah retur {$item->name} melebihi yang masih bisa diretur."]);
+                }
+                $gross += ($item->total + $item->toppings->sum('total')) / $item->qty * $qty;
+                $picked[] = [$item, $qty];
+            }
+            if (!$picked) {
+                throw ValidationException::withMessages(['items' => 'Pilih item yang diretur.']);
+            }
+
+            // What is left of the original after earlier refunds, and this refund's share of it.
+            $left = fn (string $f) => (float) $original->{$f} + (float) $earlier->sum($f); // refunds are negative
+            $ratio = min(1.0, $gross / max(0.01, $left('subtotal')));
+            $part = fn (string $f) => -round($left($f) * $ratio, 2);
+
+            $methods = $original->payments()->pluck('method')->push('cash')->unique()->all();
+            $method = $method ?: ($original->payments()->orderByDesc('amount')->value('method') ?? 'cash');
+            if (!in_array($method, $methods, true)) {
+                throw ValidationException::withMessages(['method' => 'Pilih pengembalian lewat tunai atau cara bayar asli.']);
+            }
+            $shift = $this->openShiftOf($original->outlet_id);
+            if ($method === 'cash' && !$shift) {
+                throw ValidationException::withMessages(['method' => 'Retur tunai perlu shift yang sedang buka di outlet ini (uangnya keluar dari laci).']);
+            }
+
+            $total = $part('total');
+            $refund = new Sale([
+                'refund_of' => $original->id, 'outlet_id' => $original->outlet_id, 'user_id' => $user->id, 'shift_id' => $shift?->id, 'status' => 'paid',
+                'subtotal' => $part('subtotal'), 'discount' => $part('discount'), 'service' => $part('service'), 'tax' => $part('tax'), 'total' => $total,
+                'service_rate' => $original->service_rate, 'tax_name' => $original->tax_name, 'tax_rate' => $original->tax_rate, 'tax_included' => $original->tax_included,
+                'discount_label' => $original->discount > 0 ? $original->discount_label : null,
+                'paid' => $total, 'change' => 0, 'note' => mb_substr('Retur ' . $original->number . ': ' . $reason, 0, 255), 'paid_at' => now(),
+            ]);
+            $this->saveWithNumber($refund, 'RTR');
+            Payment::create(['sale_id' => $refund->id, 'method' => $method, 'amount' => $total]);
+
+            foreach ($picked as [$item, $qty]) {
+                $share = $qty / $item->qty;
+                $line = SaleItem::create([
+                    'sale_id' => $refund->id, 'product_id' => $item->product_id, 'refund_item_id' => $item->id, 'name' => $item->name,
+                    'qty' => -$qty, 'price' => $item->price, 'cost' => $restock ? $item->cost : 0, 'total' => -round($qty * $item->price, 2), 'note' => $item->note,
+                ]);
+                $restock && $this->stock->consume($original->outlet_id, $item->product, -$qty, $refund->number, 'refund');
+                foreach ($item->toppings as $t) {
+                    $tq = round($t->qty * $share, 3);
+                    SaleItem::create([
+                        'sale_id' => $refund->id, 'product_id' => $t->product_id, 'parent_id' => $line->id, 'name' => $t->name,
+                        'qty' => -$tq, 'price' => $t->price, 'cost' => $restock ? $t->cost : 0, 'total' => -round($t->total * $share, 2),
+                    ]);
+                    $restock && $this->stock->consume($original->outlet_id, $t->product, -$tq, $refund->number, 'refund');
+                }
+            }
+            return $refund->fresh(['items', 'payments']);
         });
     }
 
@@ -363,12 +454,12 @@ class SaleService
     }
 
     /** Numbers like INV-261110-00042: date for people, id for uniqueness. */
-    private function saveWithNumber(Sale $sale): void
+    private function saveWithNumber(Sale $sale, string $prefix = 'INV'): void
     {
         if (!$sale->exists) {
             $sale->number = 'TMP-' . uniqid('', true);
             $sale->save();
-            $sale->number = 'INV-' . now()->format('ymd') . '-' . str_pad((string) $sale->id, 5, '0', STR_PAD_LEFT);
+            $sale->number = $prefix . '-' . now()->format('ymd') . '-' . str_pad((string) $sale->id, 5, '0', STR_PAD_LEFT);
         }
         $sale->save();
     }

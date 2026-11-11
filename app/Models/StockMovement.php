@@ -11,7 +11,7 @@ class StockMovement extends Model
     public const UPDATED_AT = null;
 
     public const TYPES = [
-        'opening' => 'Stok awal', 'adjust' => 'Penyesuaian', 'sale' => 'Penjualan', 'void' => 'Batal jual',
+        'opening' => 'Stok awal', 'adjust' => 'Penyesuaian', 'sale' => 'Penjualan', 'void' => 'Batal jual', 'refund' => 'Retur',
         'purchase' => 'Pembelian', 'transfer_in' => 'Transfer masuk', 'transfer_out' => 'Transfer keluar',
         'count' => 'Hitung stok', 'waste' => 'Barang keluar',
         'purchase_void' => 'Batal beli', 'transfer_cancel' => 'Transfer dibatalkan',
