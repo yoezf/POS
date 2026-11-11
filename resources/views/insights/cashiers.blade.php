@@ -39,4 +39,24 @@
             </tbody>
         </table>
     </div>
+
+    @if($approvals->isNotEmpty())
+        <h2 class="font-semibold mt-6 mb-2">Persetujuan atasan</h2>
+        <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-stone-50 text-left text-stone-600"><tr><th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Aksi</th><th class="px-4 py-3">Diminta oleh</th><th class="px-4 py-3">Disetujui oleh</th><th class="px-4 py-3">Keterangan</th></tr></thead>
+                <tbody class="divide-y divide-stone-100">
+                    @foreach($approvals as $a)
+                        <tr>
+                            <td class="px-4 py-2.5 whitespace-nowrap">{{ $a->created_at->format('d/m H:i') }}</td>
+                            <td class="px-4 py-2.5">{{ ['void' => 'Batalkan penjualan', 'discount' => 'Diskon besar'][$a->action] ?? $a->action }}</td>
+                            <td class="px-4 py-2.5">{{ $a->requester->name ?? '-' }}</td>
+                            <td class="px-4 py-2.5">{{ $a->approver->name ?? '-' }}</td>
+                            <td class="px-4 py-2.5 text-stone-600">{{ $a->reference }}@if($a->reason) · {{ $a->reason }}@endif</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </x-app-layout>

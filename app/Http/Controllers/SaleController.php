@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Outlet;
 use App\Models\Sale;
+use App\Services\ApprovalService;
 use App\Services\SaleService;
 use Illuminate\Http\Request;
 
@@ -36,11 +37,13 @@ class SaleController extends Controller
         return view('sales.show', ['sale' => $sale->load('items.toppings', 'payments', 'user', 'outlet')]);
     }
 
-    public function void(Request $request, Sale $sale, SaleService $sales)
+    public function void(Request $request, Sale $sale, SaleService $sales, ApprovalService $approvals)
     {
         abort_unless(in_array($sale->outlet_id, $request->user()->outletIds(), true), 404);
         $data = $request->validate(['reason' => ['required', 'string', 'max:255']], ['reason.required' => 'Tulis alasan pembatalan.']);
+        $approver = $approvals->resolve($request->user(), 'pos.void', $sale->outlet_id, $request->input('pin'));
         $sales->void($sale, $request->user(), $data['reason']);
+        $approvals->log($request->user(), $approver, 'void', $sale->outlet_id, $sale->number, $data['reason']);
         return redirect()->route('sales.show', $sale)->with('ok', "Penjualan {$sale->number} dibatalkan. Stok bahannya sudah dikembalikan.");
     }
 }

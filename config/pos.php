@@ -66,6 +66,7 @@ return [
         'reports' => ['usaha', 'Menu terlaris, laba rugi, laporan lebih dari 30 hari'],
         'tax' => ['usaha', 'Pajak PB1 & service charge'],
         'alerts' => ['usaha', 'Peringatan margin, pengawasan kasir, ringkasan harian WhatsApp'],
+        'approvals' => ['usaha', 'PIN atasan untuk pembatalan & diskon besar'],
         'transfer' => ['pro', 'Transfer stok antar-outlet'],
         'roles' => ['pro', 'Atur peran & izin sendiri'],
     ],

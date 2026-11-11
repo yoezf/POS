@@ -34,7 +34,7 @@
         </section>
 
         @if($sale->status === 'paid')
-            @can('pos.void')
+            @if(auth()->user()->can('pos.void') || \App\Support\Plan::has('approvals'))
                 <form method="POST" action="{{ route('sales.void', $sale) }}" class="bg-white border border-red-200 rounded-xl p-5 space-y-3">
                     @csrf
                     <h2 class="font-semibold text-red-800">Batalkan penjualan</h2>
@@ -43,9 +43,17 @@
                         <x-input-label for="reason" value="Alasan *" />
                         <x-text-input id="reason" name="reason" class="mt-1 block w-full" required maxlength="255" placeholder="mis. pelanggan batal, salah input" />
                     </div>
+                    @cannot('pos.void')
+                        <div>
+                            <x-input-label for="pin" value="PIN atasan *" />
+                            <x-text-input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" class="mt-1 block w-40 tracking-widest" maxlength="6" required />
+                            <x-input-error :messages="$errors->get('pin')" class="mt-1" />
+                            <p class="text-xs text-stone-500 mt-1">Pembatalan harus disetujui atasan yang punya izin.</p>
+                        </div>
+                    @endcannot
                     <x-danger-button onclick="return confirm('Batalkan penjualan ini?')"><x-heroicon-o-x-circle class="h-4 w-4" aria-hidden="true" /><span class="ms-2">Batalkan penjualan</span></x-danger-button>
                 </form>
-            @endcan
+            @endif
         @endif
     </div>
 </x-app-layout>

@@ -47,6 +47,12 @@
             <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" :required="!$user->exists" minlength="8" />
             <p class="text-xs text-stone-500 mt-1">Minimal 8 karakter.</p>
         </div>
+        <div>
+            <x-input-label for="pin" value="PIN atasan (opsional)" />
+            <x-text-input id="pin" name="pin" type="password" inputmode="numeric" class="mt-1 block w-40 tracking-widest" autocomplete="off" maxlength="6" />
+            <x-input-error :messages="$errors->get('pin')" class="mt-1" />
+            <p class="text-xs text-stone-500 mt-1">4 sampai 6 angka. Dipakai atasan untuk menyetujui pembatalan di layar kasir. {{ $user->pin_hash ? 'PIN sudah diatur; isi untuk menggantinya.' : 'Belum diatur.' }}</p>
+        </div>
         <label class="flex items-center gap-2 text-sm">
             <input type="hidden" name="is_active" value="0">
             <input type="checkbox" name="is_active" value="1" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600" @checked(old('is_active', $user->is_active))>

@@ -52,6 +52,8 @@ class InsightController extends Controller
         return view('insights.cashiers', [
             'outlets' => $outlets, 'outlet' => $pick === 'semua' ? 'semua' : (int) $pick, 'from' => $from, 'to' => $to,
             'rows' => $this->insights->cashiers($ids, $from, $to),
+            'approvals' => \App\Models\Approval::with('requester', 'approver')->whereIn('outlet_id', $ids)
+                ->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])->latest()->limit(100)->get(),
         ]);
     }
 

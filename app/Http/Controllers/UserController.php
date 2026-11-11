@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Outlet;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -33,7 +34,9 @@ class UserController extends Controller
         if ($data['is_active'] && ($limit = \App\Support\Plan::overLimit('users'))) {
             return back()->withErrors(['username' => $limit])->withInput();
         }
+        $pin = $this->pin($data, null);
         $user = User::create($data);
+        $pin && $user->forceFill(['pin_hash' => $pin])->save();
         $user->syncRoles([$data['role']]);
         return redirect()->route('users.index')->with('ok', "Pengguna {$user->username} dibuat.");
     }
@@ -60,10 +63,12 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'Harus ada minimal satu Pemilik yang aktif.'])->withInput();
         }
 
+        $pin = $this->pin($data, $user);
         if (blank($data['password'])) {
             unset($data['password']);
         }
         $user->update($data);
+        $pin && $user->forceFill(['pin_hash' => $pin])->save();
         $user->syncRoles([$data['role']]);
         return redirect()->route('users.index')->with('ok', "Pengguna {$user->username} disimpan.");
     }
@@ -80,11 +85,28 @@ class UserController extends Controller
             'role' => ['required', Rule::in($roles)],
             'outlet_id' => ['nullable', 'integer', Rule::exists('outlets', 'id')],
             'password' => [$user ? 'nullable' : 'required', Password::min(8)],
+            'pin' => ['nullable', 'digits_between:4,6'],
         ], [
+            'pin.digits_between' => 'PIN harus 4 sampai 6 angka.',
             'username.regex' => 'Nama pengguna hanya huruf kecil, angka, titik, garis bawah, atau tanda minus.',
         ]);
         $data['is_active'] = $request->boolean('is_active');
         return $data;
+    }
+
+    /** The new PIN as a hash (and out of $data), or null when none was typed. Two people may not share a PIN. */
+    private function pin(array &$data, ?User $user): ?string
+    {
+        $pin = $data['pin'] ?? null;
+        unset($data['pin']);
+        if (blank($pin)) {
+            return null;
+        }
+        $taken = User::whereNotNull('pin_hash')->when($user, fn ($q) => $q->where('id', '!=', $user->id))->get()->contains(fn ($u) => Hash::check($pin, $u->pin_hash));
+        if ($taken) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['pin' => 'PIN itu sudah dipakai orang lain. Pilih angka lain.']);
+        }
+        return Hash::make($pin);
     }
 
     /** Roles this signed-in user may hand out (only an owner gives the owner role) and the outlets. */

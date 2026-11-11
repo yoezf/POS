@@ -75,7 +75,8 @@ class PosHttpTest extends TestCase
         $this->pay()->assertOk();
         $sale = Sale::firstOrFail();
 
-        $this->post("/penjualan/{$sale->id}/batal", ['reason' => 'tes'])->assertForbidden();
+        $this->post("/penjualan/{$sale->id}/batal", ['reason' => 'tes'])->assertSessionHasErrors('pin'); // needs a supervisor's PIN
+        $this->assertSame('paid', $sale->fresh()->status);
 
         $admin = User::factory()->create();
         $admin->assignRole('Admin');
