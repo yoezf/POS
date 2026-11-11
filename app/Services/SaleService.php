@@ -44,6 +44,12 @@ class SaleService
             ?? Shift::create(['outlet_id' => $outletId, 'user_id' => $user->id, 'opening_cash' => $openingCash, 'opened_at' => now()]));
     }
 
+    /** The shift that is open at an outlet right now (whoever opened it). */
+    public function openShiftOf(int $outletId): ?Shift
+    {
+        return Shift::where('outlet_id', $outletId)->whereNull('closed_at')->latest('opened_at')->first();
+    }
+
     /** What the shift took per method, and the cash that should be in the drawer. */
     public function shiftSummary(Shift $shift): array
     {
@@ -51,13 +57,16 @@ class SaleService
         $byMethod = Payment::whereIn('sale_id', (clone $paid)->select('id'))
             ->selectRaw('method, SUM(amount) as total')->groupBy('method')->pluck('total', 'method')->map(fn ($v) => (float) $v);
 
+        $drawer = (float) \App\Models\Expense::where('shift_id', $shift->id)->where('from_drawer', true)->sum('amount');
+
         return [
+            'drawer_expenses' => $drawer,
             'sales' => (clone $paid)->count(),
             'total' => (float) (clone $paid)->sum('total'),
             'discount' => (float) (clone $paid)->sum('discount'),
             'voids' => Sale::where('shift_id', $shift->id)->where('status', 'void')->count(),
             'by_method' => $byMethod->all(),
-            'expected_cash' => round($shift->opening_cash + ($byMethod['cash'] ?? 0), 2),
+            'expected_cash' => round($shift->opening_cash + ($byMethod['cash'] ?? 0) - $drawer, 2),
         ];
     }
 

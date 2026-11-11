@@ -44,7 +44,9 @@ class ReportController extends Controller
         if ($request->input('unduh') === 'csv') {
             return $this->csv('laba-rugi', $f, ['Pos', 'Nilai'], [
                 ['Penjualan bersih', $this->num($p['net'])], ['HPP terjual', $this->num(-$p['hpp'])], ['Laba kotor', $this->num($p['gross'])],
-                ['Barang keluar', $this->num(-$p['waste'])], ['Selisih hitung stok', $this->num($p['countDiff'])], ['Laba', $this->num($p['profit'])],
+                ['Barang keluar', $this->num(-$p['waste'])], ['Selisih hitung stok', $this->num($p['countDiff'])], ['Laba sebelum biaya operasional', $this->num($p['profit'])],
+                ...$p['expenseRows']->map(fn ($e) => ['Biaya: ' . $this->text($e->name), $this->num(-$e->total)])->all(),
+                ['Laba bersih', $this->num($p['netProfit'])],
             ]);
         }
         return view('reports.profit', $f + ['p' => $p]);

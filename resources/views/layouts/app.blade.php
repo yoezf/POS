@@ -28,6 +28,7 @@
             ['Laporan penjualan', 'reports.sales', 'reports.sales', 'reports.sales', 'chart-bar'],
             ['Menu terlaris', 'reports.items', 'reports.items', 'reports.sales', 'trophy', 'reports'],
             ['Laba rugi', 'reports.profit', 'reports.profit', 'reports.finance', 'banknotes', 'reports'],
+            ['Pengeluaran', 'expenses.index', 'expenses.*', 'expenses.manage', 'receipt-refund', 'expenses'],
             ['Ringkasan harian', 'insights.summary', 'insights.summary', 'reports.sales', 'chat-bubble-left-right', 'alerts'],
             ['Pengawasan kasir', 'insights.cashiers', 'insights.cashiers', 'reports.finance', 'eye', 'alerts'],
         ]],

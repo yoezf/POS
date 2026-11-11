@@ -13,6 +13,9 @@
                     <div class="bg-stone-50 rounded-lg p-3"><dt class="text-stone-600">Modal awal</dt><dd class="text-lg font-semibold">{{ $rp($shift->opening_cash) }}</dd></div>
                     <div class="bg-stone-50 rounded-lg p-3"><dt class="text-stone-600">Dibatalkan</dt><dd class="text-lg font-semibold">{{ $summary['voids'] }}</dd></div>
                 </dl>
+                @if($summary['drawer_expenses'] > 0)
+                    <p class="text-sm bg-kunyit-50 text-kunyit-900 rounded-lg px-3 py-2">Pengeluaran dari laci {{ $rp($summary['drawer_expenses']) }} sudah dikurangkan dari uang tunai yang seharusnya ada.</p>
+                @endif
                 <div>
                     <p class="text-sm font-medium mb-1">Per cara bayar</p>
                     <ul class="text-sm divide-y divide-stone-100 border border-stone-100 rounded-lg">

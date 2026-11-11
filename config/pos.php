@@ -26,6 +26,7 @@ return [
         'Laporan' => [
             'reports.sales' => 'Laporan penjualan',
             'reports.finance' => 'Laba rugi dan laporan shift',
+            'expenses.manage' => 'Catat pengeluaran operasional',
         ],
         'Pengaturan' => [
             'outlets.manage' => 'Kelola outlet',
@@ -39,7 +40,7 @@ return [
     'roles' => [
         'Pemilik' => '*',
         'Admin' => ['pos.sell', 'pos.discount', 'pos.void', 'promos.manage', 'shift.manage', 'kitchen.view', 'products.manage', 'stock.count',
-            'stock.transfer', 'purchases.manage', 'reports.sales', 'reports.finance', 'outlets.manage', 'users.manage', 'settings.manage'],
+            'stock.transfer', 'purchases.manage', 'reports.sales', 'reports.finance', 'expenses.manage', 'outlets.manage', 'users.manage', 'settings.manage'],
         'Kasir' => ['pos.sell', 'shift.manage', 'kitchen.view'],
         'Dapur' => ['kitchen.view'],
         'Gudang' => ['stock.count', 'stock.transfer', 'purchases.manage'],
@@ -68,6 +69,7 @@ return [
         'tax' => ['usaha', 'Pajak PB1 & service charge'],
         'alerts' => ['usaha', 'Peringatan margin, pengawasan kasir, ringkasan harian WhatsApp'],
         'promos' => ['usaha', 'Promo & voucher'],
+        'expenses' => ['usaha', 'Pengeluaran operasional & laba bersih'],
         'approvals' => ['usaha', 'PIN atasan untuk pembatalan & diskon besar'],
         'transfer' => ['pro', 'Transfer stok antar-outlet'],
         'roles' => ['pro', 'Atur peran & izin sendiri'],

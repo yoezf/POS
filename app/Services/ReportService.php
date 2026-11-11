@@ -132,9 +132,15 @@ class ReportService
         $countDiff = (float) StockCount::query()->whereIn('outlet_id', $outletIds)->whereBetween('created_at', $this->range($from, $to))->sum('value_difference');
         $gross = $net - $hpp;
         $profit = $gross - $waste + $countDiff;
+        $expenseRows = \App\Models\Expense::query()->join('expense_categories as c', 'c.id', '=', 'expenses.category_id')->whereIn('expenses.outlet_id', $outletIds)
+            ->whereBetween('expenses.spent_on', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])->whereNull('expenses.deleted_at')
+            ->groupBy('c.name')->orderByDesc('total')->selectRaw('c.name, SUM(expenses.amount) as total')->get()->map(fn ($r) => (object) ['name' => $r->name, 'total' => (float) $r->total]);
+        $expenses = (float) $expenseRows->sum('total');
 
         return [
             'net' => $net, 'tax' => (float) $sums->tax, 'hpp' => $hpp, 'gross' => $gross, 'waste' => $waste, 'countDiff' => $countDiff, 'profit' => $profit,
+            'expenses' => $expenses, 'expenseRows' => $expenseRows, 'netProfit' => $profit - $expenses,
+            'netMargin' => $net > 0 ? ($profit - $expenses) / $net * 100 : 0.0,
             'grossMargin' => $net > 0 ? $gross / $net * 100 : 0.0,
             'margin' => $net > 0 ? $profit / $net * 100 : 0.0,
         ];

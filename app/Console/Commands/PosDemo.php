@@ -205,6 +205,11 @@ class PosDemo extends Command
         \App\Models\Promo::create(['name' => 'Happy Hour 20%', 'type' => 'percent', 'value' => 20, 'max_discount' => 20000, 'time_from' => '14:00', 'time_to' => '17:00']);
         \App\Models\Promo::create(['name' => 'Voucher Rp5.000', 'type' => 'amount', 'value' => 5000, 'min_spend' => 30000, 'code' => 'HEMAT5']);
         \App\Models\Promo::create(['name' => 'Member 10%', 'type' => 'percent', 'value' => 10]);
+        // Running costs of this month so the demo's laba rugi shows a net profit.
+        foreach ([['Sewa', 3500000, 1, 'Sewa ruko bulan ini'], ['Gaji', 4200000, 1, 'Gaji 3 karyawan'], ['Listrik dan air', 850000, 3, 'Token listrik dan PDAM'], ['Gas dan BBM', 320000, 5, '2 tabung gas']] as [$cat, $amount, $day, $note]) {
+            \App\Models\Expense::create(['outlet_id' => $pusat->id, 'category_id' => \App\Models\ExpenseCategory::where('name', $cat)->value('id'), 'user_id' => $this->owner->id,
+                'spent_on' => min(today(), today()->startOfMonth()->addDays($day - 1))->toDateString(), 'amount' => $amount, 'note' => $note]);
+        }
         return [$pusat, $kios, [
             'sari' => $make('sari', 'Sari', 'Kasir', $pusat),
             'budi' => $make('budi', 'Budi', 'Kasir', $kios),

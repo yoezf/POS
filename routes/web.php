@@ -3,6 +3,7 @@
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\DeviceTestController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InsightController;
@@ -56,6 +57,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/cadangan', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/cadangan', [BackupController::class, 'store'])->name('backups.store');
         Route::get('/cadangan/{name}', [BackupController::class, 'download'])->name('backups.download');
+    });
+
+    Route::middleware(['can:expenses.manage', 'plan:expenses'])->group(function () {
+        Route::get('/pengeluaran', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/pengeluaran', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/pengeluaran/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        Route::post('/pengeluaran/kategori', [ExpenseController::class, 'storeCategory'])->name('expenses.categories.store');
     });
 
     Route::middleware(['can:promos.manage', 'plan:promos'])->group(function () {
