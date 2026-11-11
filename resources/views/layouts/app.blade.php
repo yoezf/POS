@@ -75,7 +75,7 @@
 @endphp
 <div x-data="{ open: false }" x-effect="document.body.classList.toggle('overflow-hidden', open)" @keydown.escape.window="open = false" class="min-h-screen lg:h-screen lg:p-4">
   {{-- On large screens the app is a floating frame with its own scrolling; on phones and tablets it fills the page. --}}
-  <div class="min-h-screen md:flex bg-canvas lg:min-h-0 lg:h-full lg:rounded-[28px] lg:overflow-hidden lg:shadow-frame">
+  <div class="min-h-screen md:flex bg-canvas relative lg:min-h-0 lg:h-full lg:rounded-[28px] lg:overflow-hidden lg:shadow-frame">
     {{-- Sidebar: drawer on phones, a column on wider screens --}}
     <aside id="menu-utama" :class="open ? 'translate-x-0' : '-translate-x-full'"
            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-brand-700 text-white/85 flex flex-col transform transition-transform duration-200 ease-out motion-reduce:transition-none
@@ -177,7 +177,7 @@
             </div>
         </header>
 
-        <main class="p-4 pt-2 sm:p-6 sm:pt-2 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+        <main class="relative p-4 pt-2 sm:p-6 sm:pt-2 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
             <div class="max-w-7xl">
             @can('settings.manage')
                 @php
