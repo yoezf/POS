@@ -40,7 +40,9 @@
             <li>
                 <a href="{{ route('products.edit', $p) }}" @class(['block bg-white border border-stone-100 rounded-2xl shadow-card p-3 active:bg-stone-50', 'opacity-60' => !$p->is_active])>
                     <span class="flex items-start justify-between gap-3">
-                        <span class="min-w-0">
+                        <span class="flex min-w-0 items-center gap-3">
+                          <x-product-thumb :product="$p" class="h-12 w-12" icon="h-6 w-6" />
+                          <span class="min-w-0">
                             <span class="block font-semibold truncate">{{ $p->name }}</span>
                             <span class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                                 <span class="rounded-full px-2 py-0.5 font-semibold {{ $typeBadge[$p->type] }}">{{ \App\Models\Product::TYPES[$p->type] }}</span>
@@ -48,6 +50,7 @@
                                 @if($p->recipeItems->isNotEmpty())<span class="text-stone-500">· resep</span>@endif
                                 @unless($p->is_active)<span class="text-stone-500">· nonaktif</span>@endunless
                             </span>
+                          </span>
                         </span>
                         <span class="text-right shrink-0">
                             <span class="block font-bold tabular-nums">{{ $p->type === 'bahan' ? $rp($p->unitCost()) : $rp($p->price) }}</span>
@@ -69,8 +72,8 @@
             <tbody class="divide-y divide-stone-100">
                 @forelse($products as $p)
                     <tr @class(['text-stone-400' => !$p->is_active])>
-                        <td class="px-4 py-3 font-medium">{{ $p->name }} @unless($p->is_active)<span class="text-xs">(nonaktif)</span>@endunless
-                            @if($p->recipeItems->isNotEmpty())<span class="ml-1 text-xs text-stone-500">· resep</span>@endif</td>
+                        <td class="px-4 py-2.5 font-medium"><div class="flex items-center gap-3"><x-product-thumb :product="$p" class="h-9 w-9" /><span>{{ $p->name }} @unless($p->is_active)<span class="text-xs">(nonaktif)</span>@endunless
+                            @if($p->recipeItems->isNotEmpty())<span class="ml-1 text-xs text-stone-500">· resep</span>@endif</span></div></td>
                         <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $typeBadge[$p->type] }}">{{ \App\Models\Product::TYPES[$p->type] }}</span></td>
                         <td class="px-4 py-3 text-stone-600">{{ $p->category->name ?? '-' }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $p->type === 'bahan' ? '-' : $rp($p->price) }}</td>

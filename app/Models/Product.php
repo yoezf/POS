@@ -14,7 +14,7 @@ class Product extends Model
     /** Deepest recipe nesting followed (a sauce inside a menu inside...); also stops a loop. */
     public const MAX_DEPTH = 5;
 
-    protected $fillable = ['name', 'sku', 'type', 'category_id', 'unit_id', 'price', 'cost', 'track_stock', 'to_kitchen', 'min_stock', 'is_active'];
+    protected $fillable = ['name', 'sku', 'image', 'type', 'category_id', 'unit_id', 'price', 'cost', 'track_stock', 'to_kitchen', 'min_stock', 'is_active'];
 
     // Same defaults as the table, so a product just created already knows it is tracked and active.
     protected $attributes = ['type' => 'menu', 'price' => 0, 'cost' => 0, 'track_stock' => true, 'to_kitchen' => true, 'min_stock' => 0, 'is_active' => true];
@@ -22,6 +22,12 @@ class Product extends Model
     protected function casts(): array
     {
         return ['price' => 'float', 'cost' => 'float', 'min_stock' => 'float', 'track_stock' => 'boolean', 'to_kitchen' => 'boolean', 'is_active' => 'boolean'];
+    }
+
+    /** Relative, so it works on whatever address the app is opened from (laptop, phone on WiFi, the real domain). */
+    public function imageUrl(): ?string
+    {
+        return $this->image ? '/storage/' . $this->image : null;
     }
 
     public function category(): BelongsTo

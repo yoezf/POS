@@ -37,6 +37,7 @@ export default function pos(boot) {
         error: '',
         queue: [],
         online: navigator.onLine,
+        showPhotos: true,      // tiles with a photo (or icon) on top; off = compact tiles
 
         init() {
             // The cart survives a reload, a locked phone or a dropped connection.
@@ -47,6 +48,8 @@ export default function pos(boot) {
             }
             this.$watch(() => JSON.stringify([this.cart, this.discount, this.bill, this.takeaway]),
                 () => this.write(cartKey, { cart: this.cart, discount: this.discount, bill: this.bill, takeaway: this.takeaway }));
+            this.showPhotos = this.read('pos_photos', true) !== false;
+            this.$watch('showPhotos', v => this.write('pos_photos', v));
             this.queue = this.read(queueKey, []);
             try { localStorage.setItem(catalogKey, JSON.stringify(this.catalog)); } catch (e) {}
             window.addEventListener('online', () => { this.online = true; this.flush(); });
@@ -92,8 +95,9 @@ export default function pos(boot) {
             const tones = {
                 border: ['border-l-brand-500', 'border-l-kunyit-500', 'border-l-telang-500', 'border-l-ungu-500'],
                 dot: ['bg-brand-500', 'bg-kunyit-500', 'bg-telang-500', 'bg-ungu-500'],
+                soft: ['bg-brand-50 text-brand-400', 'bg-kunyit-50 text-kunyit-400', 'bg-telang-50 text-telang-400', 'bg-ungu-50 text-ungu-400'],
             };
-            return i < 0 ? (part === 'border' ? 'border-l-stone-300' : 'bg-stone-300') : tones[part][i % 4];
+            return i < 0 ? ({ border: 'border-l-stone-300', dot: 'bg-stone-300', soft: 'bg-stone-100 text-stone-400' })[part] : tones[part][i % 4];
         },
         get subtotal() { return this.cart.reduce((s, l) => s + this.lineTotal(l), 0); },
         get base() { return Math.max(0, this.subtotal - (Number(this.discount) || 0)); },

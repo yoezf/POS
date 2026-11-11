@@ -168,6 +168,7 @@ class PosDemo extends Command
         } finally {
             DB::statement('SET FOREIGN_KEY_CHECKS=1');
         }
+        Artisan::call('migrate', ['--force' => true]); // the snapshot may predate a newer migration
         Cache::flush();
         $this->info(sprintf('Demo kembali ke awal dalam %.1f detik.', microtime(true) - $started));
         $built = Setting::get('demo_built_on');

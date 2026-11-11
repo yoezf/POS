@@ -67,7 +67,12 @@ class ProductController extends Controller
             'recipe.*.ingredient_id' => ['required', 'integer', Rule::exists('products', 'id')->where('type', 'bahan')],
             'recipe.*.qty' => ['required', 'numeric', 'gt:0'],
             'recipe.*.unit_id' => ['required', 'integer', Rule::exists('units', 'id')],
+            'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
         ], [
+            'photo.image' => 'File harus berupa gambar JPG, PNG, atau WebP.',
+            'photo.mimes' => 'File harus berupa gambar JPG, PNG, atau WebP.',
+            'photo.max' => 'Foto maksimal 6 MB.',
+            'photo.uploaded' => 'Foto gagal diunggah, mungkin terlalu besar. Coba foto yang lebih kecil.',
             'recipe.*.ingredient_id.exists' => 'Bahan resep harus produk berjenis Bahan.',
             'recipe.*.qty.gt' => 'Jumlah bahan resep harus lebih dari 0.',
         ]);
@@ -89,6 +94,15 @@ class ProductController extends Controller
             'is_active' => $request->boolean('is_active'),
             'to_kitchen' => $data['type'] === 'menu' && $request->boolean('to_kitchen'),
         ])->save();
+
+        if ($request->hasFile('photo')) {
+            $old = $product->image;
+            $product->forceFill(['image' => \App\Support\ProductPhoto::store($request->file('photo'))])->save();
+            \App\Support\ProductPhoto::delete($old);
+        } elseif ($request->boolean('remove_photo') && $product->image) {
+            \App\Support\ProductPhoto::delete($product->image);
+            $product->forceFill(['image' => null])->save();
+        }
 
         $this->saveRecipe($product, $data['recipe'] ?? []);
         $product->toppings()->sync($data['type'] === 'menu' ? ($data['toppings'] ?? []) : []);

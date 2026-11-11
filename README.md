@@ -21,6 +21,7 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 - Lisensi habis: masa tenggang 7 hari, lalu Gratis. Kasir tetap jalan, data tidak dihapus; outlet/pengguna di atas batas paket (yang terbaru) dijeda.
 - Cadangan otomatis tiap malam 02.00 (`php artisan pos:backup`) ke `storage/app/backups/<database>`, 14 terakhir disimpan; butuh cron `* * * * * cd /path/app && php artisan schedule:run`. Pemilik bisa mengunduh di menu **Cadangan data**. Pulihkan: `php artisan pos:restore <file>`.
 - Salinan di luar server: isi `BACKUP_DISK=s3` + kredensial R2/B2 di `.env`, lalu `composer require league/flysystem-aws-s3-v3`.
+- Foto menu (opsional, dikecilkan otomatis) disimpan di `storage/app/public/products` (butuh `php artisan storage:link`). Foto TIDAK ikut cadangan database: salin folder itu juga. Tanpa foto, kasir menampilkan ikon.
 - Nama produk: `POS_PRODUCT_NAME` di `.env`. WhatsApp penjual di halaman paket: `POS_VENDOR_WHATSAPP`.
 
 ## Pengawasan untuk owner (paket Usaha)

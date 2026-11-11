@@ -8,7 +8,7 @@
             ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'unit' => $i->unit_id, 'family' => $i->unit->familyId(), 'unitName' => $i->unit->name])->values();
         $chosenToppings = array_map('intval', old('toppings', $product->exists ? $product->toppings->pluck('id')->all() : []));
     @endphp
-    <form method="POST" action="{{ $product->exists ? route('products.update', $product) : route('products.store') }}"
+    <form method="POST" action="{{ $product->exists ? route('products.update', $product) : route('products.store') }}" enctype="multipart/form-data"
           x-data="productForm(@js($recipe), @js($unitData), @js($ingredientData), @js(old('type', $product->type)))"
           class="grid gap-6 max-w-3xl">
         @csrf
@@ -16,6 +16,23 @@
 
         <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4" aria-labelledby="sec-data">
             <h2 id="sec-data" class="font-semibold">Data produk</h2>
+            <div x-data="photoPicker(@js($product->imageUrl()))" class="flex items-center gap-4">
+                <span class="relative h-24 w-24 shrink-0 grid place-items-center overflow-hidden rounded-2xl bg-brand-50 text-brand-400">
+                    <x-heroicon-o-photo class="h-9 w-9" aria-hidden="true" />
+                    <img x-show="preview && !remove" :src="preview" alt="Foto produk" class="absolute inset-0 h-full w-full object-cover">
+                </span>
+                <div class="min-w-0 space-y-1.5">
+                    <x-input-label for="photo" value="Foto (opsional)" />
+                    <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" @change="pick($event)"
+                           class="block w-full text-sm file:me-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-800">
+                    <p class="text-xs text-stone-500">JPG, PNG, atau WebP. Dikecilkan otomatis. Tanpa foto, kasir menampilkan ikon.</p>
+                    <p x-show="busy" x-cloak class="text-xs text-stone-500">Memproses foto...</p>
+                    <p x-show="error" x-cloak class="text-xs text-cabai-700" role="alert" x-text="error"></p>
+                    @if($product->image)
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remove_photo" value="1" x-model="remove" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600"> Hapus foto</label>
+                    @endif
+                </div>
+            </div>
             <div class="grid sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <x-input-label for="name" value="Nama *" />

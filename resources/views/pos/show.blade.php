@@ -50,10 +50,16 @@
         <section class="h-full min-h-0 flex flex-col" aria-label="Menu">
             <div class="p-3 space-y-2 shrink-0">
                 <label for="search" class="sr-only">Cari menu</label>
-                <div class="relative">
-                    <x-heroicon-o-magnifying-glass class="h-5 w-5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                    <input id="search" type="search" x-model="search" placeholder="Cari menu atau kode..." autocomplete="off"
-                           class="w-full rounded-lg border-stone-300 pl-10 focus:border-brand-500 focus:ring-brand-500">
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <x-heroicon-o-magnifying-glass class="h-5 w-5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                        <input id="search" type="search" x-model="search" placeholder="Cari menu atau kode..." autocomplete="off"
+                               class="w-full rounded-lg border-stone-300 pl-10 focus:border-brand-500 focus:ring-brand-500">
+                    </div>
+                    <button type="button" @click="showPhotos = !showPhotos" :aria-pressed="showPhotos" :title="showPhotos ? 'Sembunyikan foto menu' : 'Tampilkan foto menu'"
+                            :class="showPhotos ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-stone-600 border-stone-300'"
+                            class="shrink-0 grid h-[42px] w-[42px] place-items-center rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                        <x-heroicon-o-photo class="h-5 w-5" aria-hidden="true" /><span class="sr-only">Foto menu</span></button>
                 </div>
                 <div class="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Kategori">
                     <button type="button" role="tab" :aria-selected="category === null" @click="category = null"
@@ -70,14 +76,19 @@
             <div class="flex-1 min-h-0 overflow-y-auto px-3 pb-24 lg:pb-3">
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
                     <template x-for="p in products" :key="p.id">
-                        <button type="button" @click="add(p)" :class="catTone(p.category_id)"
-                                class="relative text-left bg-white border border-stone-200 border-l-4 rounded-xl p-3 min-h-24 flex flex-col hover:shadow-md active:scale-[.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-                            <span class="block font-semibold leading-snug" x-text="p.name"></span>
-                            <span class="mt-auto pt-2 flex items-end justify-between gap-2">
+                        <button type="button" @click="add(p)" :class="showPhotos ? 'overflow-hidden' : 'border-l-4 p-3 ' + catTone(p.category_id)"
+                                class="relative text-left bg-white border border-stone-200 rounded-xl min-h-24 flex flex-col hover:shadow-md active:scale-[.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                            {{-- Photo, or an icon on the category colour when the menu has none (or the photo cannot load). --}}
+                            <span x-show="showPhotos" class="relative aspect-[4/3] w-full grid place-items-center" :class="catTone(p.category_id, 'soft')" aria-hidden="true">
+                                <svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                                <img x-show="p.image" :src="p.image" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" x-on:error="p.image = null">
+                            </span>
+                            <span class="block font-semibold leading-snug" :class="showPhotos ? 'px-3 pt-2.5' : ''" x-text="p.name"></span>
+                            <span class="mt-auto flex items-end justify-between gap-2" :class="showPhotos ? 'px-3 pb-3 pt-1.5' : 'pt-2'">
                                 <span class="font-bold text-brand-700 tabular-nums" x-text="money(p.price)"></span>
                                 <span x-show="p.toppings.length" class="text-[11px] font-semibold rounded-full bg-kunyit-100 text-kunyit-800 px-2 py-0.5">+ topping</span>
                             </span>
-                            <span x-show="cart.some(l => l.product_id === p.id)" class="absolute top-2 right-2 min-w-6 h-6 px-1.5 rounded-full bg-brand-600 text-white text-xs font-bold grid place-items-center tabular-nums"
+                            <span x-show="cart.some(l => l.product_id === p.id)" class="absolute top-2 right-2 min-w-6 h-6 px-1.5 rounded-full bg-brand-600 text-white text-xs font-bold grid place-items-center tabular-nums shadow"
                                   x-text="cart.filter(l => l.product_id === p.id).reduce((s, l) => s + l.qty, 0)" aria-hidden="true"></span>
                         </button>
                     </template>
