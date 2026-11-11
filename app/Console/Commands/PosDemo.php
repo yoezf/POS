@@ -200,6 +200,11 @@ class PosDemo extends Command
             return $u;
         };
         $this->owner = $make('pemilik', 'Pemilik', 'Pemilik', null);
+        // Supervisor PIN of the demo owner (shown in the demo script): cashier discounts above the limit and voids ask for it.
+        $this->owner->forceFill(['pin_hash' => \Illuminate\Support\Facades\Hash::make('1234')])->save();
+        \App\Models\Promo::create(['name' => 'Happy Hour 20%', 'type' => 'percent', 'value' => 20, 'max_discount' => 20000, 'time_from' => '14:00', 'time_to' => '17:00']);
+        \App\Models\Promo::create(['name' => 'Voucher Rp5.000', 'type' => 'amount', 'value' => 5000, 'min_spend' => 30000, 'code' => 'HEMAT5']);
+        \App\Models\Promo::create(['name' => 'Member 10%', 'type' => 'percent', 'value' => 10]);
         return [$pusat, $kios, [
             'sari' => $make('sari', 'Sari', 'Kasir', $pusat),
             'budi' => $make('budi', 'Budi', 'Kasir', $kios),

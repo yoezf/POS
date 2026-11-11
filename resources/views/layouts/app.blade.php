@@ -22,6 +22,7 @@
             ['Penjualan', 'sales.index', 'sales.*', 'sales.view', 'receipt-percent'],
             ['Layar Dapur', 'kitchen.show', 'kitchen.*', 'kitchen.view', 'fire', 'kitchen'],
             ['Shift', 'shift.show', 'shift.*', 'shift.manage', 'clock'],
+            ['Promo & voucher', 'promos.index', 'promos.*', 'promos.manage', 'ticket', 'promos'],
         ]],
         'Laporan' => ['telang', [
             ['Laporan penjualan', 'reports.sales', 'reports.sales', 'reports.sales', 'chart-bar'],

@@ -23,7 +23,8 @@ export default function pos(boot) {
         category: null,
         search: '',
         cart: [],
-        discount: 0,
+        disc: null,            // applied discount: { kind: 'promo'|'percent'|'amount', promo?, value, reason, pin }
+        discountSheet: null,   // the open discount dialog
         takeaway: false,       // bungkus: no service charge
         bill: null,            // { id, label } when an open bill is loaded
         cartOpen: false,       // phone: cart panel
@@ -43,11 +44,11 @@ export default function pos(boot) {
             // The cart survives a reload, a locked phone or a dropped connection.
             const saved = this.read(cartKey, null);
             if (saved) {
-                this.cart = saved.cart || []; this.discount = saved.discount || 0; this.bill = saved.bill || null; this.takeaway = !!saved.takeaway;
+                this.cart = saved.cart || []; this.disc = saved.disc || (saved.discount > 0 ? { kind: 'amount', value: saved.discount, reason: '', pin: '' } : null); this.bill = saved.bill || null; this.takeaway = !!saved.takeaway;
                 lineKey = this.cart.reduce((m, l) => Math.max(m, l.key), 0) + 1;
             }
-            this.$watch(() => JSON.stringify([this.cart, this.discount, this.bill, this.takeaway]),
-                () => this.write(cartKey, { cart: this.cart, discount: this.discount, bill: this.bill, takeaway: this.takeaway }));
+            this.$watch(() => JSON.stringify([this.cart, this.disc, this.bill, this.takeaway]),
+                () => this.write(cartKey, { cart: this.cart, disc: this.disc, bill: this.bill, takeaway: this.takeaway }));
             this.showPhotos = this.read('pos_photos2', true) !== false;
             this.$watch('showPhotos', v => this.write('pos_photos2', v));
             this.queue = this.read(queueKey, []);
@@ -100,6 +101,77 @@ export default function pos(boot) {
             return i < 0 ? ({ border: 'border-l-stone-300', dot: 'bg-stone-300', soft: 'bg-stone-100 text-stone-400' })[part] : tones[part][i % 4];
         },
         get subtotal() { return this.cart.reduce((s, l) => s + this.lineTotal(l), 0); },
+        // The discount in rupiah (the server decides the real figure; this is what the screen shows).
+        get discount() {
+            const d = this.disc, sub = this.subtotal;
+            if (!d) return 0;
+            if (d.kind === 'promo') return this.promoAmount(d.promo, sub);
+            if (d.kind === 'percent') return Math.round(sub * d.value) / 100;
+            return Math.min(sub, Number(d.value) || 0);
+        },
+        promoAmount(p, sub) {
+            if (p.type === 'percent') {
+                const a = Math.round(sub * p.value) / 100;
+                return Math.min(p.max_discount > 0 ? Math.min(a, p.max_discount) : a, sub);
+            }
+            return Math.min(p.value, sub);
+        },
+        // Why a promo cannot be used right now on this device (null = fine); the server checks again.
+        promoProblem(p) {
+            const n = new Date(), ymd = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+            const hm = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+            if ((p.starts_on && ymd < p.starts_on) || (p.ends_on && ymd > p.ends_on)) return 'Di luar masa berlaku';
+            if (p.days && !p.days.map(Number).includes(n.getDay() || 7)) return 'Tidak berlaku hari ini';
+            if (p.time_from && p.time_to) {
+                const inside = p.time_from <= p.time_to ? (hm >= p.time_from && hm <= p.time_to) : (hm >= p.time_from || hm <= p.time_to);
+                if (!inside) return 'Hanya jam ' + p.time_from + '-' + p.time_to;
+            }
+            if (this.subtotal < p.min_spend) return 'Minimal belanja ' + this.money(p.min_spend);
+            return null;
+        },
+        get discountBody() {
+            const d = this.disc;
+            if (!d || this.split) return {};
+            if (d.kind === 'promo') return { promo_id: d.promo.id };
+            const extra = { discount_reason: d.reason || '', discount_pin: d.pin || '' };
+            return d.kind === 'percent' ? { discount_percent: d.value, ...extra } : { discount: Number(d.value) || 0, ...extra };
+        },
+        openDiscount() {
+            const d = this.disc;
+            this.discountSheet = { kind: d && d.kind !== 'promo' ? d.kind : 'percent', value: d && d.kind !== 'promo' ? d.value : '', reason: d && d.reason || '', pin: '', code: '', error: '' };
+        },
+        // Manual discount in the dialog: does it need a supervisor's PIN?
+        get discountNeedsPin() {
+            const s = this.discountSheet, c = this.boot.discount;
+            if (!s || this.boot.can.discount || !c.approvals || !(Number(s.value) > 0) || this.subtotal <= 0) return false;
+            const pct = s.kind === 'percent' ? Number(s.value) : Number(s.value) / this.subtotal * 100;
+            return pct > c.limit + 0.0001;
+        },
+        applyPromo(p) {
+            this.disc = { kind: 'promo', promo: p, value: 0, reason: '', pin: '' };
+            this.discountSheet = null;
+        },
+        applyCode() {
+            const s = this.discountSheet, p = this.boot.discount.promos.find(x => x.code && x.code === (s.code || '').trim().toLowerCase());
+            if (!p) { s.error = 'Kode voucher tidak ditemukan.'; return; }
+            const why = this.promoProblem(p);
+            if (why) { s.error = why + '.'; return; }
+            this.applyPromo(p);
+        },
+        applyManual() {
+            const s = this.discountSheet, v = Number(s.value) || 0;
+            if (v <= 0) { s.error = 'Isi besar diskon.'; return; }
+            if (s.kind === 'percent' && v > 100) { s.error = 'Persen tidak boleh lebih dari 100.'; return; }
+            if (s.kind === 'amount' && v > this.subtotal) { s.error = 'Diskon melebihi total belanja.'; return; }
+            if (!this.boot.can.discount && !s.reason.trim()) { s.error = 'Tulis alasan diskon.'; return; }
+            if (this.discountNeedsPin) {
+                if (!this.online) { s.error = 'Diskon di atas batas perlu PIN atasan dan harus online.'; return; }
+                if (!s.pin) { s.error = 'Minta atasan memasukkan PIN.'; return; }
+            }
+            this.disc = { kind: s.kind, value: v, reason: s.reason.trim(), pin: this.discountNeedsPin ? s.pin : '' };
+            this.discountSheet = null;
+        },
+        clearDiscount() { this.disc = null; },
         get base() { return Math.max(0, this.subtotal - (Number(this.discount) || 0)); },
         get total() { return this.charges(this.base).total; },
         // Same math as App\Support\Charges (the server's figure is what gets saved).
@@ -146,7 +218,7 @@ export default function pos(boot) {
         step(l, d) { l.qty += d; if (l.qty <= 0) this.cart.splice(this.cart.indexOf(l), 1); },
         clear() {
             if (this.cart.length && !confirm('Kosongkan keranjang?')) return;
-            this.cart = []; this.discount = 0; this.bill = null; this.split = null; this.takeaway = false;
+            this.cart = []; this.disc = null; this.bill = null; this.split = null; this.takeaway = false;
         },
         items(lines) {
             return lines.map(l => ({ product_id: l.product_id, qty: l.qty, note: l.note || null, toppings: l.toppings.map(t => ({ product_id: t.id, qty: t.qty })) }));
@@ -192,7 +264,7 @@ export default function pos(boot) {
             const body = {
                 client_uuid: uuid(),
                 items: this.items(lines),
-                discount: this.split ? 0 : (Number(this.discount) || 0),
+                ...this.discountBody,
                 payments: Object.entries(this.pay.amounts).map(([method, amount]) => ({ method, amount: Number(amount) || 0 })),
                 sale_id: this.bill ? this.bill.id : null,
                 takeaway: this.takeaway,
@@ -218,7 +290,7 @@ export default function pos(boot) {
                     l.qty -= p.qty;
                 }
                 this.cart = this.cart.filter(l => l.qty > 0);
-            } else { this.cart = []; this.discount = 0; this.takeaway = false; }
+            } else { this.cart = []; this.disc = null; this.takeaway = false; }
             this.split = null; this.bill = null; this.pay = null; this.cartOpen = false;
             this.done = { ...sale, phone: '' };
         },
@@ -270,7 +342,7 @@ export default function pos(boot) {
             if (!label) return;
             try {
                 await this.send(this.boot.urls.bill, 'POST', { items: this.items(this.cart), label, sale_id: this.bill ? this.bill.id : null, takeaway: this.takeaway });
-                this.cart = []; this.bill = null; this.discount = 0; this.takeaway = false;
+                this.cart = []; this.bill = null; this.disc = null; this.takeaway = false;
             } catch (e) { this.error = e.details || e.message; }
         },
         async loadBill(b) {

@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Models\Outlet;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Promo;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Setting;
 use App\Models\Shift;
 use App\Models\User;
 use App\Support\Charges;
+use App\Support\Plan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -22,7 +24,7 @@ class SaleService
 {
     public const MAX_QTY = 999;
 
-    public function __construct(private StockService $stock, private KitchenService $kitchen)
+    public function __construct(private StockService $stock, private KitchenService $kitchen, private ApprovalService $approvals)
     {
     }
 
@@ -92,20 +94,23 @@ class SaleService
         $shift = $this->requireShift($user, $outletId);
         $lines = $this->buildLines($data['items'] ?? []);
         $subtotal = round(array_sum(array_column($lines, 'total')), 2);
-        $discount = $this->discount($user, (float) ($data['discount'] ?? 0), $subtotal);
+        [$discount, $discountInfo, $approver] = $this->discount($user, $outletId, $data, $subtotal);
         $charged = $this->charged($outletId, $subtotal - $discount, !empty($data['takeaway']));
         $total = $charged['total'];
         [$payments, $paid, $change] = $this->payments($data['payments'] ?? [], $total);
 
-        return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $subtotal, $discount, $total, $payments, $paid, $change, $charged) {
+        return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $subtotal, $discount, $discountInfo, $approver, $total, $payments, $paid, $change, $charged) {
             $sale = $this->openBillToReplace($outletId, $data['sale_id'] ?? null) ?? new Sale();
             $sale->fill([
                 'client_uuid' => $data['client_uuid'] ?? $sale->client_uuid,
                 'outlet_id' => $outletId, 'user_id' => $user->id, 'shift_id' => $shift->id, 'status' => 'paid',
                 'subtotal' => $subtotal, 'discount' => $discount, 'total' => $total, 'paid' => $paid, 'change' => $change,
                 'note' => $data['note'] ?? $sale->note, 'paid_at' => now(),
-            ] + $charged);
+            ] + $charged + $discountInfo);
             $this->saveWithNumber($sale);
+            if ($approver) {
+                $this->approvals->log($user, $approver, 'discount', $outletId, $sale->number, $discountInfo['discount_reason']);
+            }
             $this->writeLines($sale, $lines);
             $this->kitchen->sendNew($sale, $lines);
             foreach ($payments as $p) {
@@ -254,16 +259,46 @@ class SaleService
         ];
     }
 
-    private function discount(User $user, float $discount, float $subtotal): float
+    /**
+     * The discount of a sale: a promo the owner prepared (anyone may use it), or a manual one by
+     * percent or rupiah. Manual: owners and admins give any amount; a cashier needs a reason and,
+     * above the limit in Pengaturan, a supervisor's PIN (only from the Usaha package up).
+     * @return array{0: float, 1: array, 2: ?User} amount, columns for the sale, who approved (if someone else)
+     */
+    private function discount(User $user, int $outletId, array $data, float $subtotal): array
     {
-        $discount = round($discount, 2);
-        if ($discount < 0 || $discount > $subtotal) {
+        $info = ['promo_id' => null, 'discount_label' => null, 'discount_reason' => null];
+        if (!empty($data['promo_id'])) {
+            $promo = Promo::find($data['promo_id']);
+            if ($error = $promo ? $promo->problem($subtotal, $outletId) : 'Promo tidak ditemukan.') {
+                throw ValidationException::withMessages(['discount' => $error]);
+            }
+            return [$promo->amountFor($subtotal), ['promo_id' => $promo->id, 'discount_label' => mb_substr($promo->name, 0, 60)] + $info, null];
+        }
+
+        $pct = (float) ($data['discount_percent'] ?? 0);
+        $amount = $pct > 0 ? round($subtotal * $pct / 100, 2) : round((float) ($data['discount'] ?? 0), 2);
+        if ($pct < 0 || $pct > 100 || $amount < 0 || $amount > $subtotal) {
             throw ValidationException::withMessages(['discount' => 'Diskon tidak boleh minus atau melebihi total belanja.']);
         }
-        if ($discount > 0 && !$user->can('pos.discount')) {
-            throw ValidationException::withMessages(['discount' => 'Anda tidak punya izin memberi diskon.']);
+        if ($amount == 0) {
+            return [0.0, $info, null];
         }
-        return $discount;
+        $reason = trim((string) ($data['discount_reason'] ?? '')) ?: null;
+        $approver = null;
+        if (!$user->can('pos.discount')) {
+            if (!Plan::has('approvals')) {
+                throw ValidationException::withMessages(['discount' => 'Anda tidak punya izin memberi diskon.']);
+            }
+            if (!$reason) {
+                throw ValidationException::withMessages(['discount' => 'Tulis alasan diskon.']);
+            }
+            if ($amount / $subtotal * 100 > (float) Setting::get('discount_limit_pct') + 0.0001) {
+                $approver = $this->approvals->resolve($user, 'pos.discount', $outletId, $data['discount_pin'] ?? null, 'discount');
+            }
+        }
+        $label = $pct > 0 ? 'Diskon ' . rtrim(rtrim(number_format($pct, 2, ',', ''), '0'), ',') . '%' : 'Diskon';
+        return [$amount, ['discount_label' => $label, 'discount_reason' => $reason ? mb_substr($reason, 0, 120) : null] + $info, $approver];
     }
 
     /** @return array{0: array, 1: float, 2: float} payments as stored (cash after change), paid, change */

@@ -99,7 +99,7 @@ class ReceiptText
             $rows[] = ['Subtotal', self::money($sale->subtotal)];
         }
         if ($sale->discount > 0) {
-            $rows[] = ['Diskon', '-' . self::money($sale->discount)];
+            $rows[] = [$sale->discount_label ?: 'Diskon', '-' . self::money($sale->discount)];
         }
         $charges = [];
         if ($sale->service > 0) {

@@ -20,12 +20,14 @@ class SettingController extends Controller
         self::save($request);
         $data = $request->validate([
             'margin_min' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'discount_limit_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'margin_drop' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'owner_whatsapp' => ['nullable', 'string', 'max:200', 'regex:/^[0-9+\-\s,]*$/'],
             'wa_token' => ['nullable', 'string', 'max:200'],
         ], ['owner_whatsapp.regex' => 'Nomor WhatsApp hanya angka; pisahkan beberapa nomor dengan koma.']);
         $values = [
             'margin_min' => (string) ($data['margin_min'] ?? 60),
+            'discount_limit_pct' => (string) ($data['discount_limit_pct'] ?? 10),
             'margin_drop' => (string) ($data['margin_drop'] ?? 5),
             'owner_whatsapp' => implode(', ', array_filter(array_map(fn ($n) => \App\Support\WhatsApp::number($n), explode(',', (string) ($data['owner_whatsapp'] ?? ''))))),
         ];

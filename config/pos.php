@@ -11,6 +11,7 @@ return [
             'pos.sell' => 'Jualan di kasir',
             'pos.discount' => 'Beri diskon di kasir',
             'pos.void' => 'Batalkan atau retur penjualan',
+            'promos.manage' => 'Kelola promo dan voucher',
             'shift.manage' => 'Buka dan tutup shift kasir',
         ],
         'Dapur' => [
@@ -37,7 +38,7 @@ return [
     // Default roles for a new business. 'Pemilik' always has every permission (see AuthServiceProvider gate).
     'roles' => [
         'Pemilik' => '*',
-        'Admin' => ['pos.sell', 'pos.discount', 'pos.void', 'shift.manage', 'kitchen.view', 'products.manage', 'stock.count',
+        'Admin' => ['pos.sell', 'pos.discount', 'pos.void', 'promos.manage', 'shift.manage', 'kitchen.view', 'products.manage', 'stock.count',
             'stock.transfer', 'purchases.manage', 'reports.sales', 'reports.finance', 'outlets.manage', 'users.manage', 'settings.manage'],
         'Kasir' => ['pos.sell', 'shift.manage', 'kitchen.view'],
         'Dapur' => ['kitchen.view'],
@@ -66,6 +67,7 @@ return [
         'reports' => ['usaha', 'Menu terlaris, laba rugi, laporan lebih dari 30 hari'],
         'tax' => ['usaha', 'Pajak PB1 & service charge'],
         'alerts' => ['usaha', 'Peringatan margin, pengawasan kasir, ringkasan harian WhatsApp'],
+        'promos' => ['usaha', 'Promo & voucher'],
         'approvals' => ['usaha', 'PIN atasan untuk pembatalan & diskon besar'],
         'transfer' => ['pro', 'Transfer stok antar-outlet'],
         'roles' => ['pro', 'Atur peran & izin sendiri'],

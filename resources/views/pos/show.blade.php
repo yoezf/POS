@@ -139,10 +139,13 @@
                 <li x-show="!cart.length" class="px-4 py-12 text-center text-stone-500"><x-heroicon-o-shopping-cart class="h-10 w-10 mx-auto mb-2 text-stone-300" aria-hidden="true" />Ketuk menu untuk menambah pesanan.</li>
             </ul>
             <div class="border-t border-stone-200 bg-stone-50 p-4 space-y-3">
-                <div class="flex items-center justify-between text-sm" x-show="boot.can.discount && !split">
-                    <label for="discount">Diskon (Rp)</label>
-                    <input id="discount" type="number" min="0" step="any" x-model.number="discount" inputmode="numeric"
-                           class="w-32 rounded-md border-stone-300 py-1 text-right focus:border-brand-500 focus:ring-brand-500">
+                <div class="flex items-center justify-between gap-2 text-sm" x-show="!split && cart.length && (boot.can.discount || boot.discount.approvals || boot.discount.promos.length)">
+                    <span>Diskon <span x-show="disc && disc.kind === 'promo'" class="text-stone-500" x-text="disc && disc.promo ? '(' + disc.promo.name + ')' : ''"></span></span>
+                    <span class="flex items-center gap-2">
+                        <span x-show="disc" class="font-semibold tabular-nums text-cabai-700" x-text="'-' + money(discount)"></span>
+                        <button type="button" @click="openDiscount()" class="rounded-lg border border-stone-300 bg-white px-3 py-1 font-medium hover:border-stone-400" x-text="disc ? 'Ubah' : 'Beri diskon'"></button>
+                        <button type="button" x-show="disc" @click="clearDiscount()" class="rounded-lg p-1 text-stone-500 hover:bg-stone-200" aria-label="Hapus diskon"><x-heroicon-o-x-mark class="h-4 w-4" aria-hidden="true" /></button>
+                    </span>
                 </div>
                 <label class="flex items-center gap-2 text-sm" x-show="Number(boot.charges.serviceRate) > 0">
                     <input type="checkbox" x-model="takeaway" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600">
@@ -223,6 +226,57 @@
                     <button type="button" @click="draft = null" class="flex-1 rounded-xl border border-stone-300 py-3 font-medium">Batal</button>
                     <button type="button" @click="saveDraft()" class="flex-1 rounded-xl bg-brand-600 text-white py-3 font-semibold hover:bg-brand-700" x-text="draft.isNew ? 'Tambahkan' : 'Simpan'"></button>
                 </div>
+            </div>
+        </div>
+    </template>
+
+    {{-- Discount: a promo the owner prepared, a voucher code, or a manual amount --}}
+    <template x-if="discountSheet">
+        <div class="fixed inset-0 z-50 bg-black/40 grid place-items-end sm:place-items-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="disc-title" @click.self="discountSheet = null" @keydown.escape.window="discountSheet = null">
+            <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 max-h-[92dvh] overflow-y-auto">
+                <div class="flex justify-between items-baseline">
+                    <h2 id="disc-title" class="text-lg font-semibold">Diskon</h2>
+                    <span class="text-sm text-stone-500">Belanja <span class="font-semibold tabular-nums" x-text="money(subtotal)"></span></span>
+                </div>
+                <div x-show="boot.discount.promos.length" class="space-y-2">
+                    <p class="text-sm font-medium">Promo</p>
+                    <template x-for="p in boot.discount.promos.filter(x => !x.code)" :key="p.id">
+                        <button type="button" @click="applyPromo(p)" :disabled="!!promoProblem(p)"
+                                class="w-full flex items-center justify-between gap-3 rounded-xl border border-stone-200 px-4 py-3 text-left enabled:hover:border-brand-500 enabled:hover:bg-brand-50 disabled:opacity-50">
+                            <span><span class="block font-semibold" x-text="p.name"></span><span class="block text-xs text-stone-500" x-text="promoProblem(p) || (p.type === 'percent' ? p.value + '%' : money(p.value))"></span></span>
+                            <span class="font-semibold tabular-nums text-cabai-700" x-show="!promoProblem(p)" x-text="'-' + money(promoAmount(p, subtotal))"></span>
+                        </button>
+                    </template>
+                    <div class="flex gap-2">
+                        <label for="disc-code" class="sr-only">Kode voucher</label>
+                        <input id="disc-code" x-model="discountSheet.code" placeholder="Kode voucher" autocapitalize="none" autocomplete="off" @keydown.enter.prevent="applyCode()"
+                               class="flex-1 rounded-lg border-stone-300 font-mono focus:border-brand-500 focus:ring-brand-500">
+                        <button type="button" @click="applyCode()" class="rounded-lg border border-stone-300 px-4 font-medium">Pakai</button>
+                    </div>
+                </div>
+                <div x-show="boot.can.discount || boot.discount.approvals" class="space-y-2 border-t border-stone-200 pt-4">
+                    <p class="text-sm font-medium">Diskon manual</p>
+                    <div class="flex gap-2">
+                        <div class="inline-flex rounded-lg border border-stone-300 overflow-hidden" role="group" aria-label="Jenis diskon">
+                            <button type="button" @click="discountSheet.kind = 'percent'" :class="discountSheet.kind === 'percent' ? 'bg-brand-700 text-white' : 'bg-white'" class="px-4 py-2 font-semibold">%</button>
+                            <button type="button" @click="discountSheet.kind = 'amount'" :class="discountSheet.kind === 'amount' ? 'bg-brand-700 text-white' : 'bg-white'" class="px-4 py-2 font-semibold">Rp</button>
+                        </div>
+                        <label for="disc-value" class="sr-only">Besar diskon</label>
+                        <input id="disc-value" type="number" min="0" step="any" inputmode="decimal" x-model="discountSheet.value" placeholder="0"
+                               class="flex-1 rounded-lg border-stone-300 text-right text-lg focus:border-brand-500 focus:ring-brand-500">
+                    </div>
+                    <label for="disc-reason" class="sr-only">Alasan diskon</label>
+                    <input id="disc-reason" x-model="discountSheet.reason" maxlength="120" :placeholder="boot.can.discount ? 'Alasan (opsional)' : 'Alasan diskon (wajib)'"
+                           class="w-full rounded-lg border-stone-300 focus:border-brand-500 focus:ring-brand-500">
+                    <div x-show="discountNeedsPin" class="space-y-1">
+                        <label for="disc-pin" class="text-sm font-medium">PIN atasan</label>
+                        <input id="disc-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" x-model="discountSheet.pin" class="w-40 rounded-lg border-stone-300 tracking-widest focus:border-brand-500 focus:ring-brand-500">
+                        <p class="text-xs text-stone-500">Diskon di atas <span x-text="boot.discount.limit"></span>% perlu persetujuan atasan.</p>
+                    </div>
+                    <button type="button" @click="applyManual()" class="w-full rounded-xl bg-brand-600 text-white py-3 font-semibold hover:bg-brand-700">Terapkan diskon</button>
+                </div>
+                <p x-show="discountSheet.error" class="text-sm text-cabai-700" role="alert" x-text="discountSheet.error"></p>
+                <button type="button" @click="discountSheet = null" class="w-full rounded-xl border border-stone-300 py-3 font-medium">Tutup</button>
             </div>
         </div>
     </template>

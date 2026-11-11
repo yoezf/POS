@@ -8,6 +8,7 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\PromoController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImportController;
 use App\Http\Controllers\ReceiptController;
@@ -55,6 +56,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/cadangan', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/cadangan', [BackupController::class, 'store'])->name('backups.store');
         Route::get('/cadangan/{name}', [BackupController::class, 'download'])->name('backups.download');
+    });
+
+    Route::middleware(['can:promos.manage', 'plan:promos'])->group(function () {
+        Route::get('/promo', [PromoController::class, 'index'])->name('promos.index');
+        Route::get('/promo/baru', [PromoController::class, 'create'])->name('promos.create');
+        Route::post('/promo', [PromoController::class, 'store'])->name('promos.store');
+        Route::get('/promo/{promo}', [PromoController::class, 'edit'])->name('promos.edit');
+        Route::put('/promo/{promo}', [PromoController::class, 'update'])->name('promos.update');
     });
 
     Route::middleware('can:pos.sell')->group(function () {

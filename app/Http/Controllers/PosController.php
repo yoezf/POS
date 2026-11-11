@@ -40,6 +40,13 @@ class PosController extends Controller
                 'catalog' => $this->catalogData(),
                 'payments' => collect(Setting::paymentMethods())->map(fn ($m) => ['key' => $m, 'label' => Setting::PAYMENT_METHODS[$m]])->values(),
                 'can' => ['discount' => $request->user()->can('pos.discount')],
+                'discount' => [
+                    'limit' => (float) Setting::get('discount_limit_pct'),
+                    'approvals' => \App\Support\Plan::has('approvals'),
+                    'promos' => \App\Support\Plan::has('promos')
+                        ? \App\Models\Promo::where('is_active', true)->where(fn ($q) => $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId))->orderBy('name')->get()->map->forPos()->values()
+                        : [],
+                ],
                 'charges' => (function () use ($outletId) {
                     $o = Outlet::find($outletId);
                     return \App\Support\Plan::has('tax')
@@ -87,6 +94,10 @@ class PosController extends Controller
     {
         $data = $this->cartInput($request) + $request->validate([
             'discount' => ['nullable', 'numeric', 'min:0'],
+            'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'discount_reason' => ['nullable', 'string', 'max:120'],
+            'discount_pin' => ['nullable', 'string', 'max:10'],
+            'promo_id' => ['nullable', 'integer'],
             'payments' => ['required', 'array', 'min:1'],
             'payments.*.method' => ['required', 'string', 'max:20'],
             'payments.*.amount' => ['required', 'numeric', 'min:0'],

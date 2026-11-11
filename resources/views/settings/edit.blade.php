@@ -5,6 +5,15 @@
         @include('settings._business')
 
         <fieldset class="border-t border-stone-200 pt-5 space-y-4">
+            <legend class="font-semibold pe-2">Diskon di kasir</legend>
+            <p class="text-sm text-stone-600">Kasir boleh memberi diskon manual sampai batas ini (wajib tulis alasan). Di atasnya perlu PIN atasan. Isi 0 bila semua diskon manual harus disetujui atasan. Berlaku di paket Usaha ke atas.</p>
+            <div class="max-w-xs">
+                <x-input-label for="discount_limit_pct" value="Batas diskon tanpa PIN (%)" />
+                <x-text-input id="discount_limit_pct" name="discount_limit_pct" type="number" step="1" min="0" max="100" class="mt-1 block w-full" :value="old('discount_limit_pct', $s['discount_limit_pct'])" />
+            </div>
+        </fieldset>
+
+        <fieldset class="border-t border-stone-200 pt-5 space-y-4">
             <legend class="font-semibold pe-2">Peringatan margin</legend>
             <p class="text-sm text-stone-600">Menu ditandai bila margin di bawah batas, atau turun sekian poin dibanding rata-rata 30 hari terakhir (mis. karena harga bahan naik).</p>
             <div class="grid sm:grid-cols-2 gap-3">
