@@ -38,7 +38,7 @@
     <ul class="sm:hidden space-y-2" role="list">
         @forelse($products as $p)
             <li>
-                <a href="{{ route('products.edit', $p) }}" @class(['block bg-white border border-stone-200 rounded-xl p-3 active:bg-stone-50', 'opacity-60' => !$p->is_active])>
+                <a href="{{ route('products.edit', $p) }}" @class(['block bg-white border border-stone-100 rounded-2xl shadow-card p-3 active:bg-stone-50', 'opacity-60' => !$p->is_active])>
                     <span class="flex items-start justify-between gap-3">
                         <span class="min-w-0">
                             <span class="block font-semibold truncate">{{ $p->name }}</span>
@@ -57,11 +57,11 @@
                 </a>
             </li>
         @empty
-            <li class="bg-white border border-stone-200 rounded-xl p-6 text-center text-stone-500">Belum ada produk. Mulai dari bahan, lalu menu dan resepnya.</li>
+            <li class="bg-white border border-stone-100 rounded-2xl shadow-card p-6 text-center text-stone-500">Belum ada produk. Mulai dari bahan, lalu menu dan resepnya.</li>
         @endforelse
     </ul>
 
-    <div class="hidden sm:block bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    <div class="hidden sm:block bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Jenis</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3 text-right">Harga jual</th><th class="px-4 py-3 text-right">HPP</th><th class="px-4 py-3">Satuan</th><th class="px-4 py-3"><span class="sr-only">Aksi</span></th></tr>

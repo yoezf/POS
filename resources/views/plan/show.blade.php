@@ -14,7 +14,7 @@
             </div>
         @endif
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 grid sm:grid-cols-3 gap-4" aria-label="Paket sekarang">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 grid sm:grid-cols-3 gap-4" aria-label="Paket sekarang">
             <div>
                 <p class="text-xs text-stone-600">Paket sekarang</p>
                 <p class="text-2xl font-bold">{{ $plans[$current]['label'] }}</p>
@@ -35,7 +35,7 @@
             </div>
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl overflow-x-auto" aria-labelledby="compare">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto" aria-labelledby="compare">
             <h2 id="compare" class="font-semibold px-5 pt-5">Isi tiap paket</h2>
             <table class="w-full text-sm mt-3 min-w-[520px]">
                 <thead class="bg-stone-50 text-stone-600">
@@ -60,7 +60,7 @@
         </section>
 
         @can('settings.manage')
-            <form method="POST" action="{{ route('plan.license') }}" class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+            <form method="POST" action="{{ route('plan.license') }}" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
                 @csrf
                 <h2 class="font-semibold">Pasang kode lisensi</h2>
                 <p class="text-sm text-stone-600">Kode diberikan penjual setelah pembayaran. Tempel seluruhnya, diawali <code>POS1.</code> Alamat server ini: <strong>{{ \App\Support\Plan::host() }}</strong>.</p>

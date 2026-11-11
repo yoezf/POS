@@ -15,7 +15,7 @@
         <x-secondary-button type="submit">Tampilkan</x-secondary-button>
     </form>
     <p class="text-sm text-stone-600 mb-3 max-w-3xl">Tanda muncul bila pembatalan di atas 3% transaksi, diskon di atas 10% transaksi, open bill dihapus setelah dikirim ke dapur, atau kas sering kurang. Tanda bukan bukti; periksa nota dan rekaman bila perlu.</p>
-    <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Kasir</th><th class="px-4 py-3 text-right">Transaksi</th><th class="px-4 py-3 text-right">Pembatalan</th><th class="px-4 py-3 text-right">Diskon</th><th class="px-4 py-3 text-right">Open bill dihapus</th><th class="px-4 py-3 text-right">Selisih kas</th></tr>

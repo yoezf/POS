@@ -3,7 +3,7 @@
           class="grid gap-6 max-w-4xl">
         @csrf
         <input type="hidden" name="outlet" value="{{ $outlet->id }}">
-        <section class="bg-white border border-stone-200 rounded-xl p-5 grid sm:grid-cols-3 gap-4">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 grid sm:grid-cols-3 gap-4">
             <div>
                 <p class="text-xs text-stone-600">Masuk ke outlet</p>
                 <p class="font-semibold mt-1">{{ $outlet->name }}</p>
@@ -21,7 +21,7 @@
             </div>
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3" aria-labelledby="items-title">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3" aria-labelledby="items-title">
             <h2 id="items-title" class="font-semibold">Barang yang dibeli</h2>
             <p class="text-sm text-stone-600">Harga per satuan yang dipilih. Harga beli terbaru otomatis menjadi HPP barang itu.</p>
             <template x-for="(row, i) in rows" :key="row.key">

@@ -6,7 +6,7 @@
     <form method="POST" action="{{ route('transfers.store') }}" x-data="lines(@js($items), @js($units), @js(old('lines', [])), false)" class="grid gap-6 max-w-3xl">
         @csrf
         <input type="hidden" name="outlet" value="{{ $outlet->id }}">
-        <section class="bg-white border border-stone-200 rounded-xl p-5 grid sm:grid-cols-2 gap-4">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 grid sm:grid-cols-2 gap-4">
             <div>
                 <p class="text-xs text-stone-600">Dari</p>
                 <p class="font-semibold mt-1">{{ $outlet->name }}</p>
@@ -19,7 +19,7 @@
             </div>
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3" aria-labelledby="items-title">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3" aria-labelledby="items-title">
             <h2 id="items-title" class="font-semibold">Barang yang dikirim</h2>
             <template x-for="(row, i) in rows" :key="row.key">
                 <div class="flex flex-wrap items-end gap-2 border-b border-stone-100 pb-3">

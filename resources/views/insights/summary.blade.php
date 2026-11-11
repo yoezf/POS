@@ -16,7 +16,7 @@
             <x-secondary-button type="submit">Tampilkan</x-secondary-button>
         </form>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-4" x-data="{ copied: false }">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4" x-data="{ copied: false }">
             <pre id="summary-text" class="whitespace-pre-wrap font-sans text-sm leading-relaxed">{{ $text }}</pre>
             <div class="flex flex-wrap gap-2">
                 <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"

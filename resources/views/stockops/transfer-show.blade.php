@@ -1,7 +1,7 @@
 <x-app-layout :title="'Transfer ' . $transfer->number">
     @php $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 4, ',', '.'), '0'), ','); @endphp
     <div class="grid gap-6 max-w-3xl">
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <div class="flex flex-wrap justify-between gap-2 text-sm text-stone-600">
                 <span><strong class="text-stone-900">{{ $transfer->from->name }}</strong> → <strong class="text-stone-900">{{ $transfer->to->name }}</strong> · dikirim {{ $transfer->user->name }}, {{ $transfer->created_at->format('d/m/Y H:i') }}</span>
                 <span class="font-semibold">{{ \App\Models\Transfer::STATUSES[$transfer->status] }}</span>
@@ -40,7 +40,7 @@
         </section>
 
         @if($canReceive)
-            <div class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+            <div class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
                 <p class="text-sm text-stone-600">Periksa barang yang datang. Kalau ada yang kurang atau rusak, ubah jumlahnya sebelum menerima.</p>
                 <x-primary-button form="receive-form" class="gap-2"><x-heroicon-o-check-circle class="h-5 w-5" aria-hidden="true" />Terima barang</x-primary-button>
             </div>

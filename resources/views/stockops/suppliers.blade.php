@@ -1,6 +1,6 @@
 <x-app-layout title="Supplier">
     <div class="grid gap-6 max-w-4xl">
-        <form method="POST" action="{{ route('suppliers.store') }}" class="bg-white border border-stone-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
+        <form method="POST" action="{{ route('suppliers.store') }}" class="bg-white border border-stone-100 rounded-2xl shadow-card p-4 flex flex-wrap items-end gap-3">
             @csrf
             <div class="flex-1 min-w-48">
                 <x-input-label for="new-name" value="Supplier baru *" />
@@ -17,7 +17,7 @@
             <x-primary-button class="gap-2"><x-heroicon-o-plus class="h-4 w-4" aria-hidden="true" />Tambah</x-primary-button>
         </form>
 
-        <div class="bg-white border border-stone-200 rounded-xl divide-y divide-stone-100">
+        <div class="bg-white border border-stone-100 rounded-2xl shadow-card divide-y divide-stone-100">
             @forelse($suppliers as $s)
                 <form method="POST" action="{{ route('suppliers.update', $s) }}" class="p-3 flex flex-wrap items-center gap-3">
                     @csrf

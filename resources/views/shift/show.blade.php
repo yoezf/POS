@@ -2,7 +2,7 @@
     @php $rp = fn ($v) => 'Rp' . number_format((float) $v, 0, ',', '.'); @endphp
     <div class="grid gap-6 max-w-3xl">
         @if($shift)
-            <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-4" aria-labelledby="now">
+            <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4" aria-labelledby="now">
                 <div class="flex flex-wrap justify-between gap-2">
                     <h2 id="now" class="font-semibold">Shift sekarang · {{ $outlet->name }}</h2>
                     <span class="text-sm text-stone-600">Dibuka {{ $shift->opened_at->format('d/m H:i') }}</span>
@@ -41,13 +41,13 @@
                 </form>
             </section>
         @else
-            <section class="bg-white border border-stone-200 rounded-xl p-5">
+            <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5">
                 <p>Tidak ada shift terbuka di {{ $outlet->name }}. Shift dibuka dari layar kasir.</p>
                 @can('pos.sell')<a href="{{ route('pos.show', ['outlet' => $outlet->id]) }}" class="inline-block mt-3 text-brand-700 font-semibold hover:underline">Buka kasir</a>@endcan
             </section>
         @endif
 
-        <section class="bg-white border border-stone-200 rounded-xl overflow-x-auto" aria-labelledby="hist">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto" aria-labelledby="hist">
             <h2 id="hist" class="font-semibold px-4 pt-4">Riwayat shift</h2>
             <table class="w-full text-sm mt-2">
                 <thead class="bg-stone-50 text-left text-stone-600">

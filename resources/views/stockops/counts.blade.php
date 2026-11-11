@@ -5,7 +5,7 @@
         <a href="{{ route('counts.create', ['outlet' => $outlet->id]) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800"><x-heroicon-o-clipboard-document-check class="h-4 w-4" aria-hidden="true" />Mulai hitung</a>
     </div>
     <p class="text-sm text-stone-600 mb-3">Hitung buta: penghitung tidak melihat stok di sistem. Selisihnya baru terlihat setelah disimpan, lalu stok disamakan dengan hasil hitung.</p>
-    <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Nomor</th><th class="px-4 py-3">Penghitung</th><th class="px-4 py-3 text-right">Barang</th><th class="px-4 py-3 text-right">Nilai selisih</th></tr>

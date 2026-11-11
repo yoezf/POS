@@ -1,7 +1,7 @@
 <x-app-layout title="Laba rugi">
     @php $rp = fn ($v) => ($v < 0 ? '-' : '') . 'Rp' . number_format(abs((float) $v), 0, ',', '.'); @endphp
     @include('reports._filter')
-    <section class="bg-white border border-stone-200 rounded-xl p-5 max-w-2xl" aria-label="Laba rugi">
+    <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 max-w-2xl" aria-label="Laba rugi">
         <dl class="divide-y divide-stone-100 text-sm">
             <div class="flex justify-between py-2"><dt>Penjualan bersih <span class="block text-xs text-stone-500">setelah diskon, termasuk service, tanpa pajak dan yang dibatalkan</span></dt><dd class="tabular-nums">{{ $rp($p['net']) }}</dd></div>
             <div class="flex justify-between py-2"><dt>HPP yang terjual <span class="block text-xs text-stone-500">dari resep dan harga beli saat dijual</span></dt><dd class="tabular-nums text-red-700">{{ $rp(-$p['hpp']) }}</dd></div>

@@ -22,7 +22,7 @@
         <x-secondary-button type="submit">Tampilkan</x-secondary-button>
     </form>
 
-    <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Barang</th><th class="px-4 py-3">Jenis</th><th class="px-4 py-3 text-right">Stok di {{ $outlet->name }}</th><th class="px-4 py-3">Satuan</th><th class="px-4 py-3"><span class="sr-only">Aksi</span></th></tr>

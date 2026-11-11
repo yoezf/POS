@@ -1,5 +1,5 @@
 <x-app-layout :title="$outlet->exists ? 'Ubah outlet' : 'Tambah outlet'">
-    <form method="POST" action="{{ $outlet->exists ? route('outlets.update', $outlet) : route('outlets.store') }}" class="bg-white border border-stone-200 rounded-xl p-5 space-y-4 max-w-xl">
+    <form method="POST" action="{{ $outlet->exists ? route('outlets.update', $outlet) : route('outlets.store') }}" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4 max-w-xl">
         @csrf
         @if($outlet->exists) @method('put') @endif
         <div>

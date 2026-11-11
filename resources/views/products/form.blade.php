@@ -14,7 +14,7 @@
         @csrf
         @if($product->exists) @method('put') @endif
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-4" aria-labelledby="sec-data">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4" aria-labelledby="sec-data">
             <h2 id="sec-data" class="font-semibold">Data produk</h2>
             <div class="grid sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
@@ -83,7 +83,7 @@
             </div>
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3" x-show="type !== 'bahan' || rows.length" aria-labelledby="sec-recipe">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3" x-show="type !== 'bahan' || rows.length" aria-labelledby="sec-recipe">
             <div>
                 <h2 id="sec-recipe" class="font-semibold">Resep</h2>
                 <p class="text-sm text-stone-600">Bahan yang terpakai untuk <b>1 satuan</b> produk ini (mis. 1 cup). Bila ada resep, stok dipotong dari bahannya, dan HPP dihitung dari harga beli bahan.</p>
@@ -122,7 +122,7 @@
             @endif
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5" x-show="type === 'menu'" aria-labelledby="sec-topping">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5" x-show="type === 'menu'" aria-labelledby="sec-topping">
             <h2 id="sec-topping" class="font-semibold">Topping yang ditawarkan di kasir</h2>
             @if($toppings->isEmpty())
                 <p class="text-sm text-stone-600 mt-1">Belum ada topping. Tambahkan produk berjenis Topping, lalu centang di sini.</p>

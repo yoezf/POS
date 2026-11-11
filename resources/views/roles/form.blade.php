@@ -1,5 +1,5 @@
 <x-app-layout :title="$role->exists ? 'Ubah peran' : 'Tambah peran'">
-    <form method="POST" action="{{ $role->exists ? route('roles.update', $role) : route('roles.store') }}" class="bg-white border border-stone-200 rounded-xl p-5 space-y-5 max-w-2xl">
+    <form method="POST" action="{{ $role->exists ? route('roles.update', $role) : route('roles.store') }}" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-5 max-w-2xl">
         @csrf
         @if($role->exists) @method('put') @endif
         <div>

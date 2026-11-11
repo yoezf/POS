@@ -14,7 +14,7 @@
                 $message = "Halo {$supplier}, pesanan untuk {$business} – {$outlet->name}:\n" . $items->map(fn ($i) => "- {$i->name} {$q($i->buy)} {$i->unit}")->implode("\n") . "\nTerima kasih.";
                 $phone = $items->first()->phone ? \App\Support\WhatsApp::number($items->first()->phone) : null;
             @endphp
-            <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3" aria-label="{{ $supplier }}">
+            <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3" aria-label="{{ $supplier }}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-semibold">{{ $supplier }}</h2>
                     <a href="https://wa.me/{{ $phone }}?text={{ rawurlencode($message) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
@@ -35,7 +35,7 @@
                 </table>
             </section>
         @empty
-            <p class="bg-white border border-stone-200 rounded-xl p-6 text-center text-stone-500">Stok aman. Belum ada yang perlu dibeli.</p>
+            <p class="bg-white border border-stone-100 rounded-2xl shadow-card p-6 text-center text-stone-500">Stok aman. Belum ada yang perlu dibeli.</p>
         @endforelse
     </div>
 </x-app-layout>

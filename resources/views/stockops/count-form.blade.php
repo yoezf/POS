@@ -16,7 +16,7 @@
         @csrf
         <input type="hidden" name="outlet" value="{{ $outlet->id }}">
         <p class="text-sm text-stone-600">Isi jumlah yang ada di tempat. Barang yang dikosongkan tidak ikut dihitung (stoknya tidak diubah).</p>
-        <div class="bg-white border border-stone-200 rounded-xl divide-y divide-stone-100">
+        <div class="bg-white border border-stone-100 rounded-2xl shadow-card divide-y divide-stone-100">
             @forelse($products as $p)
                 <div class="flex items-center justify-between gap-3 px-4 py-2">
                     <label for="c-{{ $p->id }}" class="text-sm">{{ $p->name }} <span class="text-xs text-stone-500">{{ $p->category->name ?? '' }}</span></label>

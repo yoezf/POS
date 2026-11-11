@@ -8,7 +8,7 @@
             : '<strong>' . e($label) . '</strong>';
     @endphp
     <div class="max-w-3xl space-y-4 text-sm leading-relaxed [&_h2]:text-base [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:ms-5 [&_ol]:space-y-1 [&_ul]:list-disc [&_ul]:ms-5 [&_ul]:space-y-1">
-        <nav class="bg-white border border-stone-200 rounded-xl p-4" aria-label="Isi panduan">
+        <nav class="bg-white border border-stone-100 rounded-2xl shadow-card p-4" aria-label="Isi panduan">
             <p class="font-semibold mb-1">Isi</p>
             <ul class="!list-none !ms-0 flex flex-wrap gap-x-4 gap-y-1">
                 @can('settings.manage')<li><a href="#mulai" class="text-brand-700 hover:underline">Mulai pertama kali</a></li>@endcan
@@ -21,7 +21,7 @@
         </nav>
 
         @can('settings.manage')
-        <section id="mulai" class="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
+        <section id="mulai" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-2">
             <h2>Mulai pertama kali (pemilik)</h2>
             <ol>
                 <li>Isi nama usaha, metode bayar, dan ukuran kertas struk di {!! $link('settings.edit', 'Pengaturan usaha') !!}.</li>
@@ -36,7 +36,7 @@
         @endcan
 
         @can('pos.sell')
-        <section id="kasir" class="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
+        <section id="kasir" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-2">
             <h2>Kasir</h2>
             <ol>
                 <li><strong>Buka shift</strong>: isi uang modal yang ada di laci.</li>
@@ -52,7 +52,7 @@
         @endcan
 
         @can('kitchen.view')
-        <section id="dapur" class="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
+        <section id="dapur" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-2">
             <h2>Dapur</h2>
             <ul>
                 <li>Buka <strong>Layar Dapur</strong> di tablet. Pesanan baru muncul sendiri dengan bunyi. Ketuk layar sekali supaya browser mengizinkan suara.</li>
@@ -63,7 +63,7 @@
         @endcan
 
         @canany(['purchases.manage', 'stock.count', 'stock.transfer'])
-        <section id="stok" class="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
+        <section id="stok" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-2">
             <h2>Stok</h2>
             <ul>
                 <li><strong>Pembelian</strong>: catat setiap belanja. Satuan beli boleh beda (beli 5000 gram, stok tercatat 5 kg). Harga beli terbaru menjadi HPP.</li>
@@ -75,7 +75,7 @@
         @endcanany
 
         @can('reports.sales')
-        <section id="laporan" class="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
+        <section id="laporan" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-2">
             <h2>Laporan</h2>
             <ul>
                 <li><strong>Dasbor</strong>: penjualan hari ini dibanding kemarin.</li>
@@ -87,7 +87,7 @@
         </section>
         @endcan
 
-        <section id="masalah" class="bg-white border border-stone-200 rounded-xl p-5 space-y-2">
+        <section id="masalah" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-2">
             <h2>Kalau ada masalah</h2>
             <dl class="space-y-2">
                 <div><dt class="font-medium">"Halaman kedaluwarsa" saat menyimpan</dt><dd class="text-stone-600">Halaman terlalu lama terbuka. Muat ulang, lalu ulangi.</dd></div>

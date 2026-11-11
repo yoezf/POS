@@ -1,5 +1,5 @@
 <x-app-layout :title="$user->exists ? 'Ubah pengguna' : 'Tambah pengguna'">
-    <form method="POST" action="{{ $user->exists ? route('users.update', $user) : route('users.store') }}" class="bg-white border border-stone-200 rounded-xl p-5 space-y-4 max-w-xl">
+    <form method="POST" action="{{ $user->exists ? route('users.update', $user) : route('users.store') }}" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4 max-w-xl">
         @csrf
         @if($user->exists) @method('put') @endif
         <div>

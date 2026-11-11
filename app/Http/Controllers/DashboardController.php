@@ -28,6 +28,8 @@ class DashboardController extends Controller
             'top' => $reports->bestSellers($ids, $today, $today, 5),
             'daily' => $reports->daily($ids, $today->copy()->subDays(13), $today),
             'hourly' => $reports->hourly($ids, $today),
+            'monthProfit' => $request->user()->can('reports.finance') && \App\Support\Plan::has('reports')
+                ? $reports->profit($ids, $today->copy()->startOfMonth(), $today) : null,
             'outletCount' => count($ids),
             'attention' => $this->attention($request, $ids),
         ]);

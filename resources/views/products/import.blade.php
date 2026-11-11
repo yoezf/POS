@@ -9,7 +9,7 @@
             </div>
         @endif
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <h2 class="font-semibold">1. Unduh file contoh</h2>
             <p class="text-sm text-stone-600">Buka di Excel atau Google Sheets, ganti contohnya dengan produk Anda, lalu simpan sebagai <strong>CSV</strong> (Excel: File › Save As › CSV).</p>
             <a href="{{ route('products.import.template') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50">
@@ -33,7 +33,7 @@
             </details>
         </section>
 
-        <form method="POST" action="{{ route('products.import.store') }}" enctype="multipart/form-data" class="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+        <form method="POST" action="{{ route('products.import.store') }}" enctype="multipart/form-data" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-4">
             @csrf
             <h2 class="font-semibold">2. Unggah file</h2>
             <div>

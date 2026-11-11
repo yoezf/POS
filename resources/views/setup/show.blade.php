@@ -4,9 +4,9 @@
             <h2 class="text-xl font-semibold">Siap jualan</h2>
             <p class="text-stone-600 mt-1 mb-4">Pengaturan dasar tersimpan. Langkah berikutnya sebelum transaksi pertama:</p>
             <ol class="space-y-2">
-                <li><a href="{{ route('users.create') }}" class="block bg-white border border-stone-200 rounded-xl px-4 py-3 hover:border-brand-300">
+                <li><a href="{{ route('users.create') }}" class="block bg-white border border-stone-100 rounded-2xl shadow-card px-4 py-3 hover:border-brand-300">
                     <b>1. Buat akun kasir</b><span class="block text-sm text-stone-600">Satu akun per kasir, supaya shift dan selisih uang tercatat per orang.</span></a></li>
-                <li><a href="{{ route('outlets.index') }}" class="block bg-white border border-stone-200 rounded-xl px-4 py-3 hover:border-brand-300">
+                <li><a href="{{ route('outlets.index') }}" class="block bg-white border border-stone-100 rounded-2xl shadow-card px-4 py-3 hover:border-brand-300">
                     <b>2. Tambah outlet lain</b><span class="block text-sm text-stone-600">Lewati bila usaha Anda hanya punya satu outlet.</span></a></li>
                 <li class="block bg-white border border-dashed border-stone-300 rounded-xl px-4 py-3 text-stone-500">
                     <b>3. Produk, topping, dan kasir</b><span class="block text-sm">Tersedia di tahap berikutnya.</span></li>
@@ -15,7 +15,7 @@
         </div>
     @else
         <p class="text-stone-600 mb-4 max-w-2xl">Isi sekali saja, sekitar 3 menit. Semua bisa diubah lagi di menu Pengaturan usaha dan Outlet.</p>
-        <form method="POST" action="{{ route('setup.store') }}" enctype="multipart/form-data" class="bg-white border border-stone-200 rounded-xl p-5 space-y-6 max-w-2xl">
+        <form method="POST" action="{{ route('setup.store') }}" enctype="multipart/form-data" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-6 max-w-2xl">
             @csrf
             @include('settings._business')
             <fieldset class="space-y-4">

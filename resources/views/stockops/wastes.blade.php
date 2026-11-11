@@ -15,7 +15,7 @@
     </div>
 
     <form method="POST" action="{{ route('wastes.store') }}" x-data="lines(@js($items), @js($units), [], false)"
-          class="bg-white border border-stone-200 rounded-xl p-4 mb-6 max-w-4xl space-y-3">
+          class="bg-white border border-stone-100 rounded-2xl shadow-card p-4 mb-6 max-w-4xl space-y-3">
         @csrf
         <input type="hidden" name="outlet" value="{{ $outlet->id }}">
         <h2 class="font-semibold">Catat barang keluar</h2>
@@ -53,7 +53,7 @@
     </form>
 
     <p class="text-sm text-stone-600 mb-3">{{ $wastes->count() }} catatan · nilai {{ $rp($wastes->sum('value')) }}</p>
-    <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Barang</th><th class="px-4 py-3 text-right">Jumlah</th><th class="px-4 py-3">Alasan</th><th class="px-4 py-3">Oleh</th><th class="px-4 py-3 text-right">Nilai</th></tr>

@@ -1,7 +1,7 @@
 <x-app-layout :title="'Pembelian ' . $purchase->number">
     @php $rp = fn ($v) => 'Rp' . number_format((float) $v, 0, ',', '.'); $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 4, ',', '.'), '0'), ','); @endphp
     <div class="grid gap-6 max-w-3xl">
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <div class="flex flex-wrap justify-between gap-2 text-sm text-stone-600">
                 <span>{{ $purchase->outlet->name }} · {{ $purchase->purchased_on->format('d/m/Y') }} · {{ $purchase->supplier->name ?? 'Tanpa supplier' }} · dicatat {{ $purchase->user->name }}</span>
                 <span @class(['font-semibold', 'text-red-700' => $purchase->status === 'void', 'text-emerald-700' => $purchase->status === 'posted'])>{{ $purchase->status === 'void' ? 'Dibatalkan' : 'Masuk stok' }}</span>

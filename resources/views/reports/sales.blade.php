@@ -9,7 +9,7 @@
             ['Rata-rata per transaksi', $rp($r['average']), 'calculator', 'bg-kunyit-100 text-kunyit-700'],
             ['Diskon diberikan', $rp($r['discount']), 'tag', 'bg-pandan-100 text-pandan-700'],
         ] as [$label, $value, $tileIcon, $chip])
-            <div class="bg-white border border-stone-200 rounded-2xl p-4 flex flex-col gap-3">
+            <div class="bg-white border border-stone-100 rounded-3xl shadow-card p-4 flex flex-col gap-3">
                 <div class="flex items-center gap-2">
                     <span class="h-8 w-8 rounded-lg grid place-items-center {{ $chip }}" aria-hidden="true"><x-dynamic-component :component="'heroicon-o-' . $tileIcon" class="h-5 w-5" /></span>
                     <p class="text-sm text-stone-600 leading-tight">{{ $label }}</p>
@@ -26,7 +26,7 @@
     @endif
 
     <div class="grid lg:grid-cols-3 gap-4">
-        <section class="lg:col-span-2 bg-white border border-stone-200 rounded-xl overflow-x-auto" aria-labelledby="per-day">
+        <section class="lg:col-span-2 bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto" aria-labelledby="per-day">
             <h2 id="per-day" class="font-semibold px-4 pt-4">Per hari</h2>
             @php $max = max(1, $r['days']->max('net') ?? 1); @endphp
             <table class="w-full text-sm mt-2">
@@ -45,7 +45,7 @@
                 </tbody>
             </table>
         </section>
-        <section class="bg-white border border-stone-200 rounded-xl p-4" aria-labelledby="per-method">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-4" aria-labelledby="per-method">
             <h2 id="per-method" class="font-semibold">Per metode bayar</h2>
             <ul class="mt-2 divide-y divide-stone-100 text-sm">
                 @forelse($r['methods'] as $m)

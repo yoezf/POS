@@ -10,7 +10,7 @@
         'Bulan lalu' => [$t->copy()->subMonthNoOverflow()->startOfMonth(), $t->copy()->subMonthNoOverflow()->endOfMonth()],
     ];
 @endphp
-<div class="bg-white border border-stone-200 rounded-xl p-4 mb-4 space-y-3">
+<div class="bg-white border border-stone-100 rounded-2xl shadow-card p-4 mb-4 space-y-3">
     <form method="GET" class="flex flex-wrap items-end gap-3">
         @if($outlets->count() > 1)
             <div>

@@ -15,7 +15,7 @@
     </div>
     @php $posted = $purchases->where('status', 'posted'); @endphp
     <p class="text-sm text-stone-600 mb-3">{{ $posted->count() }} pembelian · {{ $rp($posted->sum('total')) }}</p>
-    <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+    <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-600">
                 <tr><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Nomor</th><th class="px-4 py-3">Supplier</th><th class="px-4 py-3">Dicatat oleh</th><th class="px-4 py-3 text-right">Total</th><th class="px-4 py-3">Status</th></tr>

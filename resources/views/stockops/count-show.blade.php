@@ -5,7 +5,7 @@
     @endphp
     <div class="grid gap-4 max-w-3xl">
         <p class="text-sm text-stone-600">{{ $count->outlet->name }} · dihitung {{ $count->user->name }}, {{ $count->created_at->format('d/m/Y H:i') }}@if($count->note) · {{ $count->note }}@endif</p>
-        <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+        <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-stone-50 text-left text-stone-600">
                     <tr><th class="px-4 py-3">Barang</th><th class="px-4 py-3 text-right">Sistem</th><th class="px-4 py-3 text-right">Dihitung</th><th class="px-4 py-3 text-right">Selisih</th><th class="px-4 py-3 text-right">Nilai</th></tr>

@@ -90,8 +90,8 @@ export default function pos(boot) {
         catTone(categoryId, part = 'border') {
             const i = this.catalog.categories.findIndex(c => c.id === categoryId);
             const tones = {
-                border: ['border-l-brand-500', 'border-l-telang-500', 'border-l-pandan-500', 'border-l-kunyit-500'],
-                dot: ['bg-brand-500', 'bg-telang-500', 'bg-pandan-500', 'bg-kunyit-500'],
+                border: ['border-l-brand-500', 'border-l-kunyit-500', 'border-l-telang-500', 'border-l-ungu-500'],
+                dot: ['bg-brand-500', 'bg-kunyit-500', 'bg-telang-500', 'bg-ungu-500'],
             };
             return i < 0 ? (part === 'border' ? 'border-l-stone-300' : 'bg-stone-300') : tones[part][i % 4];
         },

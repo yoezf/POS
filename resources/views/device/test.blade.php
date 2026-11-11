@@ -22,7 +22,7 @@
     }" @online.window="online = true" @offline.window="online = false">
         <p x-show="msg" x-text="msg" class="rounded-lg bg-red-50 border border-red-200 text-red-900 px-4 py-3 text-sm" role="alert"></p>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <h2 class="font-semibold flex items-center gap-2"><x-heroicon-o-printer class="h-5 w-5 text-brand-700" aria-hidden="true" />Printer struk</h2>
             <p class="text-sm text-stone-600">Ukuran kertas sekarang: <strong>{{ $paper }} mm</strong>.
                 Di struk tes, baris angka dan garis <strong>=</strong> harus pas satu baris. Kalau terpotong atau terlipat, ganti ukuran kertas di
@@ -36,14 +36,14 @@
             <p class="text-xs text-stone-500" x-show="!android">Printer Bluetooth hanya lewat HP/tablet Android dengan aplikasi RawBT yang sudah tersambung ke printer.</p>
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <h2 class="font-semibold flex items-center gap-2"><x-heroicon-o-speaker-wave class="h-5 w-5 text-brand-700" aria-hidden="true" />Bunyi Layar Dapur</h2>
             <p class="text-sm text-stone-600">Tekan di tablet dapur. Kalau tidak terdengar, naikkan volume media dan pastikan mode senyap mati.</p>
             <button type="button" @click="beep()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50">
                 <x-heroicon-o-bell-alert class="h-4 w-4" aria-hidden="true" />Bunyikan</button>
         </section>
 
-        <section class="bg-white border border-stone-200 rounded-xl p-5">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5">
             <h2 class="font-semibold flex items-center gap-2"><x-heroicon-o-device-tablet class="h-5 w-5 text-brand-700" aria-hidden="true" />Perangkat ini</h2>
             <dl class="mt-2 grid grid-cols-[9rem_1fr] gap-y-1 text-sm">
                 <dt class="text-stone-600">Internet</dt><dd x-text="online ? 'Tersambung' : 'Terputus (kasir tetap bisa jualan, dikirim saat tersambung)'"></dd>

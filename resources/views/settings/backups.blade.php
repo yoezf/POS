@@ -1,6 +1,6 @@
 <x-app-layout title="Cadangan data">
     <div class="grid gap-4 max-w-3xl">
-        <section class="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+        <section class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
             <p class="text-sm text-stone-600">Data usaha dicadangkan otomatis setiap malam jam 02.00. {{ config('pos.backup.keep') }} cadangan terakhir disimpan di server.
                 @if($offsite) Salinan kedua juga dikirim ke penyimpanan di luar server. @endif
                 Data ini milik Anda: unduh kapan saja dan simpan di tempat lain.</p>
@@ -9,7 +9,7 @@
                 <x-primary-button class="gap-2"><x-heroicon-o-circle-stack class="h-4 w-4" aria-hidden="true" />Buat cadangan sekarang</x-primary-button>
             </form>
         </section>
-        <div class="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+        <div class="bg-white border border-stone-100 rounded-2xl shadow-card overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-stone-50 text-left text-stone-600"><tr><th class="px-4 py-3">Waktu</th><th class="px-4 py-3 text-right">Ukuran</th><th class="px-4 py-3"><span class="sr-only">Unduh</span></th></tr></thead>
                 <tbody class="divide-y divide-stone-100">

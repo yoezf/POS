@@ -9,7 +9,7 @@
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans text-stone-900 antialiased bg-canvas">
+<body class="font-sans text-stone-900 antialiased bg-mint">
     <div class="min-h-screen flex flex-col justify-center items-center px-4 py-8">
         <div class="flex items-center gap-3 mb-6">
             @if($business['logo'])
@@ -19,7 +19,7 @@
             @endif
             <span class="text-xl font-bold tracking-tight">{{ $business['name'] }}</span>
         </div>
-        <div class="w-full max-w-sm px-6 py-6 bg-white shadow-sm border border-stone-200 rounded-xl">
+        <div class="w-full max-w-sm px-6 py-6 bg-white shadow-frame rounded-3xl">
             {{ $slot }}
         </div>
         <p class="mt-6 text-xs text-stone-500">{{ config('pos.product.name') }}</p>
