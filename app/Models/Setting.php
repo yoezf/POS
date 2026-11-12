@@ -26,6 +26,8 @@ class Setting extends Model
         'ai_api_key' => '',        // encrypted
         'ai_model' => 'claude-haiku-5-5',
         'ai_daily_limit' => '30',  // questions per person per day
+        'qris_enabled' => '0',     // dynamic QRIS (QrisService), off until the owner pastes the link and agrees
+        'qris_link' => '',         // encrypted
         'margin_min' => '60',      // warn when a menu's margin is below this (%)
         'margin_drop' => '5',      // or when it fell this many points against the last 30 days
         'owner_whatsapp' => '',
@@ -36,6 +38,7 @@ class Setting extends Model
     public const PAYMENT_METHODS = [
         'cash' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer Bank', 'gopay' => 'GoPay', 'dana' => 'Dana',
         'shopeepay' => 'ShopeePay', 'ovo' => 'OVO', 'gofood' => 'GoFood', 'grabfood' => 'GrabFood', 'shopeefood' => 'ShopeeFood',
+        'qris_dinamis' => 'QRIS Dinamis',
     ];
 
     public static function allValues(): array
@@ -62,6 +65,11 @@ class Setting extends Model
     public static function paymentMethods(): array
     {
         $chosen = json_decode((string) self::get('payment_methods'), true) ?: ['cash'];
-        return array_values(array_intersect(array_keys(self::PAYMENT_METHODS), $chosen));
+        $methods = array_values(array_intersect(array_diff(array_keys(self::PAYMENT_METHODS), ['qris_dinamis']), $chosen));
+        // Dynamic QRIS is not ticked in the list: it is offered whenever it is set up and on.
+        if (self::get('qris_enabled') === '1' && (string) self::get('qris_link') !== '') {
+            $methods[] = 'qris_dinamis';
+        }
+        return $methods;
     }
 }

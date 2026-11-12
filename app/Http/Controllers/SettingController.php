@@ -25,6 +25,7 @@ class SettingController extends Controller
             'owner_whatsapp' => ['nullable', 'string', 'max:200', 'regex:/^[0-9+\-\s,]*$/'],
             'wa_token' => ['nullable', 'string', 'max:200'],
             'ai_api_key' => ['nullable', 'string', 'max:300'],
+            'qris_link' => ['nullable', 'string', 'max:300'],
             'ai_model' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Services\Ai\ClaudeProvider::MODELS))],
             'ai_daily_limit' => ['nullable', 'integer', 'min:1', 'max:500'],
         ], ['owner_whatsapp.regex' => 'Nomor WhatsApp hanya angka; pisahkan beberapa nomor dengan koma.']);
@@ -60,8 +61,33 @@ class SettingController extends Controller
             }
             $values['ai_enabled'] = $wantsOn ? '1' : '0';
         }
+        // QRIS dinamis: the pasted link holds the key, so it is checked, then stored encrypted.
+        if ($request->has('qris_form')) {
+            if (filled($data['qris_link'] ?? null)) {
+                if (!\App\Services\QrisService::parse($data['qris_link'])) {
+                    return back()->withErrors(['qris_link' => 'Tautan tidak dikenali. Bentuknya: https://api.kipay.biz.id/pay/qpg_pub_...'])->withInput();
+                }
+                $values['qris_link'] = \Illuminate\Support\Facades\Crypt::encryptString(trim($data['qris_link']));
+            }
+            if ($request->boolean('qris_link_clear')) {
+                $values['qris_link'] = '';
+            }
+            $wantsOn = $request->boolean('qris_enabled');
+            if ($wantsOn && ($values['qris_link'] ?? Setting::get('qris_link')) === '') {
+                return back()->withErrors(['qris_link' => 'Isi tautan QRIS dulu untuk menyalakannya.'])->withInput();
+            }
+            if ($wantsOn && !$request->boolean('qris_consent')) {
+                return back()->withErrors(['qris_consent' => 'Centang pernyataan risiko untuk menyalakan QRIS dinamis.'])->withInput();
+            }
+            $values['qris_enabled'] = $wantsOn ? '1' : '0';
+        }
         Setting::put($values);
         return redirect()->route('settings.edit')->with('ok', 'Pengaturan tersimpan.');
+    }
+
+    public function testQris(\App\Services\QrisService $qris)
+    {
+        return redirect()->to(route('settings.edit') . '#qris')->with('ok', $qris->check());
     }
 
     public function testWhatsApp()

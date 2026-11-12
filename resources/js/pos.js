@@ -30,6 +30,9 @@ export default function pos(boot) {
         cartOpen: false,       // phone: cart panel
         draft: null,           // topping / note dialog: { line, product, isNew }
         pay: null,             // pay dialog: { amounts: {method: amount}, error }
+        qris: null,            // the dynamic QRIS charge being paid: { id, status, amount, unique_code, ... }
+        qrisBusy: false,
+        qrisTimer: null,
         split: null,           // { key: qty paid now } while splitting the bill
         done: null,            // last paid sale, for the receipt buttons
         bills: null,           // open bill list dialog
@@ -49,6 +52,8 @@ export default function pos(boot) {
             }
             this.$watch(() => JSON.stringify([this.cart, this.disc, this.bill, this.takeaway]),
                 () => this.write(cartKey, { cart: this.cart, disc: this.disc, bill: this.bill, takeaway: this.takeaway }));
+            this.$watch('pay', v => { if (!v) this.qrisStop(); });
+            this.$watch(() => this.pay && this.pay.amounts.qris_dinamis, v => { if (this.qris && Math.round(Number(v) || 0) !== this.qris.requested_amount) this.qrisStop(); });
             this.showPhotos = this.read('pos_photos2', true) !== false;
             this.$watch('showPhotos', v => this.write('pos_photos2', v));
             this.queue = this.read(queueKey, []);
@@ -258,8 +263,42 @@ export default function pos(boot) {
             for (const n of [10000, 20000, 50000, 100000]) out.add(Math.ceil(d / n) * n);
             return [...out].filter(v => v >= d).sort((a, b) => a - b).slice(0, 5);
         },
+        // --- dynamic QRIS: ask for a code, wait until the provider says it is paid -------------------
+        async qrisCreate() {
+            const amount = Math.round(Number(this.pay.amounts.qris_dinamis) || 0);
+            if (amount < 1) { this.pay.error = 'Isi nominal QRIS dinamis.'; return; }
+            if (!this.online) { this.pay.error = 'QRIS dinamis butuh internet. Pakai cara bayar lain.'; return; }
+            this.qrisBusy = true; this.pay.error = '';
+            try {
+                const r = await this.send(this.boot.urls.qris, 'POST', { amount });
+                this.qris = { ...r, img: this.boot.urls.qris + '/' + r.id + '/qr' };
+                this.qrisPoll();
+            } catch (e) { this.pay.error = e.details || e.message; }
+            finally { this.qrisBusy = false; }
+        },
+        qrisPoll() {
+            clearTimeout(this.qrisTimer);
+            const q = this.qris;
+            if (!q || q.status !== 'pending') return;
+            this.qrisTimer = setTimeout(async () => {
+                try {
+                    const r = await this.send(this.boot.urls.qris + '/' + q.id, 'GET');
+                    if (this.qris && this.qris.id === q.id) this.qris = { ...this.qris, ...r };
+                } catch (e) { /* keep waiting */ }
+                this.qrisPoll();
+            }, 3000);
+        },
+        qrisStop() { clearTimeout(this.qrisTimer); this.qris = null; },
+        async qrisSimulate() {
+            try { this.qris = { ...this.qris, ...(await this.send(this.boot.urls.qris + '/' + this.qris.id + '/simulate', 'POST', {})) }; }
+            catch (e) { this.pay.error = e.details || e.message; }
+        },
+        get qrisPaid() { return !!this.qris && this.qris.status === 'paid'; },
         async confirmPay() {
             if (this.busy) return;
+            if (Number(this.pay && this.pay.amounts.qris_dinamis) > 0 && !(this.qrisPaid && this.qris.requested_amount === Math.round(Number(this.pay.amounts.qris_dinamis)))) {
+                this.pay.error = 'QRIS dinamis belum dibayar. Buat kode QR dan tunggu sampai lunas.'; return;
+            }
             const lines = this.split ? this.splitLines() : this.cart;
             const body = {
                 client_uuid: uuid(),
@@ -268,6 +307,7 @@ export default function pos(boot) {
                 payments: Object.entries(this.pay.amounts).map(([method, amount]) => ({ method, amount: Number(amount) || 0 })),
                 sale_id: this.bill ? this.bill.id : null,
                 takeaway: this.takeaway,
+                qris_id: this.qrisPaid ? this.qris.id : null,
             };
             this.busy = true; this.pay.error = '';
             try {

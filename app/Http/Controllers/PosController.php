@@ -55,7 +55,7 @@ class PosController extends Controller
                 })(),
                 'features' => ['openBill' => \App\Support\Plan::has('open_bill'), 'kitchen' => \App\Support\Plan::has('kitchen')],
                 'urls' => [
-                    'checkout' => route('pos.checkout'), 'shiftOpen' => route('pos.shift.open'), 'bills' => route('pos.bills'),
+                    'checkout' => route('pos.checkout'), 'qris' => url('/kasir/qris'), 'shiftOpen' => route('pos.shift.open'), 'bills' => route('pos.bills'),
                     'bill' => url('/kasir/bill'), 'receipt' => url('/struk'), 'catalog' => route('pos.catalog'),
                 ],
                 'business' => ['name' => Setting::get('business_name')],
@@ -103,6 +103,7 @@ class PosController extends Controller
             'payments.*.amount' => ['required', 'numeric', 'min:0'],
             'client_uuid' => ['nullable', 'uuid'],
             'sale_id' => ['nullable', 'integer'],
+            'qris_id' => ['nullable', 'uuid'],
         ]);
         $sale = $this->sales->checkout($request->user(), $this->outletId($request), $data);
         return response()->json($this->saleJson($sale));

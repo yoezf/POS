@@ -10,6 +10,7 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\QrisController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImportController;
@@ -55,6 +56,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
         Route::post('/pengaturan/tes-whatsapp', [SettingController::class, 'testWhatsApp'])->name('settings.wa-test');
+        Route::post('/pengaturan/tes-qris', [SettingController::class, 'testQris'])->name('settings.qris-test');
         Route::get('/cadangan', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/cadangan', [BackupController::class, 'store'])->name('backups.store');
         Route::get('/cadangan/{name}', [BackupController::class, 'download'])->name('backups.download');
@@ -85,6 +87,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:pos.sell')->group(function () {
         Route::get('/kasir', [PosController::class, 'show'])->name('pos.show');
         Route::get('/kasir/katalog', [PosController::class, 'catalog'])->name('pos.catalog');
+        Route::post('/kasir/qris', [QrisController::class, 'create'])->name('qris.create');
+        Route::get('/kasir/qris/{payment}', [QrisController::class, 'status'])->name('qris.status');
+        Route::get('/kasir/qris/{payment}/qr', [QrisController::class, 'image'])->name('qris.image');
+        Route::post('/kasir/qris/{payment}/simulate', [QrisController::class, 'simulate'])->name('qris.simulate');
         Route::post('/kasir/bayar', [PosController::class, 'checkout'])->name('pos.checkout');
         Route::post('/kasir/shift', [PosController::class, 'openShift'])->name('pos.shift.open');
         Route::middleware('plan:open_bill')->group(function () {

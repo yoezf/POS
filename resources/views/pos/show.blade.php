@@ -303,6 +303,34 @@
                                class="flex-1 rounded-lg border-stone-300 text-right text-lg focus:border-brand-500 focus:ring-brand-500">
                     </div>
                 </template>
+                {{-- Dynamic QRIS: code with the exact amount, then wait for the provider to report it paid --}}
+                <template x-if="'qris_dinamis' in pay.amounts">
+                    <div class="rounded-2xl border border-stone-200 bg-stone-50 p-4 text-center space-y-3">
+                        <template x-if="!qris">
+                            <button type="button" @click="qrisCreate()" :disabled="qrisBusy" class="w-full rounded-xl bg-brand-700 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+                                <span x-text="qrisBusy ? 'Membuat kode...' : 'Buat kode QR ' + money(pay.amounts.qris_dinamis || 0)"></span>
+                            </button>
+                        </template>
+                        <template x-if="qris">
+                            <div class="space-y-2">
+                                <img :src="qris.img" alt="Kode QRIS" class="mx-auto h-56 w-56 rounded-xl bg-white p-2" x-show="qris.status === 'pending'">
+                                <div x-show="qris.status === 'paid'" class="grid place-items-center py-6 text-pandan-700">
+                                    <x-heroicon-o-check-circle class="h-16 w-16" aria-hidden="true" />
+                                    <p class="mt-1 text-lg font-bold">Pembayaran diterima</p>
+                                </div>
+                                <p x-show="qris.status === 'expired'" class="py-4 font-semibold text-cabai-700">Kode kedaluwarsa. Buat kode baru.</p>
+                                <p x-show="qris.status === 'pending'" class="text-sm">Pelanggan membayar <strong class="tabular-nums" x-text="money(qris.amount)"></strong>
+                                    <span class="block text-xs text-stone-500" x-show="qris.unique_code" x-text="'(nota ' + money(qris.requested_amount) + ' + kode unik ' + qris.unique_code + ')'"></span></p>
+                                <p x-show="qris.status === 'pending'" class="text-xs text-stone-500">Menunggu pembayaran... berlaku sekitar <span x-text="Math.max(1, Math.ceil(qris.seconds_left / 60))"></span> menit</p>
+                                <div class="flex justify-center gap-2" x-show="qris.status !== 'paid'">
+                                    <button type="button" @click="qrisStop()" class="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm">Ganti kode</button>
+                                    <button type="button" x-show="qris.mode === 'sandbox' && qris.status === 'pending'" @click="qrisSimulate()" class="rounded-lg border border-kunyit-300 bg-kunyit-50 px-3 py-1.5 text-sm text-kunyit-900">Simulasikan bayar (sandbox)</button>
+                                </div>
+                                <p x-show="qris.mode === 'sandbox'" class="text-xs font-semibold text-kunyit-800">MODE SANDBOX: bukan uang sungguhan</p>
+                            </div>
+                        </template>
+                    </div>
+                </template>
                 <div x-show="'cash' in pay.amounts" class="flex flex-wrap gap-2">
                     <template x-for="v in cashSuggestions()" :key="v">
                         <button type="button" @click="quickCash(v)" class="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium tabular-nums"

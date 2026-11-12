@@ -21,6 +21,7 @@
     <legend class="font-semibold mb-2">Metode bayar yang diterima *</legend>
     <div class="flex flex-wrap gap-x-5 gap-y-2">
         @foreach(\App\Models\Setting::PAYMENT_METHODS as $key => $label)
+            @continue($key === 'qris_dinamis')
             <label class="inline-flex items-center gap-2 text-sm min-h-8">
                 <input type="checkbox" name="payment_methods[]" value="{{ $key }}" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600"
                     @checked(in_array($key, old('payment_methods', $chosen), true))>

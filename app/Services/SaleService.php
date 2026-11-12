@@ -6,6 +6,7 @@ use App\Models\Outlet;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Promo;
+use App\Models\QrisPayment;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Setting;
@@ -107,6 +108,7 @@ class SaleService
         $charged = $this->charged($outletId, $subtotal - $discount, !empty($data['takeaway']));
         $total = $charged['total'];
         [$payments, $paid, $change] = $this->payments($data['payments'] ?? [], $total);
+        $this->checkQris($outletId, $data['qris_id'] ?? null, $payments);
 
         return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $subtotal, $discount, $discountInfo, $approver, $total, $payments, $paid, $change, $charged) {
             $sale = $this->openBillToReplace($outletId, $data['sale_id'] ?? null) ?? new Sale();
@@ -124,6 +126,14 @@ class SaleService
             $this->kitchen->sendNew($sale, $lines);
             foreach ($payments as $p) {
                 Payment::create(['sale_id' => $sale->id] + $p);
+            }
+            if (!empty($data['qris_id']) && collect($payments)->contains('method', 'qris_dinamis')) {
+                // Locked: two sales cannot spend the same charge.
+                $q = QrisPayment::whereKey($data['qris_id'])->lockForUpdate()->first();
+                if (!$q || $q->sale_id) {
+                    throw ValidationException::withMessages(['payments' => 'Pembayaran QRIS ini sudah dipakai di penjualan lain.']);
+                }
+                $q->update(['sale_id' => $sale->id]);
             }
             foreach ($sale->items()->with('product')->get() as $item) {
                 $this->stock->consume($outletId, $item->product, $item->qty, $sale->number);
@@ -438,6 +448,25 @@ class SaleService
             throw ValidationException::withMessages(['payments' => 'Pilih cara bayar.']);
         }
         return [$stored, $paid, $change];
+    }
+
+    /** Paying with dynamic QRIS needs a charge of this outlet that the provider reported paid, for exactly that amount, not spent yet. */
+    private function checkQris(int $outletId, mixed $qrisId, array $payments): void
+    {
+        $amount = round((float) collect($payments)->where('method', 'qris_dinamis')->sum('amount'), 2);
+        if ($amount <= 0) {
+            return;
+        }
+        $q = $qrisId ? QrisPayment::find($qrisId) : null;
+        if (!$q || $q->outlet_id !== $outletId || !$q->isPaid()) {
+            throw ValidationException::withMessages(['payments' => 'Pembayaran QRIS dinamis belum diterima. Buat kode QR dan tunggu sampai lunas.']);
+        }
+        if ($q->sale_id) {
+            throw ValidationException::withMessages(['payments' => 'Pembayaran QRIS ini sudah dipakai di penjualan lain.']);
+        }
+        if (abs($amount - $q->requested_amount) > 0.005) {
+            throw ValidationException::withMessages(['payments' => 'Nominal QRIS tidak sama dengan kode yang dibayar pelanggan (Rp' . number_format($q->requested_amount, 0, ',', '.') . ').']);
+        }
     }
 
     private function openBillToReplace(int $outletId, mixed $saleId): ?Sale

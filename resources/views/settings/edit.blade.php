@@ -44,6 +44,56 @@
                 @endif
             </div>
         </fieldset>
+        <fieldset id="qris" class="border-t border-stone-200 pt-5 space-y-4">
+            <legend class="font-semibold pe-2">QRIS dinamis</legend>
+            <input type="hidden" name="qris_form" value="1">
+            <p class="text-sm text-stone-600">Kasir membuat kode QR dengan nominal tepat, pelanggan memindai, dan nota lunas otomatis setelah penyedia melaporkan pembayaran. Tempel tautan proyek dari penyedia (bentuk: <span class="font-mono">https://api.kipay.biz.id/pay/qpg_pub_...</span>). Tautan disimpan terenkripsi dan tidak pernah dikirim ke layar kasir.</p>
+            <div>
+                <x-input-label for="qris_link" value="Tautan QRIS" />
+                <x-text-input id="qris_link" name="qris_link" type="password" autocomplete="off" class="mt-1 block w-full font-mono" maxlength="300"
+                    :placeholder="$s['qris_link'] ? 'Tersimpan: ' . \App\Services\QrisService::maskedLink() . ' (isi hanya untuk mengganti)' : 'https://api.kipay.biz.id/pay/...'" />
+                <x-input-error :messages="$errors->get('qris_link')" class="mt-1" />
+                @if($s['qris_link'])
+                    <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="qris_link_clear" value="1" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600"> Hapus tautan</label>
+                @endif
+            </div>
+            <div class="rounded-xl border border-kunyit-200 bg-kunyit-50 p-3 text-sm text-kunyit-900 space-y-1">
+                <p class="font-semibold">Baca sebelum menyalakan</p>
+                <ul class="list-disc pl-5 space-y-0.5">
+                    <li>Penyedia ini mengenali pembayaran dengan <strong>mencocokkan</strong> nominal dan kode unik acak, bukan lewat QR dinamis dari bank. Pelanggan membayar <strong>nominal nota + kode unik</strong> (1 sampai 999 rupiah) yang tampil di layar kasir.</li>
+                    <li>Penyedia tidak memakai verifikasi identitas (KYC) dan belum berizin Bank Indonesia. Dana, biaya, dan pencairan adalah urusan Anda dengan penyedia.</li>
+                    <li>Sistem ini hanya mencatat nota lunas bila penyedia melaporkan pembayaran itu. Tidak ada pembayaran yang diterima tanpa laporan penyedia.</li>
+                </ul>
+            </div>
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="qris_consent" value="1" class="mt-0.5 rounded border-stone-300 text-brand-700 focus:ring-brand-600" @checked(old('qris_consent', $s['qris_enabled'] === '1'))>
+                <span>Saya memahami hal di atas dan menanggung risikonya.</span>
+            </label>
+            <x-input-error :messages="$errors->get('qris_consent')" />
+            <label class="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" name="qris_enabled" value="1" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600" @checked(old('qris_enabled', $s['qris_enabled'] === '1'))>
+                Nyalakan QRIS dinamis di kasir
+            </label>
+            @php $recentQris = \App\Models\QrisPayment::latest('created_at')->limit(8)->get(); @endphp
+            @if($recentQris->isNotEmpty())
+                <div class="overflow-x-auto rounded-xl border border-stone-200">
+                    <table class="w-full text-sm">
+                        <caption class="px-3 py-2 text-left text-xs text-stone-500">Kode QRIS terakhir. "Belum dipakai" yang sudah lunas berarti uang masuk tetapi nota belum dibuat.</caption>
+                        <thead class="bg-stone-50 text-left text-stone-600"><tr><th class="px-3 py-2">Waktu</th><th class="px-3 py-2">Nominal</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Nota</th></tr></thead>
+                        <tbody class="divide-y divide-stone-100">
+                            @foreach($recentQris as $q)
+                                <tr>
+                                    <td class="px-3 py-2 whitespace-nowrap">{{ $q->created_at->format('d/m H:i') }}@if($q->mode === 'sandbox') <span class="rounded bg-stone-100 px-1 text-xs">sandbox</span>@endif</td>
+                                    <td class="px-3 py-2 tabular-nums">Rp{{ number_format($q->amount, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-2">{{ ['pending' => 'Menunggu', 'paid' => 'Lunas', 'expired' => 'Kedaluwarsa'][$q->status] ?? $q->status }}</td>
+                                    <td class="px-3 py-2">{{ $q->sale_id ? 'Dipakai' : ($q->status === 'paid' ? 'Belum dipakai' : '-') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </fieldset>
         @if(\App\Support\Plan::has('ai'))
         <fieldset id="ai" class="border-t border-stone-200 pt-5 space-y-4">
             <legend class="font-semibold pe-2">Asisten AI (Tanya AI)</legend>
@@ -85,6 +135,12 @@
         @endif
         <x-primary-button>Simpan</x-primary-button>
     </form>
+    @if($s['qris_link'])
+        <form method="POST" action="{{ route('settings.qris-test') }}" class="mt-3 max-w-2xl">
+            @csrf
+            <x-secondary-button type="submit" class="gap-2"><x-heroicon-o-signal class="h-4 w-4" aria-hidden="true" />Tes tautan QRIS</x-secondary-button>
+        </form>
+    @endif
     @if($s['wa_token'] && $s['owner_whatsapp'])
         <form method="POST" action="{{ route('settings.wa-test') }}" class="mt-3 max-w-2xl">
             @csrf
