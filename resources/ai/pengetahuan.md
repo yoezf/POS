@@ -1,0 +1,74 @@
+## Kasir: berjualan
+Buka menu Kasir. Pertama buka shift dan isi uang modal yang ada di laci. Ketuk menu untuk memasukkan ke keranjang; topping dan catatan (misalnya "tidak pedas") dipilih saat menu diketuk. Tekan Bayar, pilih cara bayar, lalu cetak struk, kirim lewat Bluetooth, atau kirim ke WhatsApp pelanggan. Satu nota bisa dibayar dengan dua cara, misalnya sebagian tunai dan sebagian QRIS. Kembalian hanya bisa dari uang tunai. Opsi Bungkus/takeaway menghilangkan service charge. Tombol ikon foto di kasir menampilkan atau menyembunyikan foto menu.
+
+## Kasir: internet putus (offline)
+Kasir tetap bisa berjualan tanpa internet. Penjualan disimpan di perangkat dan dikirim otomatis saat internet kembali, dengan nomor "Tersimpan offline". Penjualan yang ditolak server tampil sebagai gagal dan bisa dihapus dari perangkat. Saat offline, foto menu tidak bisa dimuat (tampil ikon) dan diskon di atas batas yang butuh PIN atasan tidak bisa dipakai.
+
+## Open bill dan bagi tagihan (paket Usaha ke atas)
+Simpan bill untuk pelanggan yang bayar belakangan (nama atau nomor meja). Pesanan langsung terkirim ke dapur saat disimpan. Bayar nanti dari daftar bill. Bagi tagihan (split bill) memisahkan item yang dibayar sekarang ke nota sendiri. Menghapus bill yang sudah dikirim ke dapur dicatat dan dipantau di Pengawasan kasir.
+
+## Shift kasir dan kas laci
+Menu Shift. Saat menutup shift, hitung uang tunai di laci dan isi jumlahnya; sistem baru menunjukkan lebih atau kurang setelah disimpan. Uang yang seharusnya ada = modal awal + penjualan tunai, dikurangi pengeluaran yang diambil dari laci dan retur tunai. Shift tidak bisa ditutup bila masih ada open bill.
+
+## Diskon, promo, dan voucher
+Di keranjang tekan Beri diskon. Promo (menu Promo, paket Usaha ke atas) dibuat pemilik: persen atau rupiah, minimal belanja, batas diskon, hari dan jam berlaku (happy hour), tanggal, outlet, dan kode voucher. Kasir mengetuk promo atau mengetik kode voucher. Diskon manual bisa persen atau rupiah. Kasir tanpa izin diskon wajib menulis alasan, dan boleh sampai batas di Pengaturan usaha (bawaan 10%). Di atas batas itu perlu PIN atasan. Pemilik dan admin bisa memberi diskon berapa pun tanpa PIN. Server selalu menghitung ulang diskon.
+
+## PIN atasan
+Fitur paket Usaha ke atas. PIN 4 sampai 6 angka diatur di menu Pengguna (ubah pengguna, kolom PIN atasan); tiap PIN harus unik. Dipakai agar kasir bisa membatalkan penjualan, meretur, atau memberi diskon besar dengan persetujuan atasan yang punya izin itu, langsung di layar. Salah PIN 5 kali berturut-turut mengunci 10 menit. Setiap persetujuan tercatat (siapa meminta, siapa menyetujui) di Pengawasan kasir. PIN butuh internet, jadi tidak bisa dipakai saat kasir offline.
+
+## Membatalkan penjualan (void)
+Menu Penjualan, pilih nota, lalu Batalkan penjualan dengan alasan. Stok bahan kembali dan penjualan tidak dihitung lagi di shift dan laporan. Perlu izin pembatalan atau PIN atasan. Penjualan yang sudah punya retur tidak bisa dibatalkan seluruhnya.
+
+## Retur sebagian
+Menu Penjualan, buka nota yang lunas, bagian Retur sebagian. Isi jumlah item yang dikembalikan, alasan, dan dikembalikan lewat tunai atau cara bayar asli. Centang "Kembalikan bahannya ke stok" bila makanan masih layak, hilangkan centang bila sudah terbuang. Diskon, service, dan pajak ikut dikembalikan sebanding; retur terakhir mengambil sisanya persis. Retur tunai butuh shift yang sedang buka karena uang keluar dari laci. Retur tercatat sebagai nomor RTR- dan otomatis mengurangi penjualan, laba, dan kas shift di laporan. Butuh izin pembatalan atau PIN atasan.
+
+## Layar dapur
+Menu Layar Dapur (paket Usaha ke atas), dipakai di tablet. Pesanan baru muncul sendiri dengan bunyi; ketuk layar sekali agar browser mengizinkan suara. Ketuk Siap bila pesanan jadi. Tambahan dari bill yang sama datang sebagai tiket baru berisi tambahannya saja. Tiket bisa dicetak atau dikirim lewat Bluetooth.
+
+## Produk, kategori, satuan, dan foto menu
+Menu Produk: menu, bahan, dan topping. Satuan di menu Satuan. Foto menu opsional di form produk (JPG, PNG, atau WebP); dikecilkan otomatis, dan tanpa foto kasir menampilkan ikon. Foto disimpan di folder server dan tidak ikut cadangan database, jadi salin folder foto juga. Impor dari Excel (CSV) di menu Produk, Impor; tersedia berkas contoh; belum ada kolom foto.
+
+## Resep dan HPP (paket Usaha ke atas)
+Buat bahan (gula, susu, cup), lalu isi resep di tiap menu. Setiap penjualan mengurangi bahan sesuai resep dan menghitung HPP (harga pokok) per porsi dari harga beli terbaru. Margin menu = harga jual dikurangi HPP. Dasbor memberi peringatan bila margin turun atau di bawah batas di Pengaturan usaha.
+
+## Stok, pembelian, dan supplier
+Menu Stok menampilkan stok per outlet dan kartu stok per barang. Pembelian (paket Usaha ke atas): catat tiap belanja; satuan beli boleh beda dari satuan stok; harga beli terbaru menjadi HPP; pembelian yang salah bisa dibatalkan. Supplier dikelola di menu Supplier. Daftar belanja otomatis menandai bahan yang stoknya di bawah minimum atau diperkirakan habis kurang dari 3 hari, dengan jumlah beli untuk sekitar 7 hari dari pemakaian 14 hari terakhir, dikelompokkan per supplier.
+
+## Hitung stok dan barang keluar
+Hitung stok (paket Usaha ke atas): hitung barang di tempat tanpa melihat angka sistem; selisih muncul setelah disimpan dan masuk laba rugi. Lakukan rutin, misalnya tiap minggu. Barang keluar: catat barang rusak, basi, tumpah, atau dicicip supaya stok dan laba rugi tetap benar.
+
+## Transfer stok antar outlet (paket Pro)
+Kirim dari gudang ke outlet. Outlet penerima mengisi jumlah yang benar-benar datang lalu menekan Terima. Transfer bisa dibatalkan sebelum diterima.
+
+## Pajak dan service charge (paket Usaha ke atas)
+Diatur per outlet di menu Outlet: nama dan persen pajak (misalnya PB1 10%), persen service, dan apakah harga sudah termasuk pajak. Di laporan, pajak tidak dihitung sebagai pendapatan karena disetor ke pemda; service dihitung sebagai pendapatan usaha.
+
+## Pengeluaran operasional dan laba bersih (paket Usaha ke atas)
+Menu Pengeluaran: catat sewa, gaji, listrik, gas, ongkir, perawatan, atau kategori buatan sendiri, dengan tanggal (tidak boleh di masa depan), nominal, dan catatan. Centang "Diambil dari laci kasir" bila uangnya keluar dari laci; kas yang seharusnya ada di shift yang sedang buka berkurang. Membeli bahan baku dicatat di Pembelian, bukan di sini, agar tidak terhitung dua kali. Pengeluaran yang dihapus tetap meninggalkan jejak. Laba rugi menampilkan laba kotor, laba sebelum biaya operasional, biaya per kategori, dan laba bersih.
+
+## Laporan
+Dasbor: penjualan hari ini dibanding kemarin pada jam yang sama, grafik harian, metode bayar. Laporan penjualan: per hari dan per metode bayar (cocokkan total QRIS dengan mutasi rekening). Menu terlaris: jumlah terjual, penjualan, dan margin. Laba rugi: penjualan bersih dikurangi HPP, barang keluar, selisih stok, lalu biaya operasional menjadi laba bersih. Semua laporan bisa difilter per outlet dan tanggal dan diunduh sebagai Excel (CSV). Paket Gratis hanya melihat laporan 30 hari terakhir. Ringkasan harian bisa dikirim ke WhatsApp pemilik.
+
+## Pengawasan kasir
+Menu Pengawasan kasir (paket Usaha ke atas) menampilkan per kasir: transaksi, pembatalan, diskon, bill yang dihapus, selisih kas, dan persetujuan atasan. Tanda muncul bila pembatalan di atas 3% transaksi, diskon di atas 10% transaksi, open bill dihapus setelah dikirim ke dapur, atau kas sering kurang. Tanda bukan bukti kecurangan; periksa nota dan rekaman bila perlu.
+
+## Ringkasan harian ke WhatsApp
+Pengaturan usaha, bagian Ringkasan harian ke WhatsApp: isi nomor WhatsApp pemilik dan token Fonnte. Dikirim otomatis tiap malam (bawaan jam 23.00) dan perlu penjadwal (cron) aktif di server. Pakai nomor pengirim khusus, bukan nomor pribadi, karena layanan tidak resmi bisa membuat nomor pengirim diblokir WhatsApp. Ada tombol kirim pesan tes.
+
+## Pengguna, peran, dan izin
+Menu Pengguna: pemilik atau admin membuat akun, mengikat kasir ke satu outlet, dan membuat kata sandi baru bila ada yang lupa. Peran bawaan: Pemilik (semua izin), Admin, Kasir, Dapur, Gudang. Mengatur peran dan izin sendiri (menu Peran & izin) adalah fitur paket Pro. Jumlah pengguna dibatasi paket; pengguna yang melebihi batas dijeda.
+
+## Paket, lisensi, dan masa percobaan
+Paket Gratis, Usaha, dan Pro dengan batas outlet dan pengguna berbeda (lihat tabel paket). Instalasi baru berjalan sebagai Pro selama 14 hari tanpa lisensi. Kode lisensi dimasukkan di menu Paket & lisensi. Setelah lisensi berakhir ada masa tenggang 7 hari, lalu sistem turun ke Gratis; data tidak hilang, fitur paket di atasnya terkunci.
+
+## Cadangan data
+Cadangan otomatis tiap malam jam 02.00 dan menyimpan 14 terakhir; butuh penjadwal (cron) aktif di server. Pemilik bisa mengunduhnya di menu Cadangan data. Memulihkan memakai perintah pos:restore di server. Foto menu tidak ikut cadangan database.
+
+## Tanya AI (asisten laporan)
+Menu Tanya AI untuk pengguna dengan izin Tanya AI (pemilik dan admin bawaan), fitur paket Pro. Pemilik menyalakannya di Pengaturan usaha bagian Asisten AI dengan kunci API Claude milik usaha dan persetujuan pengiriman data ringkasan. AI hanya membaca laporan, tidak mengubah data, dan alat yang tersedia mengikuti izin laporan penanya. Bisa membuat berkas PDF atau Excel (berlaku 24 jam). Ada batas pertanyaan per orang per hari.
+
+## Perangkat: printer dan tablet
+Menu Tes perangkat untuk mencoba printer dan layar. Struk Bluetooth butuh aplikasi RawBT yang tersambung ke printer. Struk terpotong atau terlipat berarti ukuran kertas di Pengaturan usaha (58 atau 80 mm) tidak sama dengan printer.
+
+## Masalah umum
+"Halaman kedaluwarsa" saat menyimpan: halaman terlalu lama terbuka, muat ulang lalu ulangi. Lupa kata sandi: minta pemilik atau admin membuat kata sandi baru di menu Pengguna. Stok minus: ada pembelian yang belum dicatat atau resepnya salah; catat pembelian lalu hitung stok. "Buka shift dulu": kasir harus membuka shift sebelum berjualan. Menu tidak tampil di kasir: periksa produknya aktif dan bertipe menu. Fitur terkunci: lihat paket di menu Paket & lisensi.

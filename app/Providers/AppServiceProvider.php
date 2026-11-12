@@ -12,6 +12,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(\App\Services\Ai\AiProvider::class, \App\Services\Ai\ClaudeProvider::class);
         //
     }
 

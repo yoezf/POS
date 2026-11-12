@@ -22,6 +22,10 @@ class Setting extends Model
         'receipt_footer' => 'Terima kasih, sampai jumpa lagi!',
         'setup_completed_at' => null,
         'discount_limit_pct' => '10', // a cashier may give this much without a supervisor's PIN (%)
+        'ai_enabled' => '0',       // the AI assistant (Tanya AI) is off until the owner agrees and adds a key
+        'ai_api_key' => '',        // encrypted
+        'ai_model' => 'claude-haiku-5-5',
+        'ai_daily_limit' => '30',  // questions per person per day
         'margin_min' => '60',      // warn when a menu's margin is below this (%)
         'margin_drop' => '5',      // or when it fell this many points against the last 30 days
         'owner_whatsapp' => '',

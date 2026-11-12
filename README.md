@@ -24,6 +24,7 @@ Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 1
 - Foto menu (opsional, dikecilkan otomatis) disimpan di `storage/app/public/products` (butuh `php artisan storage:link`). Foto TIDAK ikut cadangan database: salin folder itu juga. Tanpa foto, kasir menampilkan ikon.
 - PIN atasan (paket Usaha ke atas): pembatalan, retur, dan diskon di atas batas (Pengaturan, default 10%) butuh PIN orang yang berizin; semua persetujuan tampil di Pengawasan kasir. PIN diatur di menu Pengguna. Demo: PIN pemilik 1234.
 - Promo & voucher (menu Promo), pengeluaran operasional dan laba bersih (menu Pengeluaran, termasuk kas dari laci), retur sebagian (menu Penjualan > detail). Retur disimpan sebagai penjualan bernilai minus yang menunjuk ke aslinya, jadi laporan, kas shift, dan stok otomatis ikut.
+- Tanya AI (paket Pro, izin `ai.ask`): chat laporan untuk pemilik dan admin lewat Claude. Nyalakan di Pengaturan usaha > Asisten AI dengan kunci API milik usaha (disimpan terenkripsi) dan persetujuan data. AI hanya membaca lewat alat yang membungkus laporan yang ada dan mengikuti izin penanya; bisa membuat PDF/Excel (berlaku 24 jam, dihapus `php artisan ai:bersihkan`, terjadwal tiap jam) dan menjawab soal sistem dari `resources/ai/pengetahuan.md` (perbarui bila fitur berubah; ada tes yang menjaganya cocok dengan config). Vendor lain bisa ditambah lewat antarmuka `AppServicesAiAiProvider`.
 - Nama produk: `POS_PRODUCT_NAME` di `.env`. WhatsApp penjual di halaman paket: `POS_VENDOR_WHATSAPP`.
 
 ## Pengawasan untuk owner (paket Usaha)

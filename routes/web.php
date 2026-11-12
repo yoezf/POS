@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
@@ -57,6 +58,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/cadangan', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/cadangan', [BackupController::class, 'store'])->name('backups.store');
         Route::get('/cadangan/{name}', [BackupController::class, 'download'])->name('backups.download');
+    });
+
+    Route::middleware(['can:ai.ask', 'plan:ai'])->group(function () {
+        Route::get('/tanya-ai', [AiController::class, 'index'])->name('ai.index');
+        Route::post('/tanya-ai', [AiController::class, 'ask'])->name('ai.ask');
+        Route::get('/tanya-ai/berkas/{file}', [AiController::class, 'file'])->name('ai.file');
+        Route::post('/tanya-ai/baru', [AiController::class, 'reset'])->name('ai.reset');
     });
 
     Route::middleware(['can:expenses.manage', 'plan:expenses'])->group(function () {

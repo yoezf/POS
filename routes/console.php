@@ -9,5 +9,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Needs the server's cron: * * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
+Schedule::command('ai:bersihkan')->hourly();
 Schedule::command('pos:backup')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('pos:summary')->dailyAt(config('pos.summary_at'))->withoutOverlapping();

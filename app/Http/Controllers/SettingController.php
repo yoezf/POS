@@ -24,6 +24,9 @@ class SettingController extends Controller
             'margin_drop' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'owner_whatsapp' => ['nullable', 'string', 'max:200', 'regex:/^[0-9+\-\s,]*$/'],
             'wa_token' => ['nullable', 'string', 'max:200'],
+            'ai_api_key' => ['nullable', 'string', 'max:300'],
+            'ai_model' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Services\Ai\ClaudeProvider::MODELS))],
+            'ai_daily_limit' => ['nullable', 'integer', 'min:1', 'max:500'],
         ], ['owner_whatsapp.regex' => 'Nomor WhatsApp hanya angka; pisahkan beberapa nomor dengan koma.']);
         $values = [
             'margin_min' => (string) ($data['margin_min'] ?? 60),
@@ -36,6 +39,26 @@ class SettingController extends Controller
         }
         if ($request->boolean('wa_token_clear')) {
             $values['wa_token'] = '';
+        }
+        // Asisten AI: on only with the owner's agreement and a key; the key is stored encrypted like the WhatsApp token.
+        if ($request->has('ai_form')) {
+            $values['ai_model'] = $data['ai_model'] ?? 'claude-haiku-5-5';
+            $values['ai_daily_limit'] = (string) ($data['ai_daily_limit'] ?? 30);
+            if (filled($data['ai_api_key'] ?? null)) {
+                $values['ai_api_key'] = \Illuminate\Support\Facades\Crypt::encryptString(trim($data['ai_api_key']));
+            }
+            if ($request->boolean('ai_api_key_clear')) {
+                $values['ai_api_key'] = '';
+            }
+            $wantsOn = $request->boolean('ai_enabled');
+            $hasKey = ($values['ai_api_key'] ?? Setting::get('ai_api_key')) !== '';
+            if ($wantsOn && !$hasKey) {
+                return back()->withErrors(['ai_api_key' => 'Isi kunci API dulu untuk menyalakan asisten AI.'])->withInput();
+            }
+            if ($wantsOn && !$request->boolean('ai_consent')) {
+                return back()->withErrors(['ai_consent' => 'Centang persetujuan pengiriman data ringkasan ke penyedia AI.'])->withInput();
+            }
+            $values['ai_enabled'] = $wantsOn ? '1' : '0';
         }
         Setting::put($values);
         return redirect()->route('settings.edit')->with('ok', 'Pengaturan tersimpan.');
