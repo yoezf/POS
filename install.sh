@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install POS UMKM on a server, from the app folder:
+# Install Hormone Growth on a server, from the app folder:
 #   1. Create an empty MySQL database and user for this business.
 #   2. cp .env.example .env   then fill APP_URL, DB_DATABASE, DB_USERNAME, DB_PASSWORD.
 #   3. bash install.sh --username=pemilik

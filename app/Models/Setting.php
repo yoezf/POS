@@ -15,7 +15,7 @@ class Setting extends Model
 
     /** Defaults for a new business; anything saved in the table wins. */
     public const DEFAULTS = [
-        'business_name' => 'POS UMKM',
+        'business_name' => 'Hormone Growth',
         'logo' => null,
         'payment_methods' => '["cash","qris","transfer"]',
         'receipt_paper' => '58',

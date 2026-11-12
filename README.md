@@ -1,4 +1,4 @@
-# POS UMKM
+# Hormone Growth
 
 Kasir dan back-office untuk usaha makanan & minuman. Ditulis dari nol (Laravel 12, PHP 8.2+, MySQL 8, Blade + Tailwind + Alpine), tanpa kode pihak ketiga selain library open source berlisensi MIT.
 

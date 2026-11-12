@@ -4,7 +4,7 @@
     <div>
         <x-input-label for="business_name" value="Nama usaha *" />
         <x-text-input id="business_name" name="business_name" class="mt-1 block w-full" required maxlength="100"
-            :value="old('business_name', $s['business_name'] === 'POS UMKM' ? '' : $s['business_name'])" placeholder="mis. Kedai Kopi Senja" />
+            :value="old('business_name', $s['business_name'] === 'Hormone Growth' ? '' : $s['business_name'])" placeholder="mis. Kedai Kopi Senja" />
         <p class="text-xs text-stone-500 mt-1">Tampil di struk, layar kasir, dan pesan WhatsApp.</p>
     </div>
     <div>

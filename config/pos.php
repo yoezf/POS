@@ -48,7 +48,7 @@ return [
 
     // The product itself (not the business using it): rename it here once the name is chosen.
     'product' => [
-        'name' => env('POS_PRODUCT_NAME', 'POS UMKM'),
+        'name' => env('POS_PRODUCT_NAME', 'Hormone Growth'),
         'vendor_whatsapp' => env('POS_VENDOR_WHATSAPP'), // shown on the package page, e.g. 6281234567890
     ],
 

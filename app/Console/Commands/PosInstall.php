@@ -21,7 +21,7 @@ class PosInstall extends Command
         {--username=pemilik : Username of the owner account}
         {--password= : Owner password (min. 8 characters); generated when left out}';
 
-    protected $description = 'Pasang POS UMKM ke database kosong (tabel, peran, outlet pertama, akun pemilik)';
+    protected $description = 'Pasang Hormone Growth ke database kosong (tabel, peran, outlet pertama, akun pemilik)';
 
     public function handle(): int
     {
