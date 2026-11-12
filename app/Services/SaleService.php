@@ -105,7 +105,7 @@ class SaleService
         $lines = $this->buildLines($data['items'] ?? []);
         $subtotal = round(array_sum(array_column($lines, 'total')), 2);
         [$discount, $discountInfo, $approver] = $this->discount($user, $outletId, $data, $subtotal);
-        $charged = $this->charged($outletId, $subtotal - $discount, !empty($data['takeaway']));
+        $charged = $this->charged($outletId, $subtotal - $discount, !empty($data['takeaway']), $data['charge_service'] ?? null, $data['charge_tax'] ?? null);
         $total = $charged['total'];
         [$payments, $paid, $change] = $this->payments($data['payments'] ?? [], $total);
         $this->checkQris($outletId, $data['qris_id'] ?? null, $payments);
@@ -153,7 +153,7 @@ class SaleService
             throw ValidationException::withMessages(['label' => 'Beri nama open bill, misalnya "Meja 3".']);
         }
         $subtotal = round(array_sum(array_column($lines, 'total')), 2);
-        $charged = $this->charged($outletId, $subtotal, !empty($data['takeaway']));
+        $charged = $this->charged($outletId, $subtotal, !empty($data['takeaway']), $data['charge_service'] ?? null, $data['charge_tax'] ?? null);
 
         return DB::transaction(function () use ($user, $outletId, $shift, $data, $lines, $label, $subtotal, $charged) {
             $sale = $this->openBillToReplace($outletId, $data['sale_id'] ?? null) ?? new Sale();
@@ -358,10 +358,10 @@ class SaleService
     }
 
     /** Sale fields for service and tax at this outlet: takeaway, rates, amounts and the total. */
-    private function charged(int $outletId, float $base, bool $takeaway): array
+    private function charged(int $outletId, float $base, bool $takeaway, ?bool $service = null, ?bool $tax = null): array
     {
         $outlet = Outlet::findOrFail($outletId);
-        $c = Charges::for($outlet, $base, $takeaway);
+        $c = Charges::for($outlet, $base, $takeaway, $service === null ? null : (bool) $service, $tax === null ? null : (bool) $tax);
         return [
             'takeaway' => $takeaway, 'service_rate' => $c['service_rate'], 'service' => $c['service'],
             'tax_name' => $c['tax_rate'] > 0 ? $outlet->tax_name : null, 'tax_rate' => $c['tax_rate'], 'tax' => $c['tax'],

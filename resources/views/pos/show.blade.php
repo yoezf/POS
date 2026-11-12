@@ -147,10 +147,20 @@
                         <button type="button" x-show="disc" @click="clearDiscount()" class="rounded-lg p-1 text-stone-500 hover:bg-stone-200" aria-label="Hapus diskon"><x-heroicon-o-x-mark class="h-4 w-4" aria-hidden="true" /></button>
                     </span>
                 </div>
-                <label class="flex items-center gap-2 text-sm" x-show="Number(boot.charges.serviceRate) > 0">
-                    <input type="checkbox" x-model="takeaway" class="rounded border-stone-300 text-brand-700 focus:ring-brand-600">
-                    Bungkus / takeaway <span class="text-stone-500">(tanpa service)</span>
-                </label>
+                <div class="space-y-1.5 text-sm" x-show="Number(boot.charges.serviceRate) > 0 || Number(boot.charges.taxRate) > 0">
+                    <label class="flex items-center gap-2" x-show="Number(boot.charges.serviceRate) > 0">
+                        <input type="checkbox" x-model="useService" class="h-5 w-5 rounded border-stone-300 text-brand-700 focus:ring-brand-600">
+                        Kenakan service <span class="text-stone-500" x-text="pct(boot.charges.serviceRate)"></span>
+                    </label>
+                    <label class="flex items-center gap-2" x-show="Number(boot.charges.taxRate) > 0">
+                        <input type="checkbox" x-model="useTax" class="h-5 w-5 rounded border-stone-300 text-brand-700 focus:ring-brand-600">
+                        Kenakan <span x-text="boot.charges.taxName || 'pajak'"></span> <span class="text-stone-500" x-text="pct(boot.charges.taxRate)"></span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" x-model="takeaway" @change="if (takeaway) useService = false" class="h-5 w-5 rounded border-stone-300 text-brand-700 focus:ring-brand-600">
+                        Bungkus / takeaway <span class="text-stone-500">(label di dapur)</span>
+                    </label>
+                </div>
                 <div class="space-y-1 text-sm text-stone-600" x-show="dueCharges.service || dueCharges.tax">
                     <div class="flex justify-between" x-show="dueCharges.service"><span x-text="'Service ' + pct(dueCharges.sr) + (boot.charges.included ? ' (termasuk)' : '')"></span><span class="tabular-nums" x-text="money(dueCharges.service)"></span></div>
                     <div class="flex justify-between" x-show="dueCharges.tax"><span x-text="boot.charges.taxName + ' ' + pct(dueCharges.tr) + (boot.charges.included ? ' (termasuk)' : '')"></span><span class="tabular-nums" x-text="money(dueCharges.tax)"></span></div>

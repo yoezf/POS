@@ -25,7 +25,9 @@ export default function pos(boot) {
         cart: [],
         disc: null,            // applied discount: { kind: 'promo'|'percent'|'amount', promo?, value, reason, pin }
         discountSheet: null,   // the open discount dialog
-        takeaway: false,       // bungkus: no service charge
+        takeaway: false,       // bungkus: a label for the kitchen (ticking it also unticks service)
+        useService: false,     // service and PB1 are ticked per sale, unticked by default
+        useTax: false,
         bill: null,            // { id, label } when an open bill is loaded
         cartOpen: false,       // phone: cart panel
         draft: null,           // topping / note dialog: { line, product, isNew }
@@ -47,11 +49,11 @@ export default function pos(boot) {
             // The cart survives a reload, a locked phone or a dropped connection.
             const saved = this.read(cartKey, null);
             if (saved) {
-                this.cart = saved.cart || []; this.disc = saved.disc || (saved.discount > 0 ? { kind: 'amount', value: saved.discount, reason: '', pin: '' } : null); this.bill = saved.bill || null; this.takeaway = !!saved.takeaway;
+                this.cart = saved.cart || []; this.disc = saved.disc || (saved.discount > 0 ? { kind: 'amount', value: saved.discount, reason: '', pin: '' } : null); this.bill = saved.bill || null; this.takeaway = !!saved.takeaway; this.useService = !!saved.useService; this.useTax = !!saved.useTax;
                 lineKey = this.cart.reduce((m, l) => Math.max(m, l.key), 0) + 1;
             }
-            this.$watch(() => JSON.stringify([this.cart, this.disc, this.bill, this.takeaway]),
-                () => this.write(cartKey, { cart: this.cart, disc: this.disc, bill: this.bill, takeaway: this.takeaway }));
+            this.$watch(() => JSON.stringify([this.cart, this.disc, this.bill, this.takeaway, this.useService, this.useTax]),
+                () => this.write(cartKey, { cart: this.cart, disc: this.disc, bill: this.bill, takeaway: this.takeaway, useService: this.useService, useTax: this.useTax }));
             this.$watch('pay', v => { if (!v) this.qrisStop(); });
             this.$watch(() => this.pay && this.pay.amounts.qris_dinamis, v => { if (this.qris && Math.round(Number(v) || 0) !== this.qris.requested_amount) this.qrisStop(); });
             this.showPhotos = this.read('pos_photos2', true) !== false;
@@ -181,7 +183,7 @@ export default function pos(boot) {
         get total() { return this.charges(this.base).total; },
         // Same math as App\Support\Charges (the server's figure is what gets saved).
         charges(base) {
-            const c = this.boot.charges, sr = this.takeaway ? 0 : Number(c.serviceRate) || 0, tr = Number(c.taxRate) || 0;
+            const c = this.boot.charges, sr = this.useService ? Number(c.serviceRate) || 0 : 0, tr = this.useTax ? Number(c.taxRate) || 0 : 0;
             if (c.included) {
                 const tax = Math.round(base * tr / (100 + tr));
                 return { service: Math.round((base - tax) * sr / (100 + sr)), tax, total: base, sr, tr };
@@ -223,7 +225,7 @@ export default function pos(boot) {
         step(l, d) { l.qty += d; if (l.qty <= 0) this.cart.splice(this.cart.indexOf(l), 1); },
         clear() {
             if (this.cart.length && !confirm('Kosongkan keranjang?')) return;
-            this.cart = []; this.disc = null; this.bill = null; this.split = null; this.takeaway = false;
+            this.cart = []; this.disc = null; this.bill = null; this.split = null; this.takeaway = false; this.useService = false; this.useTax = false;
         },
         items(lines) {
             return lines.map(l => ({ product_id: l.product_id, qty: l.qty, note: l.note || null, toppings: l.toppings.map(t => ({ product_id: t.id, qty: t.qty })) }));
@@ -306,7 +308,7 @@ export default function pos(boot) {
                 ...this.discountBody,
                 payments: Object.entries(this.pay.amounts).map(([method, amount]) => ({ method, amount: Number(amount) || 0 })),
                 sale_id: this.bill ? this.bill.id : null,
-                takeaway: this.takeaway,
+                takeaway: this.takeaway, charge_service: this.useService, charge_tax: this.useTax,
                 qris_id: this.qrisPaid ? this.qris.id : null,
             };
             this.busy = true; this.pay.error = '';
@@ -330,7 +332,7 @@ export default function pos(boot) {
                     l.qty -= p.qty;
                 }
                 this.cart = this.cart.filter(l => l.qty > 0);
-            } else { this.cart = []; this.disc = null; this.takeaway = false; }
+            } else { this.cart = []; this.disc = null; this.takeaway = false; this.useService = false; this.useTax = false; }
             this.split = null; this.bill = null; this.pay = null; this.cartOpen = false;
             this.done = { ...sale, phone: '' };
         },
@@ -381,8 +383,8 @@ export default function pos(boot) {
             const label = prompt('Nama open bill (mis. Meja 3, Pak Budi):', this.bill ? this.bill.label : '');
             if (!label) return;
             try {
-                await this.send(this.boot.urls.bill, 'POST', { items: this.items(this.cart), label, sale_id: this.bill ? this.bill.id : null, takeaway: this.takeaway });
-                this.cart = []; this.bill = null; this.disc = null; this.takeaway = false;
+                await this.send(this.boot.urls.bill, 'POST', { items: this.items(this.cart), label, sale_id: this.bill ? this.bill.id : null, takeaway: this.takeaway, charge_service: this.useService, charge_tax: this.useTax });
+                this.cart = []; this.bill = null; this.disc = null; this.takeaway = false; this.useService = false; this.useTax = false;
             } catch (e) { this.error = e.details || e.message; }
         },
         async loadBill(b) {
@@ -390,7 +392,7 @@ export default function pos(boot) {
             try {
                 const data = await this.send(this.boot.urls.bill + '/' + b.id, 'GET');
                 this.cart = data.lines.map(l => ({ key: lineKey++, ...l, note: l.note || '', toppings: l.toppings }));
-                this.bill = { id: data.id, label: data.label }; this.bills = null; this.split = null; this.takeaway = !!data.takeaway;
+                this.bill = { id: data.id, label: data.label }; this.bills = null; this.split = null; this.takeaway = !!data.takeaway; this.useService = !!data.charge_service; this.useTax = !!data.charge_tax;
             } catch (e) { this.error = e.details || e.message; }
         },
         async deleteBill(b) {

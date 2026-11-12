@@ -132,6 +132,7 @@ class PosController extends Controller
         $items = $sale->items()->whereNull('parent_id')->with('toppings')->get();
         return response()->json([
             'id' => $sale->id, 'label' => $sale->label, 'takeaway' => $sale->takeaway,
+            'charge_service' => $sale->service_rate > 0, 'charge_tax' => $sale->tax_rate > 0,   // what the bill was saved with
             'lines' => $items->map(fn ($i) => [
                 'product_id' => $i->product_id, 'name' => $i->name, 'price' => $i->price, 'qty' => $i->qty, 'note' => $i->note,
                 'toppings' => $i->toppings->map(fn ($t) => ['id' => $t->product_id, 'name' => $t->name, 'price' => $t->price, 'qty' => $i->qty ? $t->qty / $i->qty : 1])->values(),
@@ -158,6 +159,8 @@ class PosController extends Controller
             'items.*.toppings.*.qty' => ['required', 'numeric', 'gt:0'],
             'note' => ['nullable', 'string', 'max:255'],
             'takeaway' => ['nullable', 'boolean'],
+            'charge_service' => ['nullable', 'boolean'],
+            'charge_tax' => ['nullable', 'boolean'],
         ]);
     }
 
