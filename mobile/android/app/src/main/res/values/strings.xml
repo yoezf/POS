@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hormone Growth</string>
+    <string name="title_activity_main">Hormone Growth</string>
+    <string name="package_name">id.hormonegrowth.pos</string>
+    <string name="custom_url_scheme">id.hormonegrowth.pos</string>
+</resources>

@@ -1,0 +1,7 @@
+{
+  "appId": "id.hormonegrowth.pos",
+  "appName": "Hormone Growth",
+  "webDir": "www",
+  "android": { "allowMixedContent": true },
+  "server": { "cleartext": true }
+}

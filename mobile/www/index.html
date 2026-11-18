@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hormone Growth</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1f5d46;font-family:system-ui,sans-serif;color:#1c1917}
+form{background:#fff;border-radius:16px;padding:24px;width:min(92vw,380px)}
+h1{margin:0 0 4px;font-size:20px}p{margin:0 0 16px;color:#57534e;font-size:14px}
+input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d6d3d1;border-radius:8px;font-size:16px}
+button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:#1f5d46;color:#fff;font-size:16px;font-weight:600}
+small{display:block;margin-top:12px;color:#a8a29e}
+</style></head><body>
+<form id="f"><h1>Hormone Growth</h1><p>Masukkan alamat server sistem Anda.</p>
+<input id="u" type="url" inputmode="url" placeholder="https://pos.contoh.com" required autocomplete="off">
+<button>Buka</button><small id="r"></small></form>
+<script>
+var u=document.getElementById('u'),k='hg_server';
+try{var s=localStorage.getItem(k);if(s&&!location.hash){location.replace(s)}else if(s){u.value=s}}catch(e){}
+document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=u.value.trim().replace(/\/+$/,'');
+if(!/^https?:\/\//.test(v))v='http://'+v;try{localStorage.setItem(k,v)}catch(e){}location.replace(v+'/login')};
+document.getElementById('r').innerHTML='Untuk mengganti alamat: <a href="/index.html#ganti">ubah server</a>';
+</script></body></html>
