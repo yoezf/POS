@@ -53,9 +53,12 @@
                 <div class="flex gap-2">
                     <div class="relative flex-1">
                         <x-heroicon-o-magnifying-glass class="h-5 w-5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                        <input id="search" type="search" x-model="search" placeholder="Cari menu atau kode..." autocomplete="off"
+                        <input id="search" type="search" x-model="search" placeholder="Cari menu atau kode..." autocomplete="off" @keydown.enter.prevent="searchEnter()"
                                class="w-full rounded-lg border-stone-300 pl-10 focus:border-brand-500 focus:ring-brand-500">
                     </div>
+                    <button type="button" @click="openScan()" title="Scan barcode dengan kamera" aria-label="Scan barcode"
+                            class="shrink-0 grid h-[42px] w-[42px] place-items-center rounded-lg border border-brand-700 bg-brand-700 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                        <x-heroicon-o-qr-code class="h-5 w-5" aria-hidden="true" /></button>
                     <button type="button" @click="showPhotos = !showPhotos" :aria-pressed="showPhotos" :title="showPhotos ? 'Sembunyikan foto menu' : 'Tampilkan foto menu'"
                             :class="showPhotos ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-stone-600 border-stone-300'"
                             class="shrink-0 grid h-[42px] w-[42px] place-items-center rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
@@ -236,6 +239,37 @@
                     <button type="button" @click="draft = null" class="flex-1 rounded-xl border border-stone-300 py-3 font-medium">Batal</button>
                     <button type="button" @click="saveDraft()" class="flex-1 rounded-xl bg-brand-600 text-white py-3 font-semibold hover:bg-brand-700" x-text="draft.isNew ? 'Tambahkan' : 'Simpan'"></button>
                 </div>
+            </div>
+        </div>
+    </template>
+
+    {{-- Barcode scanner: the camera fills the screen; every scan adds the menu to the cart and the camera stays open --}}
+    <template x-if="scan">
+        <div class="fixed inset-0 z-[60] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label="Scan barcode" @keydown.escape.window="closeScan()">
+            <div class="flex items-center justify-between px-4 py-3">
+                <h2 class="font-semibold">Scan barcode</h2>
+                <button type="button" @click="closeScan()" class="rounded-full bg-white/15 p-2" aria-label="Tutup"><x-heroicon-o-x-mark class="h-5 w-5" aria-hidden="true" /></button>
+            </div>
+            <div class="relative min-h-0 flex-1 bg-stone-900">
+                <video x-ref="scanVideo" playsinline muted autoplay class="h-full w-full object-cover" x-show="!scan.error"></video>
+                <div class="pointer-events-none absolute inset-0 grid place-items-center" x-show="!scan.error">
+                    <div class="h-40 w-72 max-w-[80%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,.35)]"></div>
+                </div>
+                <div class="absolute inset-0 grid place-items-center p-6 text-center" x-show="scan.error" x-cloak>
+                    <p class="max-w-sm text-sm text-white/90" x-text="scan.error"></p>
+                </div>
+            </div>
+            <div class="space-y-3 bg-stone-900 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+                <p class="rounded-xl px-4 py-2.5 text-center text-sm font-semibold" :class="scan.ok ? 'bg-pandan-700/30 text-pandan-100' : 'bg-cabai-700/40 text-cabai-100'" x-text="scan.msg" role="status"></p>
+                <form @submit.prevent="scanManual()" class="flex gap-2">
+                    <label for="scan-manual" class="sr-only">Ketik kode barcode</label>
+                    <input id="scan-manual" x-model="scan.manual" inputmode="numeric" autocomplete="off" placeholder="Ketik kode jika kamera sulit membaca"
+                           class="min-w-0 flex-1 rounded-xl border-0 bg-white/10 text-base text-white placeholder:text-white/50 focus:ring-2 focus:ring-white/60">
+                    <button type="submit" class="rounded-xl bg-white/15 px-4 font-semibold">Tambah</button>
+                </form>
+                <button type="button" @click="closeScan()" class="w-full rounded-xl bg-brand-600 py-3 font-semibold hover:bg-brand-700">
+                    Selesai <span class="font-normal text-white/80" x-text="count ? '(' + count + ' item, ' + money(total) + ')' : ''"></span>
+                </button>
             </div>
         </div>
     </template>

@@ -143,6 +143,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/satuan', [UnitController::class, 'index'])->name('units.index');
         Route::post('/satuan', [UnitController::class, 'store'])->name('units.store');
         Route::put('/satuan/{unit}', [UnitController::class, 'update'])->name('units.update');
+        Route::get('/produk/barcode-baru', [ProductController::class, 'newBarcode'])->name('products.barcode');
         Route::get('/produk/impor', [ProductImportController::class, 'show'])->name('products.import');
         Route::get('/produk/impor/contoh', [ProductImportController::class, 'template'])->name('products.import.template');
         Route::post('/produk/impor', [ProductImportController::class, 'store'])->name('products.import.store');

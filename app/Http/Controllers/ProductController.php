@@ -17,7 +17,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $products = Product::with(['category', 'unit', 'recipeItems.ingredient.unit', 'recipeItems.unit'])
-            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%' . $request->q . '%')->orWhere('sku', $request->q)))
+            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%' . $request->q . '%')->orWhere('sku', $request->q)->orWhere('barcode', $request->q)))
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
             ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->category))
             ->orderByDesc('is_active')->orderBy('type')->orderBy('name')
@@ -50,11 +50,21 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('ok', "{$product->name} disimpan.");
     }
 
+    /** A fresh in-store EAN-13 for the "Buat barcode" button on the product form. */
+    public function newBarcode()
+    {
+        return response()->json(['code' => \App\Support\Barcode::generate()]);
+    }
+
     private function save(Request $request, Product $product): Product
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'sku' => ['nullable', 'string', 'max:40', Rule::unique('products')->ignore($product)],
+            'barcode' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9.\- ]+$/', Rule::unique('products', 'barcode')->ignore($product),
+                // 13 digits is an EAN-13: with a wrong check digit no scanner will ever read it.
+                fn ($attr, $value, $fail) => preg_match('/^\d{13}$/', trim((string) $value)) && !\App\Support\Barcode::validEan13(trim($value))
+                    ? $fail('Digit terakhir barcode 13 angka ini tidak cocok (EAN-13), jadi tidak akan terbaca kamera. Periksa lagi angkanya.') : null],
             'type' => ['required', Rule::in(array_keys(Product::TYPES))],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'unit_id' => ['required', 'integer', Rule::exists('units', 'id')],
@@ -83,6 +93,7 @@ class ProductController extends Controller
         $product->fill([
             'name' => $data['name'],
             'sku' => $data['sku'] ?? null,
+            'barcode' => filled($data['barcode'] ?? null) ? trim($data['barcode']) : null,
             'type' => $data['type'],
             'category_id' => $data['category_id'] ?? null,
             'unit_id' => $data['unit_id'],

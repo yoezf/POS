@@ -2,7 +2,24 @@
 // numbers shown are only a preview. A payment that cannot reach the server is kept in an
 // offline queue on this device and sent again with the same client_uuid (saved once).
 
+import { startScanner, scanError } from './scanner';
+
 const rupiah = new Intl.NumberFormat('id-ID');
+
+// A short beep (and a buzz where the device has one) so the cashier knows a scan was taken, without looking.
+let beepContext = null;
+function beep(ok) {
+    try { navigator.vibrate && navigator.vibrate(ok ? 60 : [80, 60, 80]); } catch (e) { /* no vibration */ }
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        beepContext = beepContext || new Ctx();
+        const o = beepContext.createOscillator(), g = beepContext.createGain();
+        o.frequency.value = ok ? 880 : 220; g.gain.value = 0.08;
+        o.connect(g); g.connect(beepContext.destination);
+        o.start(); o.stop(beepContext.currentTime + (ok ? 0.08 : 0.25));
+    } catch (e) { /* no sound */ }
+}
 
 // crypto.randomUUID exists only on https or localhost; a laptop server reached over WiFi (http://192.168.x.x) has neither.
 const uuid = () => crypto.randomUUID ? crypto.randomUUID()
@@ -43,6 +60,8 @@ export default function pos(boot) {
         error: '',
         queue: [],
         online: navigator.onLine,
+        scan: null,            // the barcode scanner dialog: { error, msg, ok, manual }
+        stopScan: null,
         showPhotos: true,      // tiles with a photo (or icon) on top; off = compact tiles
 
         init() {
@@ -90,7 +109,7 @@ export default function pos(boot) {
             const q = this.search.trim().toLowerCase();
             return this.catalog.products.filter(p =>
                 (this.category === null || p.category_id === this.category) &&
-                (!q || p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase() === q));
+                (!q || p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase() === q || (p.barcode || '').toLowerCase() === q));
         },
 
         // --- cart -----------------------------------------------------------------------------
@@ -193,6 +212,44 @@ export default function pos(boot) {
         },
         get dueCharges() { return this.charges(this.split ? this.splitBase : this.base); },
         pct(v) { return String(Number(v)).replace('.', ',') + '%'; },
+
+        // --- barcode: the phone or tablet camera, or a scanner that types like a keyboard -------------
+        async openScan() {
+            this.scan = { error: '', msg: 'Arahkan kamera ke barcode produk', ok: true, manual: '' };
+            await this.$nextTick();
+            try { this.stopScan = await startScanner(this.$refs.scanVideo, code => this.onCode(code, true)); }
+            catch (e) { if (this.scan) this.scan.error = scanError(e); }
+        },
+        closeScan() {
+            try { this.stopScan && this.stopScan(); } catch (e) { /* already stopped */ }
+            this.stopScan = null; this.scan = null;
+        },
+        /** A barcode (or SKU) read: add that menu to the cart. The camera sees one code many times a second: the same code counts again only after it left the view for a moment. */
+        onCode(raw, fromCamera = false) {
+            const code = String(raw || '').trim();
+            if (!code) return;
+            const now = Date.now(), gap = now - (this.lastAt || 0);
+            this.lastAt = now;   // every sighting counts, so a code held steadily in view stays "the same scan"
+            if (fromCamera && code === this.lastCode && gap < 900) return;
+            this.lastCode = code;
+            const p = this.catalog.products.find(x => x.barcode === code || (x.sku && x.sku === code));
+            if (!p) {
+                beep(false);
+                const msg = 'Kode ' + code + ' tidak ada di menu.';
+                if (this.scan) { this.scan.ok = false; this.scan.msg = msg; } else { this.error = msg; }
+                return;
+            }
+            if (p.toppings.length && this.scan) this.closeScan();   // a menu with toppings needs the choice dialog
+            this.add(p);
+            beep(true);
+            if (this.scan) { this.scan.ok = true; this.scan.msg = '+ ' + p.name; }
+        },
+        scanManual() { const s = this.scan; if (!s || !s.manual) return; const c = s.manual; s.manual = ''; this.onCode(c); },
+        /** Enter in the search box: a keyboard-style scanner sends the code and Enter. */
+        searchEnter() {
+            const q = this.search.trim();
+            if (q && this.catalog.products.some(x => x.barcode === q || (x.sku && x.sku === q))) { this.onCode(q); this.search = ''; }
+        },
 
         add(p) {
             if (p.toppings.length) {

@@ -1,6 +1,21 @@
 {
+  "node_modules/@zxing/browser/esm/index.js": {
+    "file": "assets/esm-26JavyiD.js",
+    "name": "esm",
+    "src": "node_modules/@zxing/browser/esm/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@zxing/library/esm/index.js"
+    ]
+  },
+  "node_modules/@zxing/library/esm/index.js": {
+    "file": "assets/esm-BobJZ93_.js",
+    "name": "esm",
+    "src": "node_modules/@zxing/library/esm/index.js",
+    "isDynamicEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-iNZeR86a.css",
+    "file": "assets/app-DdVt0mhW.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,9 +24,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CfiyZuBX.js",
+    "file": "assets/app-DzKk8LH2.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/@zxing/browser/esm/index.js",
+      "node_modules/@zxing/library/esm/index.js"
+    ]
   }
 }

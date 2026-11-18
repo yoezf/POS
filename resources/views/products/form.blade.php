@@ -67,6 +67,17 @@
                     <x-text-input id="sku" name="sku" class="mt-1 block w-full" maxlength="40" :value="old('sku', $product->sku)" />
                 </div>
             </div>
+            <div x-data="{ busy: false, err: '' }">
+                <x-input-label for="barcode" value="Barcode (opsional)" />
+                <div class="mt-1 flex gap-2">
+                    <x-text-input id="barcode" name="barcode" class="block w-full font-mono" maxlength="40" inputmode="numeric" autocomplete="off" :value="old('barcode', $product->barcode)" placeholder="mis. 8999999012345" />
+                    <button type="button" :disabled="busy" class="shrink-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium hover:bg-stone-50 disabled:opacity-60"
+                            @click="busy = true; err = ''; fetch(@js(route('products.barcode')), { headers: { Accept: 'application/json' } }).then(r => r.json()).then(d => { document.getElementById('barcode').value = d.code }).catch(() => err = 'Gagal membuat barcode.').finally(() => busy = false)">Buat barcode</button>
+                </div>
+                <x-input-error :messages="$errors->get('barcode')" class="mt-1" />
+                <p x-show="err" x-cloak class="mt-1 text-xs text-cabai-700" x-text="err"></p>
+                <p class="mt-1 text-xs text-stone-500">Kode pada kemasan, dipindai kasir lewat kamera HP atau tablet. Belum punya? Tekan Buat barcode untuk kode toko sendiri, lalu cetak dan tempel di produk.</p>
+            </div>
             <div class="grid sm:grid-cols-3 gap-4">
                 <div x-show="type !== 'bahan'">
                     <x-input-label for="price" value="Harga jual (Rp)" />

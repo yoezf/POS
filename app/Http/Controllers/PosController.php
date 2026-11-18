@@ -77,7 +77,7 @@ class PosController extends Controller
             'categories' => Category::orderBy('sort')->orderBy('name')->get(['id', 'name'])
                 ->filter(fn ($c) => $menus->contains('category_id', $c->id))->values(),
             'products' => $menus->map(fn ($p) => [
-                'id' => $p->id, 'name' => $p->name, 'price' => $p->price, 'category_id' => $p->category_id, 'sku' => $p->sku, 'image' => $p->imageUrl(),
+                'id' => $p->id, 'name' => $p->name, 'price' => $p->price, 'category_id' => $p->category_id, 'sku' => $p->sku, 'barcode' => $p->barcode, 'image' => $p->imageUrl(),
                 'toppings' => $p->toppings->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'price' => $t->price])->values(),
             ])->values(),
         ];
