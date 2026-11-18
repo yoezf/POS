@@ -20,11 +20,11 @@ class ProductImportController extends Controller
     {
         $rows = [
             ProductImport::COLUMNS,
-            ['Es Kopi Susu', 'menu', 'Kopi', 'Cup', '18000', '', 'KS01', 'tidak', 'ya', '', ''],
-            ['Air Mineral', 'menu', 'Minuman', 'Pcs', '5000', '2500', '', 'ya', 'tidak', '12', '48'],
-            ['Extra Shot', 'topping', '', 'Porsi', '5000', '', '', 'tidak', '', '', ''],
-            ['Susu UHT', 'bahan', '', 'Liter', '', '18000', '', 'ya', '', '5', '20'],
-            ['Gula Aren', 'bahan', '', 'Kg', '', '35000', '', 'ya', '', '1', '2,5'],
+            ['Es Kopi Susu', 'menu', 'Kopi', 'Cup', '18000', '', 'KS01', '', 'tidak', 'ya', '', ''],
+            ['Air Mineral', 'menu', 'Minuman', 'Pcs', '5000', '2500', '', '8999999012342', 'ya', 'tidak', '12', '48'],
+            ['Extra Shot', 'topping', '', 'Porsi', '5000', '', '', '', 'tidak', '', '', ''],
+            ['Susu UHT', 'bahan', '', 'Liter', '', '18000', '', '', 'ya', '', '5', '20'],
+            ['Gula Aren', 'bahan', '', 'Kg', '', '35000', '', '', 'ya', '', '1', '2,5'],
         ];
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');

@@ -230,7 +230,7 @@ export default function pos(boot) {
             if (!code) return;
             const now = Date.now(), gap = now - (this.lastAt || 0);
             this.lastAt = now;   // every sighting counts, so a code held steadily in view stays "the same scan"
-            if (fromCamera && code === this.lastCode && gap < 900) return;
+            if (fromCamera && code === this.lastCode && gap < 1500) return;
             this.lastCode = code;
             const p = this.catalog.products.find(x => x.barcode === code || (x.sku && x.sku === code));
             if (!p) {

@@ -25,6 +25,7 @@
                     <dt class="font-mono">harga_jual</dt><dd>Boleh 18000 atau 18.000. Tidak dipakai untuk bahan.</dd>
                     <dt class="font-mono">hpp</dt><dd>Harga beli per satuan. Menu yang punya resep menghitung HPP dari resepnya.</dd>
                     <dt class="font-mono">sku</dt><dd>Kode produk (opsional). Kalau diisi, produk dicocokkan lewat kode ini.</dd>
+                    <dt class="font-mono">barcode</dt><dd>Kode pada kemasan (opsional), dipindai kasir lewat kamera. Tidak boleh kembar. Kode 13 angka harus EAN-13 yang benar. Sel kosong tidak menghapus barcode yang sudah ada.</dd>
                     <dt class="font-mono">stok_dihitung</dt><dd>ya atau tidak. Menu dari resep isi tidak, stoknya lewat bahan.</dd>
                     <dt class="font-mono">ke_dapur</dt><dd>ya atau tidak: menu ini muncul di Layar Dapur.</dd>
                     <dt class="font-mono">stok_minimum</dt><dd>Batas peringatan stok menipis.</dd>

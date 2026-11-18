@@ -5,17 +5,18 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Unit;
+use App\Support\Barcode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Products from a CSV saved by Excel or Google Sheets. Every row is checked first; if any row is wrong
  * nothing is saved and the errors are returned with their row number. A row matches an existing
- * product by SKU, else by name, and updates it. Stok awal is only put on products created by the import.
+ * product by SKU, else by name, and updates it; a barcode is kept unique and must be readable (EAN-13 check digit). Stok awal is only put on products created by the import.
  */
 class ProductImport
 {
-    public const COLUMNS = ['nama', 'jenis', 'kategori', 'satuan', 'harga_jual', 'hpp', 'sku', 'stok_dihitung', 'ke_dapur', 'stok_minimum', 'stok_awal'];
+    public const COLUMNS = ['nama', 'jenis', 'kategori', 'satuan', 'harga_jual', 'hpp', 'sku', 'barcode', 'stok_dihitung', 'ke_dapur', 'stok_minimum', 'stok_awal'];
 
     public const MAX_ROWS = 2000;
 
@@ -103,6 +104,7 @@ class ProductImport
         $errors = [];
         $clean = [];
         $seen = [];
+        $seenBarcode = [];
         foreach ($parsed['rows'] as $r) {
             $err = function (string $m) use (&$errors, $r) { $errors[] = "Baris {$r['_line']}: $m"; };
             $name = mb_substr($r['nama'] ?? '', 0, 200);
@@ -141,7 +143,27 @@ class ProductImport
             }
             $seen[$key] = $r['_line'];
 
-            $clean[] = compact('name', 'type', 'unit', 'nums', 'track', 'kitchen') + ['sku' => ($r['sku'] ?? '') ?: null, 'category' => $r['kategori'] ?? '', 'line' => $r['_line']];
+            $barcode = trim($r['barcode'] ?? '');
+            if ($barcode !== '') {
+                if (mb_strlen($barcode) > 40 || !preg_match('/^[A-Za-z0-9.\- ]+$/', $barcode)) {
+                    $err('barcode hanya huruf, angka, titik, minus, atau spasi, maksimal 40.');
+                } elseif (preg_match('/^\d{13}$/', $barcode) && !Barcode::validEan13($barcode)) {
+                    $err("barcode $barcode (13 angka) digit terakhirnya tidak cocok dengan EAN-13, jadi tidak akan terbaca kamera.");
+                } elseif (isset($seenBarcode[Str::lower($barcode)])) {
+                    $err("barcode $barcode sudah dipakai di baris " . $seenBarcode[Str::lower($barcode)] . '.');
+                } else {
+                    // Taken by a different product than the one this row updates?
+                    $row = ($r['sku'] ?? '') !== '' ? Product::where('sku', $r['sku'])->first() : null;
+                    $row ??= Product::whereRaw('LOWER(name) = ?', [Str::lower($name)])->first();
+                    $owner = Product::where('barcode', $barcode)->first();
+                    if ($owner && $owner->id !== $row?->id) {
+                        $err("barcode $barcode sudah dipakai produk \"{$owner->name}\".");
+                    }
+                }
+                $seenBarcode[Str::lower($barcode)] = $r['_line'];
+            }
+
+            $clean[] = compact('name', 'type', 'unit', 'nums', 'track', 'kitchen') + ['sku' => ($r['sku'] ?? '') ?: null, 'barcode' => $barcode ?: null, 'category' => $r['kategori'] ?? '', 'line' => $r['_line']];
             if (count($errors) >= 50) {
                 $errors[] = 'Berhenti memeriksa setelah 50 kesalahan.';
                 break;
@@ -174,6 +196,9 @@ class ProductImport
                 ]);
                 if ($c['sku']) {
                     $product->sku = $c['sku'];
+                }
+                if ($c['barcode']) {
+                    $product->barcode = $c['barcode'];   // an empty cell keeps the barcode it has
                 }
                 $product->save();
                 $isNew ? $created++ : $updated++;

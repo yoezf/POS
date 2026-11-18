@@ -14,6 +14,7 @@ use App\Http\Controllers\QrisController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImportController;
+use App\Http\Controllers\ProductLabelController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
@@ -144,6 +145,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/satuan', [UnitController::class, 'store'])->name('units.store');
         Route::put('/satuan/{unit}', [UnitController::class, 'update'])->name('units.update');
         Route::get('/produk/barcode-baru', [ProductController::class, 'newBarcode'])->name('products.barcode');
+        Route::get('/produk/label', [ProductLabelController::class, 'index'])->name('products.labels');
+        Route::post('/produk/label/buat', [ProductLabelController::class, 'make'])->name('products.labels.make');
+        Route::post('/produk/label/cetak', [ProductLabelController::class, 'print'])->name('products.labels.print');
         Route::get('/produk/impor', [ProductImportController::class, 'show'])->name('products.import');
         Route::get('/produk/impor/contoh', [ProductImportController::class, 'template'])->name('products.import.template');
         Route::post('/produk/impor', [ProductImportController::class, 'store'])->name('products.import.store');
