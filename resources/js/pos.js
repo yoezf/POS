@@ -3,6 +3,7 @@
 // offline queue on this device and sent again with the same client_uuid (saved once).
 
 import { startScanner, scanError } from './scanner';
+import sendIntent from './btprint';
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
@@ -414,12 +415,12 @@ export default function pos(boot) {
         // --- receipts -----------------------------------------------------------------------------
         print() { window.open(this.done.receipt + '?print=1', '_blank', 'noopener'); },
         async bluetooth() {
-            try { const r = await this.send(this.done.escpos, 'GET'); location.href = r.intent; }
-            catch (e) { this.error = 'Struk Bluetooth gagal: ' + e.message; }
+            try { const r = await this.send(this.done.escpos, 'GET'); await sendIntent(r.intent); }
+            catch (e) { this.error = 'Struk Bluetooth gagal: ' + (e.message || e); }
         },
         async kitchenBluetooth() {
-            try { const r = await this.send(this.done.kitchen.escpos, 'GET'); location.href = r.intent; }
-            catch (e) { this.error = 'Tiket dapur Bluetooth gagal: ' + e.message; }
+            try { const r = await this.send(this.done.kitchen.escpos, 'GET'); await sendIntent(r.intent); }
+            catch (e) { this.error = 'Tiket dapur Bluetooth gagal: ' + (e.message || e); }
         },
         async whatsapp() {
             const digits = (this.done.phone || '').replace(/\D/g, '').replace(/^0/, '62');

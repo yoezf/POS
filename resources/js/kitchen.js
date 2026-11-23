@@ -1,4 +1,5 @@
 // Layar Dapur: polls the open tickets, beeps when a new one arrives, marks tickets ready.
+import sendIntent from './btprint';
 
 export default function kitchen(boot) {
     let known = null;
@@ -51,8 +52,8 @@ export default function kitchen(boot) {
         },
         print(t) { window.open(this.boot.urls.base + '/' + t.id + '/tiket?print=1', '_blank', 'noopener'); },
         async bluetooth(t) {
-            try { const r = await this.send(this.boot.urls.base + '/' + t.id + '/escpos'); location.href = r.intent; }
-            catch (e) { this.error = 'Tiket Bluetooth gagal.'; }
+            try { const r = await this.send(this.boot.urls.base + '/' + t.id + '/escpos'); await sendIntent(r.intent); }
+            catch (e) { this.error = 'Tiket Bluetooth gagal: ' + (e.message || e); }
         },
 
         beep() {

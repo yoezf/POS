@@ -8,8 +8,8 @@
             try {
                 const r = await fetch('{{ route('device.escpos') }}', { headers: { Accept: 'application/json' } });
                 if (!r.ok) throw new Error('server ' + r.status);
-                location.href = (await r.json()).intent;
-            } catch (e) { this.msg = 'Gagal menyiapkan tes Bluetooth: ' + e.message; }
+                await window.hgPrint((await r.json()).intent);
+            } catch (e) { this.msg = 'Gagal menyiapkan tes Bluetooth: ' + (e.message || e); }
         },
         beep() {
             try {
@@ -31,7 +31,8 @@
                 <a href="{{ route('device.receipt', ['print' => 1]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">
                     <x-heroicon-o-printer class="h-4 w-4" aria-hidden="true" />Cetak tes (printer USB / WiFi)</a>
                 <button type="button" @click="bluetooth()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50">
-                    <x-heroicon-o-signal class="h-4 w-4" aria-hidden="true" />Tes printer Bluetooth (RawBT)</button>
+                    <x-heroicon-o-signal class="h-4 w-4" aria-hidden="true" />Tes printer Bluetooth</button>
+                <button type="button" x-show="window.hgNativeApp()" x-cloak @click="window.hgChoosePrinter().catch(e => msg = e.message)" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50">Pilih printer (aplikasi)</button>
             </div>
             <p class="text-xs text-stone-500" x-show="!android">Printer Bluetooth hanya lewat HP/tablet Android dengan aplikasi RawBT yang sudah tersambung ke printer.</p>
         </section>
