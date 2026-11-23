@@ -3,5 +3,5 @@
   "appName": "Hormone Growth",
   "webDir": "www",
   "android": { "allowMixedContent": true },
-  "server": { "cleartext": true }
+  "server": { "cleartext": true, "allowNavigation": ["*"] }
 }
