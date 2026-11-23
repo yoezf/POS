@@ -14,7 +14,7 @@
 <div x-data="pos(@js($boot))" class="h-full flex flex-col" @keydown.escape.window="draft = null; pay = null; bills = null">
 
     {{-- Top bar --}}
-    <header class="h-14 shrink-0 bg-brand-700 text-white flex items-center gap-2 px-3">
+    <header class="h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] shrink-0 bg-brand-700 text-white flex items-center gap-2 px-3">
         <a href="{{ route('dashboard') }}" class="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white" aria-label="Kembali ke dasbor"><x-heroicon-o-arrow-left class="h-5 w-5" aria-hidden="true" /></a>
         <span class="h-8 w-8 rounded-lg bg-white/15 grid place-items-center" aria-hidden="true"><x-heroicon-o-shopping-cart class="h-5 w-5" /></span>
         <span class="font-semibold truncate">{{ $boot['business']['name'] }}</span>

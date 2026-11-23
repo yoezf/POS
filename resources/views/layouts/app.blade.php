@@ -81,7 +81,7 @@
   <div class="min-h-screen md:flex bg-canvas relative lg:min-h-0 lg:h-full lg:rounded-[28px] lg:overflow-hidden lg:shadow-frame">
     {{-- Sidebar: drawer on phones, a column on wider screens --}}
     <aside id="menu-utama" :class="open ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-brand-700 text-white/85 flex flex-col transform transition-transform duration-200 ease-out motion-reduce:transition-none
+           class="fixed inset-y-0 left-0 z-40 pt-[env(safe-area-inset-top)] w-72 max-w-[85vw] bg-brand-700 text-white/85 flex flex-col transform transition-transform duration-200 ease-out motion-reduce:transition-none
                   md:sticky md:top-0 md:h-screen md:w-64 md:max-w-none md:translate-x-0 md:shrink-0 lg:static lg:h-auto"
            :aria-hidden="(!open && window.innerWidth < 768).toString()">
         <div class="h-20 shrink-0 flex items-center gap-3 px-5">
@@ -141,7 +141,7 @@
     <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 z-30 bg-kecap-950/50 md:hidden" aria-hidden="true"></div>
 
     <div class="flex-1 min-w-0 lg:flex lg:flex-col lg:min-h-0">
-        <header class="sticky top-0 z-20 h-16 lg:h-20 shrink-0 bg-canvas/90 backdrop-blur flex items-center gap-3 px-4 sm:px-6">
+        <header class="sticky top-0 z-20 h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] lg:h-[calc(5rem+env(safe-area-inset-top))] shrink-0 bg-canvas/90 backdrop-blur flex items-center gap-3 px-4 sm:px-6">
             <button type="button" @click="open = true" class="md:hidden p-2 -ml-2 rounded-xl text-stone-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     aria-label="Buka menu" aria-controls="menu-utama" :aria-expanded="open.toString()">
                 <x-heroicon-o-bars-3 class="h-6 w-6" aria-hidden="true" />

@@ -3,5 +3,6 @@
   "appName": "Hormone Growth",
   "webDir": "www",
   "android": { "allowMixedContent": true },
+  "plugins": { "SystemBars": { "insetsHandling": "native" } },
   "server": { "cleartext": true, "allowNavigation": ["*"] }
 }
