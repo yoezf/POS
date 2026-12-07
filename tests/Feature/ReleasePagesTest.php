@@ -38,4 +38,20 @@ class ReleasePagesTest extends TestCase
         $this->actingAs($this->user('Pemilik'))->get(route('help'))->assertOk()
             ->assertSee('Mulai pertama kali')->assertSee('Laba rugi')->assertSee(route('products.import'), false);
     }
+
+    public function test_setup_points_the_owner_to_product_creation_after_saving(): void
+    {
+        (new RolesSeeder())->run();
+        $this->actingAs($this->user('Pemilik'));
+
+        $this->get(route('setup.show'))->assertOk()->assertSee('Siapkan kasir pertama');
+        $this->followingRedirects()->post(route('setup.store'), [
+            'business_name' => 'Kedai Uji',
+            'outlet_name' => 'Outlet Uji',
+            'payment_methods' => ['cash'],
+            'receipt_paper' => '58',
+        ])->assertOk()->assertSee('Pengaturan tersimpan')
+            ->assertSee('Tambah produk')
+            ->assertSee('href="' . route('products.create') . '"', false);
+    }
 }
