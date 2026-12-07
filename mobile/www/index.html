@@ -13,7 +13,7 @@ small{display:block;margin-top:12px;color:#a8a29e}
 <input id="u" type="url" inputmode="url" placeholder="https://pos.contoh.com" required autocomplete="off">
 <button>Buka</button><small id="r"></small></form>
 <script>
-var u=document.getElementById('u'),k='hg_server',D='http://192.168.1.3:8041'; // shortcut: default server baked in per build, set it to the customer's HTTPS address
+var u=document.getElementById('u'),k='hg_server',D='http://127.0.0.1:8041'; // shortcut: default server baked in per build, set it to the customer's HTTPS address
 try{var s=localStorage.getItem(k);s=s||D;if(!location.hash){location.replace(s+'/login')}else{u.value=s}}catch(e){}
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=u.value.trim().replace(/\/+$/,'');
 if(!/^https?:\/\//.test(v))v='http://'+v;try{localStorage.setItem(k,v)}catch(e){}location.replace(v+'/login')};

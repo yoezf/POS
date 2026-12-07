@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import com.getcapacitor.BridgeActivity;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,13 +36,22 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().addJavascriptInterface(new Object() {
             @JavascriptInterface public void print(String id, String base64) { start(id, base64); }
             @JavascriptInterface public void choose(String id) { start(id, null); }
+            @JavascriptInterface public void scan(String id) { scanCode(id); }
         }, "HgNative");
+    }
+
+    /** Google's code scanner: its own camera screen, no camera permission or HTTPS needed. Returns the raw code. */
+    private void scanCode(String id) {
+        runOnUiThread(() -> GmsBarcodeScanning.getClient(this).startScan()
+            .addOnSuccessListener(b -> done(id, true, String.valueOf(b.getRawValue()).replaceAll("[^A-Za-z0-9. -]", "")))
+            .addOnCanceledListener(() -> done(id, false, "batal"))
+            .addOnFailureListener(e -> done(id, false, "Pemindai tidak tersedia di HP ini (butuh Google Play Services).")));
     }
 
     private SharedPreferences prefs() { return getSharedPreferences("btprint", Context.MODE_PRIVATE); }
 
     private void done(String id, boolean ok, String message) {
-        String js = "window.__hgDone&&window.__hgDone(" + id + "," + ok + ",'" + message.replace("'", " ") + "')";
+        String js = "window.__hgDone&&window.__hgDone(" + id + "," + ok + ",'" + message.replaceAll("[\\r\\n\\\\']", " ") + "')";
         runOnUiThread(() -> getBridge().getWebView().evaluateJavascript(js, null));
     }
 

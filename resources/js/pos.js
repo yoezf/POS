@@ -3,7 +3,7 @@
 // offline queue on this device and sent again with the same client_uuid (saved once).
 
 import { startScanner, scanError } from './scanner';
-import sendIntent from './btprint';
+import sendIntent, { scanNative } from './btprint';
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
@@ -215,7 +215,17 @@ export default function pos(boot) {
         pct(v) { return String(Number(v)).replace('.', ',') + '%'; },
 
         // --- barcode: the phone or tablet camera, or a scanner that types like a keyboard -------------
+        /** In the Android app the phone's own code scanner runs (no HTTPS needed): scan, add, scan again until closed. */
+        async nativeScan() {
+            while (!this.draft) {
+                let code;
+                try { code = await scanNative(); }
+                catch (e) { if (e.message !== 'batal') this.error = e.message; return; }
+                this.onCode(code);
+            }
+        },
         async openScan() {
+            if (!window.isSecureContext && window.HgNative && window.HgNative.scan) return this.nativeScan();   // plain http has no camera in a WebView
             this.scan = { error: '', msg: 'Arahkan kamera ke barcode produk', ok: true, manual: '' };
             await this.$nextTick();
             try { this.stopScan = await startScanner(this.$refs.scanVideo, code => this.onCode(code, true)); }
