@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class MultiTenantTest extends TestCase
@@ -49,8 +50,32 @@ class MultiTenantTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_platform_provisions_two_independent_businesses_and_controls_their_plans(): void
+    public static function addressModes(): array
     {
+        return [
+            'subdomain' => [false, false],
+            'legacy IP ports' => [true, false],
+            'dashboard IP ports' => [true, true],
+        ];
+    }
+
+    #[DataProvider('addressModes')]
+    public function test_platform_provisions_two_independent_businesses_and_controls_their_plans(bool $ipPreview, bool $dashboardPorts): void
+    {
+        if ($ipPreview) {
+            config([
+                'tenancy.origin' => 'https://127.0.0.1:18831',
+                'tenancy.ip_preview' => true,
+                'tenancy.ip_tenants' => $dashboardPorts ? '' : 'alpha:18841,beta:18842',
+                'tenancy.ip_port_range' => $dashboardPorts ? '18841-18843' : '',
+                'pos.backup.disk' => 'test-remote-backup',
+            ]);
+            $remoteBackup = Storage::fake('test-remote-backup');
+            $this->artisan('platform:install')->assertSuccessful();
+            $this->browse('GET', 'http://127.0.0.1:18831/pusat/masuk')->assertNotFound();
+            $this->browse('GET', 'https://127.0.0.1:18843/login')->assertNotFound();
+        }
+
         PlatformAdmin::create(['username' => 'pengelola', 'password' => 'Pusat-kuat-1234']);
 
         $this->browse('GET', 'https://unknown.pos.example.test/login')->assertNotFound();
@@ -60,8 +85,30 @@ class MultiTenantTest extends TestCase
             'username' => 'pengelola', 'password' => 'Pusat-kuat-1234',
         ])->assertRedirect($this->platform('/pusat'));
 
+        if ($dashboardPorts) {
+            $this->browse('GET', $this->platform('/pusat/umkm/baru'))->assertOk()->assertSee('Port akses IP')->assertSee('Otomatis');
+        }
         $alpha = $this->createBusiness('alpha', 'Warung Alpha', 'pro');
-        $beta = $this->createBusiness('beta', 'Kedai Beta', 'gratis');
+        $beta = $this->createBusiness('beta', 'Kedai Beta', 'gratis', $dashboardPorts ? 18843 : null);
+        if ($ipPreview) {
+            $this->assertSame('https://127.0.0.1:18841', $alpha->url());
+            $this->assertSame('https://127.0.0.1:'.($dashboardPorts ? 18843 : 18842), $beta->url());
+            $this->browse('POST', $this->platform('/pusat/umkm'), [
+                'name' => 'UMKM dengan port yang tidak tersedia', 'slug' => 'gamma', 'plan' => 'gratis', 'preview_port' => 18841,
+                'owner' => 'pemilik', 'password' => 'Pemilik-gamma-1234',
+            ])->assertRedirect();
+            $this->assertFalse(Tenant::where('slug', 'gamma')->exists());
+        }
+        if ($dashboardPorts) {
+            $this->assertSame(18841, $alpha->preview_port);
+            $this->assertSame(18843, $beta->preview_port);
+            $this->assertSame(18842, $this->createBusiness('gamma', 'Warung Gamma', 'gratis')->preview_port);
+            $this->browse('POST', $this->platform('/pusat/umkm'), [
+                'name' => 'Sudah penuh', 'slug' => 'delta', 'plan' => 'gratis',
+                'owner' => 'pemilik', 'password' => 'Pemilik-delta-1234',
+            ])->assertRedirect();
+            $this->assertFalse(Tenant::where('slug', 'delta')->exists());
+        }
         $this->browse('GET', $this->platform('/pusat?q=Alpha'))->assertOk()->assertSee('Warung Alpha')->assertDontSee('Kedai Beta');
         $this->browse('GET', $alpha->url().'/pusat')->assertNotFound();
         $this->browse('GET', $alpha->url().'/login')->assertOk()->assertSee('Warung Alpha')->assertDontSee('Kedai Beta');
@@ -91,8 +138,14 @@ class MultiTenantTest extends TestCase
         $this->browse('POST', $beta->url().'/login', ['username' => 'pemilik', 'password' => 'Pemilik-alpha-1234'])
             ->assertRedirect();
         $this->browse('GET', $beta->url().'/kasir')->assertRedirect($beta->url().'/login');
-        $this->browse('POST', $alpha->url().'/login', ['username' => 'pemilik', 'password' => 'Pemilik-alpha-1234'])
+        $this->browse('POST', $alpha->url().'/login', ['username' => 'pemilik', 'password' => 'Pemilik-alpha-1234', 'remember' => true])
             ->assertRedirect();
+        if ($ipPreview) {
+            $this->assertArrayHasKey('__Host-pos_platform', $this->cookiesByHost['127.0.0.1']);
+            $this->assertArrayHasKey('__Host-pos_umkm_'.$alpha->id, $this->cookiesByHost['127.0.0.1']);
+            $this->assertFalse(collect(array_keys($this->cookiesByHost['127.0.0.1']))->contains(fn ($name) => str_starts_with($name, 'remember_')));
+            $this->browse('GET', $beta->url().'/kasir')->assertRedirect($beta->url().'/login');
+        }
         $this->browse('GET', $alpha->url().'/paket')->assertOk()->assertSee('admin pusat')->assertDontSee('Pasang kode lisensi');
         $this->browse('POST', $alpha->url().'/paket/lisensi', ['license' => 'POS1.contoh.contoh'])->assertForbidden();
 
@@ -131,6 +184,10 @@ class MultiTenantTest extends TestCase
         $this->artisan('umkm:run', ['task' => 'migrate'])->assertSuccessful();
         $this->artisan('umkm:run', ['task' => 'backup', '--umkm' => 'beta'])->assertSuccessful();
         Tenancy::run($beta->fresh(), fn () => $this->assertCount(1, Backup::list()));
+        if ($ipPreview) {
+            $this->assertCount(1, $remoteBackup->files('backups/127.0.0.1/alpha'));
+            $this->assertCount(1, $remoteBackup->files('backups/127.0.0.1/beta'));
+        }
         $this->assertSame('sqlite', DB::getDefaultConnection());
     }
 
@@ -151,12 +208,12 @@ class MultiTenantTest extends TestCase
         return config('tenancy.origin').$path;
     }
 
-    private function createBusiness(string $slug, string $name, string $plan): Tenant
+    private function createBusiness(string $slug, string $name, string $plan, ?int $port = null): Tenant
     {
         $this->browse('POST', $this->platform('/pusat/umkm'), [
             'name' => $name, 'slug' => $slug, 'plan' => $plan,
             'plan_until' => today()->addMonth()->toDateString(), 'outlet_limit' => 3,
-            'owner' => 'pemilik', 'password' => 'Pemilik-'.$slug.'-1234',
+            'owner' => 'pemilik', 'password' => 'Pemilik-'.$slug.'-1234', 'preview_port' => $port,
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $tenant = Tenant::where('slug', $slug)->sole();

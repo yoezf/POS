@@ -74,7 +74,11 @@ class Backup
         self::prune();
         if ($disk = config('pos.backup.disk')) {
             $stream = fopen($target, 'r');
-            Storage::disk($disk)->put('backups/' . (Plan::host() ?: 'pos') . '/' . basename($target), $stream);
+            $scope = Plan::host() ?: 'pos';
+            if (TenantAddress::usesIp() && ($tenant = Tenancy::current())) {
+                $scope .= '/'.$tenant->slug;
+            }
+            Storage::disk($disk)->put('backups/' . $scope . '/' . basename($target), $stream);
             is_resource($stream) && fclose($stream);
         }
         return $target;

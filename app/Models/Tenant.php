@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Support\TenantAddress;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Tenant extends Model
 {
-    protected $fillable = ['name', 'slug', 'status', 'plan', 'plan_until', 'outlet_limit'];
+    protected $fillable = ['name', 'slug', 'status', 'plan', 'plan_until', 'outlet_limit', 'preview_port'];
 
     protected function casts(): array
     {
-        return ['plan_until' => 'date'];
+        return ['plan_until' => 'date', 'preview_port' => 'integer'];
     }
 
     protected static function booted(): void
@@ -26,12 +27,9 @@ class Tenant extends Model
         return config('tenancy.central_connection') ?? config('database.default');
     }
 
-    public function url(): string
+    public function url(): ?string
     {
-        $origin = parse_url(config('tenancy.origin'));
-        $port = isset($origin['port']) ? ':'.$origin['port'] : '';
-
-        return $origin['scheme'].'://'.$this->slug.'.'.config('tenancy.domain').$port;
+        return TenantAddress::url($this->slug, $this->preview_port);
     }
 
     public function planExpired(): bool

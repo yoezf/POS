@@ -15,7 +15,7 @@
     <section class="panel" aria-label="Daftar usaha">
         <form method="get" action="{{ route('platform.index') }}" class="filters">
             <label>Cari usaha
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Nama atau subdomain">
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Nama atau kode usaha">
             </label>
             <label>Status
                 <select name="status">
@@ -35,13 +35,14 @@
                     <thead><tr><th scope="col">Usaha</th><th scope="col">Status</th><th scope="col">Paket aktif</th><th scope="col">Berlaku sampai</th><th scope="col">Tindakan</th></tr></thead>
                     <tbody>
                     @foreach($tenants as $tenant)
+                        @php($address = $tenant->url())
                         <tr>
                             <th scope="row">
                                 {{ $tenant->name }}
-                                @if($tenant->status === 'active')
-                                    <a class="subdomain" href="{{ $tenant->url() }}/login">{{ $tenant->slug }}.{{ config('tenancy.domain') }}</a>
+                                @if($tenant->status === 'active' && $address)
+                                    <a class="subdomain" href="{{ $address }}/login">{{ str($address)->after('://') }}</a>
                                 @else
-                                    <span class="subdomain">{{ $tenant->slug }}.{{ config('tenancy.domain') }}</span>
+                                    <span class="subdomain">{{ $address ? str($address)->after('://') : 'Port uji belum diatur' }}</span>
                                 @endif
                             </th>
                             <td class="tenant-status"><span class="badge {{ $tenant->status }}">{{ $statuses[$tenant->status] }}</span></td>

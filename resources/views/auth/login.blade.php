@@ -33,10 +33,12 @@
             <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
-        <label for="remember_me" class="flex items-center gap-2.5 py-1 text-sm text-stone-600">
-            <input id="remember_me" type="checkbox" name="remember" class="h-5 w-5 rounded-md border-stone-300 text-brand-700 focus:ring-brand-600">
-            Ingat saya di perangkat ini
-        </label>
+        @unless(\App\Support\TenantAddress::usesIp())
+            <label for="remember_me" class="flex items-center gap-2.5 py-1 text-sm text-stone-600">
+                <input id="remember_me" type="checkbox" name="remember" class="h-5 w-5 rounded-md border-stone-300 text-brand-700 focus:ring-brand-600">
+                Ingat saya di perangkat ini
+            </label>
+        @endunless
 
         <button type="submit" class="w-full rounded-full bg-brand-700 py-3.5 text-base font-semibold text-white shadow-md shadow-brand-900/20 transition hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 active:scale-[.99]">
             Masuk

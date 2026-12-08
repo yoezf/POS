@@ -3,9 +3,11 @@
 namespace App\Console\Commands;
 
 use App\Models\PlatformAdmin;
+use App\Support\TenantAddress;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
+use LogicException;
 
 class PlatformInstall extends Command
 {
@@ -19,6 +21,17 @@ class PlatformInstall extends Command
             $this->error('Aktifkan TENANCY_ENABLED pada instalasi pusat terlebih dahulu.');
 
             return self::FAILURE;
+        }
+
+        if (TenantAddress::usesIp()) {
+            try {
+                TenantAddress::ipPorts();
+                TenantAddress::ipRange();
+            } catch (LogicException $error) {
+                $this->error($error->getMessage());
+
+                return self::FAILURE;
+            }
         }
 
         $result = $this->call('migrate', ['--path' => 'database/central', '--force' => true]);

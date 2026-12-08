@@ -32,6 +32,32 @@ Masuk melalui `https://admin.pos.contoh.id/pusat/masuk`. Di **Tambah UMKM**, isi
 
 Gunakan **Kelola** untuk memperpanjang paket, mengubah batas outlet, atau menjeda akses. Pada akhir masa berlaku, UMKM beralih ke Gratis. Data tetap tersimpan. Jika penyiapan database gagal, detail kesalahan tercatat di log Laravel. Buka UMKM berstatus **Belum siap** untuk mencoba lagi.
 
+## Uji sementara lewat IP
+
+Mode IP memakai satu port admin dan satu port untuk setiap UMKM. Tentukan rentang port yang tersedia satu kali pada instalasi uji multi-tenant. Setelah itu dashboard bisa memilih port untuk setiap UMKM baru.
+
+```dotenv
+APP_URL=http://127.0.0.1:18831
+TENANCY_ENABLED=true
+TENANCY_ORIGIN=http://127.0.0.1:18831
+TENANCY_IP_PREVIEW=true
+TENANCY_IP_PORT_RANGE=18841-18842
+```
+
+Siapkan database dan akun admin seperti di atas. Untuk uji lokal, jalankan perintah berikut di tiga terminal yang berbeda dari folder proyek.
+
+```sh
+php artisan serve --host=127.0.0.1 --port=18831
+php artisan serve --host=127.0.0.1 --port=18841
+php artisan serve --host=127.0.0.1 --port=18842
+```
+
+Buka `http://127.0.0.1:18831/pusat/masuk`, lalu pilih **Tambah UMKM**. Pada **Port akses IP**, biarkan **Otomatis** atau pilih port yang kosong. Dashboard menyimpan port bersama data UMKM dan menampilkan tautan masuk. Tiap port harus sudah dilayani oleh server dengan kode aplikasi yang sama.
+
+Instalasi lama dapat mempertahankan `TENANCY_IP_TENANTS` agar tautan UMKM yang sudah ada tetap aktif. Gunakan rentang baru yang berbeda dari port admin dan port dalam pemetaan lama, lalu jalankan `php artisan platform:install` dan `php artisan optimize`. Kode UMKM tetap sama saat beralih ke subdomain.
+
+Jika uji dilakukan dari luar VPS, gunakan Apache atau Nginx dengan HTTPS pada setiap port yang dipilih. Gunakan sertifikat yang valid untuk IP tersebut, arahkan tiap port ke direktori `public` instalasi uji, dan pertahankan IP serta port pada header `Host`. Ganti `APP_URL` dan `TENANCY_ORIGIN` ke alamat HTTPS admin. HTTP hanya didukung untuk loopback `127.*`. Opsi **Ingat saya** dimatikan selama mode IP karena browser mengirim cookie ke alamat IP yang sama pada semua port.
+
 ## Pembaruan dan cadangan
 
 Saat memperbarui kode, jalankan migrasi pusat dan setiap UMKM.

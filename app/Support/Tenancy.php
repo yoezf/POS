@@ -55,12 +55,13 @@ class Tenancy
         }
 
         $root = storage_path('app/umkm/'.$tenant->database);
+        $url = $tenant->url() ?? config('tenancy.origin');
         $settings = [
             'tenancy.current' => $tenant,
             'tenancy.central_connection' => DB::getDefaultConnection(),
             'database.default' => self::CONNECTION,
             'database.connections.'.self::CONNECTION => self::connection($tenant),
-            'app.url' => $tenant->url(),
+            'app.url' => $url,
             'cache.default' => 'database',
             'cache.stores.database.connection' => self::CONNECTION,
             'cache.stores.database.lock_connection' => self::CONNECTION,
@@ -70,10 +71,10 @@ class Tenancy
             'session.driver' => 'database',
             'session.connection' => self::CONNECTION,
             'session.table' => 'sessions',
-            'session.cookie' => self::cookieName('pos_umkm_'.$tenant->id, $tenant->url()),
+            'session.cookie' => self::cookieName('pos_umkm_'.$tenant->id, $url),
             'session.domain' => null,
             'session.path' => '/',
-            'session.secure' => parse_url($tenant->url(), PHP_URL_SCHEME) === 'https',
+            'session.secure' => parse_url($url, PHP_URL_SCHEME) === 'https',
             'session.http_only' => true,
             'session.encrypt' => true,
             'filesystems.disks.local.root' => $root.'/private',

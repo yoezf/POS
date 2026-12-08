@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Tenant;
 use App\Support\ProvisionTenant;
+use App\Support\TenantAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -65,16 +66,27 @@ class PlatformController extends Controller
 
     public function create()
     {
-        return view('platform.form', ['tenant' => new Tenant(['plan' => 'gratis', 'outlet_limit' => 1])]);
+        return view('platform.form', [
+            'tenant' => new Tenant(['plan' => 'gratis', 'outlet_limit' => 1]),
+            'availablePorts' => TenantAddress::usesIp() && TenantAddress::ipRange() ? TenantAddress::availablePorts() : null,
+        ]);
     }
 
     public function store(Request $request, ProvisionTenant $provision)
     {
         $hostLabel = explode('.', (string) parse_url(config('tenancy.origin'), PHP_URL_HOST))[0];
+        $automaticPorts = TenantAddress::usesIp() && TenantAddress::ipRange();
+        $legacyPorts = TenantAddress::usesIp() && !$automaticPorts;
+        $allowedAddress = $legacyPorts
+            ? Rule::in(array_keys(TenantAddress::ipPorts()))
+            : Rule::notIn([$hostLabel, 'www']);
         $input = $request->validate($this->planRules() + $this->ownerRules() + [
-            'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', Rule::notIn([$hostLabel, 'www']), Rule::unique('tenants', 'slug')],
-        ]);
-        $tenant = Tenant::create($this->planValues($input) + ['slug' => $input['slug'], 'status' => 'pending']);
+            'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $allowedAddress, Rule::unique('tenants', 'slug')],
+            'preview_port' => [$automaticPorts ? 'nullable' : 'exclude', 'integer', 'between:1024,65535'],
+        ], $legacyPorts ? ['slug.in' => 'Atur port untuk kode UMKM ini di konfigurasi server terlebih dahulu.'] : []);
+        $attributes = $this->planValues($input) + ['slug' => $input['slug'], 'status' => 'pending'];
+        $requestedPort = isset($input['preview_port']) ? (int) $input['preview_port'] : null;
+        $tenant = $automaticPorts ? TenantAddress::createOnIp($attributes, $requestedPort) : Tenant::create($attributes);
 
         return $this->provision($provision, $tenant, $input);
     }

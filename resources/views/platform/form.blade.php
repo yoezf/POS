@@ -3,15 +3,19 @@
 @section('title', $tenant->exists ? 'Kelola UMKM' : 'Tambah UMKM')
 
 @section('content')
+    @php
+        $ipPreview = \App\Support\TenantAddress::usesIp();
+        $address = $tenant->exists ? $tenant->url() : null;
+    @endphp
     <a class="back" href="{{ route('platform.index') }}"><x-heroicon-o-arrow-left aria-hidden="true" /> Daftar UMKM</a>
     <div class="page-head">
         <div>
             <h1>{{ $tenant->exists ? $tenant->name : 'Tambah UMKM' }}</h1>
             @if($tenant->exists)
-                @if($tenant->status === 'active')
-                    <p><a href="{{ $tenant->url() }}/login">{{ $tenant->url() }}/login</a></p>
+                @if($tenant->status === 'active' && $address)
+                    <p><a href="{{ $address }}/login">{{ $address }}/login</a></p>
                 @else
-                    <p>{{ $tenant->url() }}</p>
+                    <p>{{ $address ?? 'Port uji belum diatur.' }}</p>
                 @endif
             @endif
         </div>
@@ -27,10 +31,29 @@
                 @if($tenant->exists) @method('PATCH') @endif
                 <label>Nama usaha <input name="name" value="{{ old('name', $tenant->name) }}" maxlength="100" required></label>
                 @unless($tenant->exists)
-                    <label>Subdomain
+                    <label>{{ $ipPreview ? 'Kode UMKM' : 'Subdomain' }}
                         <input name="slug" value="{{ old('slug') }}" maxlength="40" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="kedai-baru" required>
-                        <small>Alamat usaha berakhiran .{{ config('tenancy.domain') }}.</small>
+                        @if($ipPreview && $availablePorts === null)
+                            <small>Gunakan kode yang sudah memiliki port pada konfigurasi server.</small>
+                        @elseif(!$ipPreview)
+                            <small>Alamat usaha berakhiran .{{ config('tenancy.domain') }}.</small>
+                        @endif
                     </label>
+                    @if($ipPreview && $availablePorts !== null)
+                        <label>Port akses IP
+                            <select name="preview_port">
+                                <option value="">Otomatis</option>
+                                @foreach($availablePorts as $port)
+                                    <option value="{{ $port }}" @selected((string) old('preview_port') === (string) $port)>{{ $port }}</option>
+                                @endforeach
+                            </select>
+                            @if($availablePorts)
+                                <small>Otomatis memilih port kosong. Alamat login tampil setelah UMKM dibuat.</small>
+                            @else
+                                <small>Semua port uji terpakai.</small>
+                            @endif
+                        </label>
+                    @endif
                 @endunless
                 <label>Paket
                     <select name="plan">
