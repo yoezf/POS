@@ -25,6 +25,12 @@ class PosInstall extends Command
 
     public function handle(): int
     {
+        if (config('tenancy.enabled')) {
+            $this->error('Gunakan platform:install dan buat UMKM melalui dashboard admin pusat.');
+
+            return self::FAILURE;
+        }
+
         try {
             DB::connection()->getPdo();
         } catch (\Throwable $e) {

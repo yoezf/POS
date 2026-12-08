@@ -6,6 +6,7 @@ use App\Models\Outlet;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Plan;
+use App\Support\Tenancy;
 use Illuminate\Http\Request;
 
 /** The business's package: what it has, what each package adds, and where the owner pastes a license code. */
@@ -23,6 +24,8 @@ class PlanController extends Controller
 
     public function license(Request $request)
     {
+        abort_if(Tenancy::current(), 403, 'Paket usaha ini dikelola melalui admin pusat.');
+
         $code = trim((string) $request->validate(['license' => ['required', 'string', 'max:2000']], ['license.required' => 'Tempel kode lisensi dulu.'])['license']);
         [$license, $error] = Plan::verify($code);
         if (!$license) {

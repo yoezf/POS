@@ -46,6 +46,12 @@ class PosDemo extends Command
 
     public function handle(SaleService $sales, StockOpsService $ops): int
     {
+        if (config('tenancy.enabled')) {
+            $this->error('Data demo instalasi tunggal tidak tersedia dalam mode multi-tenant.');
+
+            return self::FAILURE;
+        }
+
         $isDemo = Schema::hasTable('settings') && DB::table('settings')->where(['key' => 'demo', 'value' => '1'])->exists();
         $isEmpty = !Schema::hasTable('users') || !DB::table('users')->exists();
         if (!$isDemo && !$isEmpty) {

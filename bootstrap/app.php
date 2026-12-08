@@ -7,11 +7,18 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            \Illuminate\Support\Facades\Route::middleware(['web', \App\Http\Middleware\RequirePosHost::class])
+                ->group(base_path('routes/web.php'));
+            \Illuminate\Support\Facades\Route::middleware('web')->group(base_path('routes/platform.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\App\Http\Middleware\ResolveTenant::class);
+        $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\RequirePosHost::class);
+        $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, \App\Http\Middleware\RequirePlatform::class);
         $middleware->alias(['plan' => \App\Http\Middleware\RequirePlan::class]);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureSeatInPlan::class);
     })

@@ -27,7 +27,7 @@ class Product extends Model
     /** Relative, so it works on whatever address the app is opened from (laptop, phone on WiFi, the real domain). */
     public function imageUrl(): ?string
     {
-        return $this->image ? '/storage/' . $this->image : null;
+        return $this->image ? \App\Support\Tenancy::mediaUrl($this->image) : null;
     }
 
     public function category(): BelongsTo

@@ -2,7 +2,7 @@
     @php
         $plans = config('pos.plans');
         $current = $status['plan'];
-        $source = ['demo' => 'mode demo', 'license' => 'lisensi', 'trial' => 'masa coba', 'free' => 'tanpa lisensi'][$status['source']];
+        $source = ['demo' => 'mode demo', 'license' => 'lisensi', 'trial' => 'masa coba', 'free' => 'tanpa lisensi', 'platform' => 'admin pusat'][$status['source']];
         $limit = fn ($v) => $v === null ? 'tidak dibatasi' : $v;
         $wa = config('pos.product.vendor_whatsapp');
     @endphp
@@ -59,7 +59,9 @@
             <p class="px-5 py-3 text-xs text-stone-500">Paket {{ config('pos.product.name') }}. Turun paket atau lisensi habis: kasir tetap jalan dan data tidak pernah dihapus.</p>
         </section>
 
-        @can('settings.manage')
+        @if($status['source'] === 'platform')
+            <p class="text-sm text-stone-600">Hubungi admin pusat untuk mengganti atau memperpanjang paket usaha.</p>
+        @elsecan('settings.manage')
             <form method="POST" action="{{ route('plan.license') }}" class="bg-white border border-stone-100 rounded-2xl shadow-card p-5 space-y-3">
                 @csrf
                 <h2 class="font-semibold">Pasang kode lisensi</h2>
@@ -71,6 +73,6 @@
                     @if($wa)<span class="text-sm text-stone-600">Beli atau perpanjang: WhatsApp <strong class="select-all">{{ $wa }}</strong></span>@endif
                 </div>
             </form>
-        @endcan
+        @endif
     </div>
 </x-app-layout>

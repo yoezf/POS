@@ -60,6 +60,19 @@ class Plan
         $out = ['plan' => 'gratis', 'source' => 'free', 'until' => null, 'grace' => false, 'expired' => false,
             'outlets' => null, 'users' => null, 'license' => null, 'error' => null];
 
+        if ($tenant = Tenancy::current()) {
+            $plan = $tenant->effectivePlan();
+
+            return [
+                'plan' => $plan,
+                'source' => 'platform',
+                'until' => $tenant->plan_until,
+                'expired' => $tenant->planExpired(),
+                'outlets' => $plan === 'pro' ? $tenant->outlet_limit : config("pos.plans.$plan.outlets"),
+                'users' => config("pos.plans.$plan.users"),
+            ] + $out;
+        }
+
         if (Setting::get('demo') === '1') {
             return ['plan' => 'pro', 'source' => 'demo'] + $out;
         }

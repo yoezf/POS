@@ -12,7 +12,7 @@
     <div>
         <x-input-label for="logo" value="Logo (opsional)" />
         @if($s['logo'])
-            <img src="{{ asset('storage/' . $s['logo']) }}" alt="Logo usaha saat ini" class="my-2 h-14 w-14 rounded-lg object-cover">
+            <img src="{{ \App\Support\Tenancy::mediaUrl($s['logo']) }}" alt="Logo usaha saat ini" class="my-2 h-14 w-14 rounded-lg object-cover">
         @endif
         <input id="logo" type="file" name="logo" accept="image/png,image/jpeg,image/webp" aria-describedby="logo-hint"
             class="mt-1 block w-full rounded-md text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-600">

@@ -22,7 +22,7 @@
             <section class="flex flex-col items-center px-6 pt-9 pb-14 text-center text-white md:order-2 md:w-[44%] md:justify-center md:bg-gradient-to-br md:from-brand-600 md:to-brand-900 md:px-10 md:py-14">
                 <div class="grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-white shadow-lg ring-4 ring-white/25 md:h-28 md:w-28">
                     @if($business['logo'])
-                        <img src="{{ asset('storage/' . $business['logo']) }}" alt="" class="h-full w-full object-cover">
+                        <img src="{{ \App\Support\Tenancy::mediaUrl($business['logo']) }}" alt="" class="h-full w-full object-cover">
                     @else
                         <x-heroicon-o-building-storefront class="h-10 w-10 text-brand-700 md:h-14 md:w-14" aria-hidden="true" />
                     @endif

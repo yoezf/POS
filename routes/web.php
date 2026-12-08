@@ -35,7 +35,8 @@ use App\Http\Controllers\SetupController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dasbor');
+Route::get('/media-umkm/{folder}/{filename}', \App\Http\Controllers\TenantMediaController::class)
+    ->where(['folder' => 'logos|products', 'filename' => '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/dasbor', DashboardController::class)->name('dashboard');

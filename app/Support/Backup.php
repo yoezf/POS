@@ -62,7 +62,7 @@ class Backup
                     }
                 });
             } elseif ($driver === 'sqlite' && is_file($file = DB::connection()->getDatabaseName())) {
-                copy($file, $raw);
+                DB::statement('VACUUM INTO ?', [$raw]);
             } else {
                 throw new RuntimeException("Cadangan belum bisa dibuat untuk database jenis $driver.");
             }

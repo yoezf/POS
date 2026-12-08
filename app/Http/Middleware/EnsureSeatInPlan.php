@@ -12,6 +12,10 @@ class EnsureSeatInPlan
 {
     public function handle(Request $request, Closure $next)
     {
+        if ($request->attributes->get('platform_host')) {
+            return $next($request);
+        }
+
         $user = $request->user();
         if ($user && !Plan::userAllowed($user)) {
             Auth::guard('web')->logout();

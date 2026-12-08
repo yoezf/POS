@@ -14,6 +14,12 @@ class PosBackup extends Command
 
     public function handle(): int
     {
+        if (config('tenancy.enabled') && !\App\Support\Tenancy::current()) {
+            $this->error('Gunakan umkm:run backup untuk mencadangkan database UMKM.');
+
+            return self::FAILURE;
+        }
+
         try {
             $path = Backup::create();
         } catch (\Throwable $e) {

@@ -86,7 +86,7 @@
            :aria-hidden="(!open && window.innerWidth < 768).toString()">
         <div class="h-20 shrink-0 flex items-center gap-3 px-5">
             @if($business['logo'])
-                <img src="{{ asset('storage/' . $business['logo']) }}" alt="" class="h-10 w-10 rounded-xl object-cover">
+                <img src="{{ \App\Support\Tenancy::mediaUrl($business['logo']) }}" alt="" class="h-10 w-10 rounded-xl object-cover">
             @else
                 <span class="h-10 w-10 rounded-xl bg-white text-brand-700 grid place-items-center font-extrabold text-lg" aria-hidden="true">{{ mb_substr($business['name'], 0, 1) }}</span>
             @endif

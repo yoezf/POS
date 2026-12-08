@@ -16,6 +16,12 @@ class PosRestore extends Command
 
     public function handle(): int
     {
+        if (config('tenancy.enabled') && !\App\Support\Tenancy::current()) {
+            $this->error('Gunakan umkm:run restore --umkm=... untuk memulihkan database UMKM.');
+
+            return self::FAILURE;
+        }
+
         $name = $this->argument('file');
         if (!$name) {
             $this->table(['File', 'Ukuran KB'], array_map(fn ($b) => [$b['name'], number_format($b['size'] / 1024, 0, ',', '.')], Backup::list()));
